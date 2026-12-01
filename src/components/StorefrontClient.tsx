@@ -61,27 +61,13 @@ export function StorefrontClient({
 
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
-  const typeCounts = useMemo(() => {
-    const counts: Record<"all" | ItemType, number> = {
-      all: initialListings.length,
-      skill: 0,
-      mcp: 0,
-      plugin: 0,
-      artifact: 0,
-    };
-    for (const item of initialListings) {
-      counts[item.itemType] = (counts[item.itemType] || 0) + 1;
-    }
-    return counts;
-  }, [initialListings]);
-
   const categories = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of initialListings) {
       if (selectedType !== "all" && item.itemType !== selectedType) continue;
       map.set(item.category, (map.get(item.category) || 0) + 1);
     }
-    return [...map.entries()].sort((a, b) => b[1] - a[1]);
+    return [...map.entries()].sort((a, b) => b[1] - a[1]).map(([cat]) => cat);
   }, [initialListings, selectedType]);
 
   const featured = useMemo(
@@ -143,7 +129,7 @@ export function StorefrontClient({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${initialListings.length.toLocaleString()} verified skills, MCP servers, plugins & artifacts...`}
+              placeholder="Search skills, MCP servers, plugins & artifacts..."
               className="w-full rounded-2xl border border-slate-800 bg-[#111622] py-3 pl-11 pr-4 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
           </div>
@@ -155,10 +141,10 @@ export function StorefrontClient({
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="rounded-xl border border-slate-800 bg-[#111622] px-3 py-3 text-xs font-medium text-slate-200 focus:border-emerald-500 focus:outline-none"
             >
-              <option value="all">All Categories ({categories.length})</option>
-              {categories.map(([cat, count]) => (
+              <option value="all">All Categories</option>
+              {categories.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat} ({count})
+                  {cat}
                 </option>
               ))}
             </select>
@@ -200,7 +186,7 @@ export function StorefrontClient({
           </div>
         </div>
 
-        {/* Type Pills with Counts */}
+        {/* Type Pills */}
         <div className="flex flex-wrap items-center gap-2">
           {TYPES.map((t) => (
             <button
@@ -216,7 +202,7 @@ export function StorefrontClient({
                   : "bg-[#111622] text-slate-300 ring-1 ring-slate-800 hover:bg-slate-800 hover:text-white"
               }`}
             >
-              {t.label} ({typeCounts[t.value].toLocaleString()})
+              {t.label}
             </button>
           ))}
         </div>
@@ -235,7 +221,7 @@ export function StorefrontClient({
           >
             All Categories
           </button>
-          {categories.map(([cat, count]) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               type="button"
@@ -246,7 +232,7 @@ export function StorefrontClient({
                   : "bg-[#111622] text-slate-400 hover:text-slate-200"
               }`}
             >
-              {cat} · {count}
+              {cat}
             </button>
           ))}
         </div>
@@ -306,11 +292,7 @@ export function StorefrontClient({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-white">
-            {selectedCategory === "all" ? "Browse Extensions" : selectedCategory}{" "}
-            <span className="ml-1 text-xs font-normal text-slate-400">
-              (Showing {visibleItems.length.toLocaleString()} of{" "}
-              {filtered.length.toLocaleString()})
-            </span>
+            {selectedCategory === "all" ? "Browse Extensions" : selectedCategory}
           </h2>
         </div>
 
@@ -347,8 +329,7 @@ export function StorefrontClient({
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
                   className="rounded-xl border border-slate-700 bg-[#111622] px-6 py-3 text-xs font-semibold text-emerald-300 transition hover:border-emerald-500/50 hover:bg-slate-800"
                 >
-                  Load {Math.min(PAGE_SIZE, filtered.length - visibleCount)} More (
-                  {(filtered.length - visibleCount).toLocaleString()} remaining)
+                  Load More
                 </button>
               </div>
             )}
