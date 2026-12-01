@@ -47,6 +47,11 @@ export interface Listing {
   updatedAt: string;
 }
 
+export type ListingSummary = Omit<
+  Listing,
+  "readmeMarkdown" | "securityFlags" | "installCommands"
+>;
+
 export interface Review {
   id: string;
   listingId: string;

@@ -6,6 +6,7 @@ import {
   AdSlot,
   DeviceType,
   Listing,
+  ListingSummary,
   OrderRecord,
   PublicUser,
   Review,
@@ -87,6 +88,17 @@ function saveDb(db: StoreDatabase): void {
 
 export function getAllListings(): Listing[] {
   return ensureDb().listings;
+}
+
+export function getListingSummaries(): ListingSummary[] {
+  return ensureDb().listings.map(
+    ({ readmeMarkdown: _r, securityFlags: _s, installCommands: _i, ...summary }) => {
+      void _r;
+      void _s;
+      void _i;
+      return summary;
+    }
+  );
 }
 
 export function getListingBySlug(slug: string): {
@@ -434,7 +446,10 @@ export function getDashboardSnapshot() {
   const traffic = computeTrafficAnalytics(db.trafficEvents, db.listings);
 
   return {
-    listings: db.listings,
+    listings: db.listings.slice(0, 60).map((l) => ({
+      ...l,
+      readmeMarkdown: "",
+    })),
     adSlots: db.adSlots,
     orders: db.orders,
     traffic,

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getListingBySlug } from "@/lib/db";
+import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
 export const dynamic = "force-dynamic";
@@ -15,9 +16,24 @@ export default async function ListingDetailPage({
     notFound();
   }
 
+  let hydratedListing = listing;
+  if (
+    listing.id.startsWith("lst-cat-") &&
+    listing.githubUrl &&
+    listing.readmeMarkdown.length < 700
+  ) {
+    const remoteDocs = await fetchAuthenticDocsFromGitHubUrl(
+      listing.githubUrl,
+      listing.itemType
+    );
+    if (remoteDocs) {
+      hydratedListing = { ...listing, readmeMarkdown: remoteDocs };
+    }
+  }
+
   return (
     <ListingDetailClient
-      initialListing={listing}
+      initialListing={hydratedListing}
       initialReviews={reviews}
     />
   );

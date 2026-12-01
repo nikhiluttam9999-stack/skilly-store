@@ -140,12 +140,60 @@ async function fetchRawFile(
 ): Promise<string | null> {
   const url = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
   try {
-    const res = await fetch(url, { next: { revalidate: 0 } });
+    const res = await fetch(url, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(2200),
+    });
     if (!res.ok) return null;
     return await res.text();
   } catch {
     return null;
   }
+}
+
+export async function fetchAuthenticDocsFromGitHubUrl(
+  githubUrl: string,
+  itemType: ItemType
+): Promise<string | null> {
+  // Handle direct blob/tree links (e.g., PatrickJS/awesome-cursorrules/blob/main/rules/foo.mdc)
+  const blobMatch = githubUrl.match(
+    /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i
+  );
+  if (blobMatch) {
+    const [, owner, repo, branch, filePath] = blobMatch;
+    return fetchRawFile(owner, repo, branch, filePath);
+  }
+
+  const treeMatch = githubUrl.match(
+    /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)\/(.+)$/i
+  );
+  if (treeMatch) {
+    const [, owner, repo, branch, dirPath] = treeMatch;
+    const target = itemType === "skill" ? `${dirPath}/SKILL.md` : `${dirPath}/README.md`;
+    return (
+      (await fetchRawFile(owner, repo, branch, target)) ||
+      (await fetchRawFile(owner, repo, branch, `${dirPath}/README.md`))
+    );
+  }
+
+  const parsed = parseGitHubSlug(githubUrl);
+  if (!parsed) return null;
+  const { owner, repo } = parsed;
+
+  const candidates =
+    itemType === "skill"
+      ? ["SKILL.md", "README.md"]
+      : ["README.md", "SKILL.md"];
+
+  for (const branch of ["main", "master"]) {
+    for (const file of candidates) {
+      const content = await fetchRawFile(owner, repo, branch, file);
+      if (content && content.trim().length > 40) {
+        return content.slice(0, 24000);
+      }
+    }
+  }
+  return null;
 }
 
 export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImportPreview> {

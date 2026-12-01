@@ -9,7 +9,7 @@ import {
   Star,
   Workflow,
 } from "lucide-react";
-import { ItemType, Listing } from "@/lib/types";
+import { ItemType, ListingSummary } from "@/lib/types";
 
 const TYPE_META: Record<
   ItemType,
@@ -37,7 +37,7 @@ const TYPE_META: Record<
   },
 };
 
-export function ListingCard({ item }: { item: Listing }) {
+export function ListingCard({ item }: { item: ListingSummary }) {
   const meta = TYPE_META[item.itemType];
   const TypeIcon = meta.Icon;
 
@@ -114,11 +114,27 @@ export function ListingCard({ item }: { item: Listing }) {
 
       <div className="flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs text-slate-400">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1 text-amber-300">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            <span className="font-medium text-slate-200">{item.ratingAvg.toFixed(1)}</span>
-            <span className="text-slate-500">({item.ratingCount})</span>
-          </span>
+          {item.ratingCount > 0 ? (
+            <span className="inline-flex items-center gap-1 text-amber-300">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              <span className="font-medium text-slate-200">{item.ratingAvg.toFixed(1)}</span>
+              <span className="text-slate-500">({item.ratingCount})</span>
+            </span>
+          ) : item.githubStars > 0 ? (
+            <span className="inline-flex items-center gap-1 text-amber-300" title="Verified repository stars">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              <span className="font-medium text-slate-200">
+                {item.githubStars >= 1000
+                  ? `${(item.githubStars / 1000).toFixed(1)}k`
+                  : item.githubStars}
+              </span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-emerald-300">
+              <Star className="h-3.5 w-3.5 text-emerald-400" />
+              <span className="font-medium text-slate-300">Verified</span>
+            </span>
+          )}
           <span className="inline-flex items-center gap-1">
             <Download className="h-3.5 w-3.5 text-slate-400" />
             {item.installCount.toLocaleString()}

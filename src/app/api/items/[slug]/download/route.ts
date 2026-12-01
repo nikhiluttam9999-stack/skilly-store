@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getListingBySlug, incrementInstallCount, recordTrafficEvent } from "@/lib/db";
+import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
 
 export async function GET(
   req: NextRequest,
@@ -52,6 +53,14 @@ export async function GET(
       2
     );
   } else {
+    let docs = listing.readmeMarkdown;
+    if (listing.id.startsWith("lst-cat-") && listing.githubUrl && docs.length < 700) {
+      const remoteDocs = await fetchAuthenticDocsFromGitHubUrl(
+        listing.githubUrl,
+        listing.itemType
+      );
+      if (remoteDocs) docs = remoteDocs;
+    }
     payload = `---
 name: ${listing.slug}
 title: "${listing.name}"
@@ -61,7 +70,7 @@ publisher: ${listing.authorHandle}
 license: ${listing.license}
 ---
 
-${listing.readmeMarkdown}
+${docs}
 `;
   }
 
