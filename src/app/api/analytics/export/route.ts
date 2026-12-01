@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
 import { getTrafficEvents } from "@/lib/db";
 
 function csvEscape(value: string | undefined): string {
@@ -10,6 +11,13 @@ function csvEscape(value: string | undefined): string {
 }
 
 export async function GET(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!user || user.role !== "admin") {
+    return NextResponse.json(
+      { error: "Admin authentication required." },
+      { status: user ? 403 : 401 }
+    );
+  }
   const { searchParams } = new URL(req.url);
   const format = searchParams.get("format") || "csv";
   const events = getTrafficEvents();

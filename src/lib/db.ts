@@ -7,11 +7,14 @@ import {
   DeviceType,
   Listing,
   OrderRecord,
+  PublicUser,
   Review,
   StoreDatabase,
   TrafficAnalyticsSummary,
   TrafficEvent,
   TrafficEventType,
+  UserRecord,
+  UserRole,
 } from "./types";
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
@@ -39,6 +42,7 @@ function normalizeDb(parsed: Partial<StoreDatabase>): StoreDatabase {
     trafficEvents: Array.isArray(parsed.trafficEvents)
       ? parsed.trafficEvents
       : structuredClone(SEED_DATABASE.trafficEvents),
+    users: Array.isArray(parsed.users) ? parsed.users : [],
   };
 }
 
@@ -444,4 +448,41 @@ export function getDashboardSnapshot() {
       estimatedAdsenseUsd: Number(estimatedAdsenseUsd.toFixed(2)),
     },
   };
+}
+
+export function toPublicUser(user: UserRecord): PublicUser {
+  const { passwordHash: _ignored, ...rest } = user;
+  void _ignored;
+  return rest;
+}
+
+export function hasAnyAdmin(): boolean {
+  return ensureDb().users.some((u) => u.role === "admin");
+}
+
+export function findUserByEmail(email: string): UserRecord | null {
+  const clean = email.trim().toLowerCase();
+  return ensureDb().users.find((u) => u.email.toLowerCase() === clean) || null;
+}
+
+export function createUser(input: {
+  name: string;
+  handle: string;
+  email: string;
+  passwordHash: string;
+  role: UserRole;
+}): PublicUser {
+  const db = ensureDb();
+  const record: UserRecord = {
+    id: `usr-${Date.now()}`,
+    name: input.name,
+    handle: input.handle,
+    email: input.email.toLowerCase(),
+    passwordHash: input.passwordHash,
+    role: input.role,
+    createdAt: new Date().toISOString(),
+  };
+  db.users.push(record);
+  saveDb(db);
+  return toPublicUser(record);
 }

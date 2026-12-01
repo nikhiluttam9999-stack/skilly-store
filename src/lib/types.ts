@@ -141,4 +141,19 @@ export interface StoreDatabase {
   adSlots: AdSlot[];
   orders: OrderRecord[];
   trafficEvents: TrafficEvent[];
+  users: UserRecord[];
 }
+
+export type UserRole = "user" | "creator" | "admin";
+
+export interface UserRecord {
+  id: string;
+  name: string;
+  handle: string;
+  email: string;
+  passwordHash: string;
+  role: UserRole;
+  createdAt: string;
+}
+
+export type PublicUser = Omit<UserRecord, "passwordHash">;

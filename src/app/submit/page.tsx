@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   GitBranch,
   Loader2,
+  Lock,
   Rocket,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { AgentTarget, ItemType, SecurityFlag } from "@/lib/types";
+import { AgentTarget, ItemType, PublicUser, SecurityFlag } from "@/lib/types";
 
 const ALL_AGENTS: AgentTarget[] = [
   "Antigravity",
@@ -33,6 +35,8 @@ const CATEGORIES = [
 
 export default function SubmitPage() {
   const router = useRouter();
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [githubInput, setGithubInput] = useState("");
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
@@ -61,6 +65,18 @@ export default function SubmitPage() {
 
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        setUser(d.user || null);
+        if (d.user?.handle) {
+          setAuthorHandle((prev) => prev || d.user.handle);
+        }
+      })
+      .finally(() => setAuthChecked(true));
+  }, []);
 
   const handleImport = async (urlOverride?: string) => {
     const targetUrl = urlOverride ?? githubInput;
@@ -176,10 +192,28 @@ export default function SubmitPage() {
           <code className="text-indigo-300">SKILL.md</code>,{" "}
           <code className="text-indigo-300">plugin.json</code>,{" "}
           <code className="text-indigo-300">mcp.json</code>, and{" "}
-          <code className="text-indigo-300">README.md</code>, run a static security audit,
-          and optionally set a Pro price (85% creator payout).
+          <code className="text-indigo-300">README.md</code>, and run a static
+          security audit before publishing for free on Skilly Store.
         </p>
       </div>
+
+      {authChecked && !user && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3 text-xs text-amber-200">
+            <Lock className="h-4 w-4 shrink-0 text-amber-300" />
+            <span>
+              Sign in or create a free Creator account to publish extensions under
+              your handle.
+            </span>
+          </div>
+          <Link
+            href="/login?mode=signup&next=/submit"
+            className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-center text-xs font-bold text-slate-950 hover:bg-emerald-400"
+          >
+            Sign In / Sign Up
+          </Link>
+        </div>
+      )}
 
       {/* Step 1: GitHub Auto-Import */}
       <section className="space-y-4 rounded-2xl border border-indigo-500/30 bg-[#111622] p-6">

@@ -44,11 +44,25 @@ interface Snapshot {
 export default function DashboardPage() {
   const [data, setData] = useState<Snapshot | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<"unauthorized" | "forbidden" | null>(null);
+  const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
 
   const loadSnapshot = async () => {
     setLoading(true);
+    setAuthError(null);
     try {
       const res = await fetch("/api/dashboard", { cache: "no-store" });
+      if (res.status === 401) {
+        setAuthError("unauthorized");
+        const meRes = await fetch("/api/auth/me", { cache: "no-store" });
+        const meData = await meRes.json().catch(() => ({}));
+        setNeedsAdminSetup(Boolean(meData.needsAdminSetup));
+        return;
+      }
+      if (res.status === 403) {
+        setAuthError("forbidden");
+        return;
+      }
       if (res.ok) {
         setData(await res.json());
       }
@@ -88,10 +102,49 @@ export default function DashboardPage() {
     if (res.ok) loadSnapshot();
   };
 
-  if (loading && !data) {
+  if (loading && !data && !authError) {
     return (
       <div className="py-20 text-center text-sm text-slate-400">
         Loading Skilly Store Analytics &amp; Console...
+      </div>
+    );
+  }
+
+  if (authError) {
+    return (
+      <div className="mx-auto max-w-lg rounded-3xl border border-slate-800 bg-[#111622] p-8 text-center">
+        <h1 className="text-xl font-bold text-white">
+          {authError === "forbidden"
+            ? "Admin Account Required"
+            : needsAdminSetup
+              ? "Set Up Store Admin Access"
+              : "Sign In to Admin Console"}
+        </h1>
+        <p className="mt-2 text-sm text-slate-400">
+          {authError === "forbidden"
+            ? "Your current account does not have Admin permissions. Sign in with your Store Admin account to view traffic analytics and moderation."
+            : needsAdminSetup
+              ? "No Store Admin account has been created yet. Create your private Admin account to unlock traffic analytics and catalog controls."
+              : "Sign in with your Store Admin account to view audience analytics, AdSense slots, and catalog controls."}
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link
+            href={
+              needsAdminSetup
+                ? "/login?mode=signup&next=/dashboard"
+                : "/login?next=/dashboard"
+            }
+            className="rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+          >
+            {needsAdminSetup ? "Create Store Admin Account" : "Sign In"}
+          </Link>
+          <Link
+            href="/"
+            className="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+          >
+            Back to Store
+          </Link>
+        </div>
       </div>
     );
   }

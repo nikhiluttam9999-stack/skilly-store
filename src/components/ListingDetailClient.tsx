@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -57,6 +57,17 @@ export function ListingDetailClient({
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.user?.name) {
+          setReviewerName((prev) => prev || d.user.name);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const IconComponent = TYPE_ICONS[listing.itemType];
 

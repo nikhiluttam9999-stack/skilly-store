@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
 import {
   deleteListing,
   getListingBySlug,
@@ -33,6 +34,14 @@ export async function PATCH(
     return NextResponse.json({ listing: updated });
   }
 
+  const user = await getSessionUser();
+  if (!user || user.role !== "admin") {
+    return NextResponse.json(
+      { error: "Admin authentication required." },
+      { status: user ? 403 : 401 }
+    );
+  }
+
   const updated = updateListingFlags(slug, {
     ...(typeof body.isFeatured === "boolean" ? { isFeatured: body.isFeatured } : {}),
     ...(typeof body.isVerified === "boolean" ? { isVerified: body.isVerified } : {}),
@@ -48,6 +57,14 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const user = await getSessionUser();
+  if (!user || user.role !== "admin") {
+    return NextResponse.json(
+      { error: "Admin authentication required." },
+      { status: user ? 403 : 401 }
+    );
+  }
+
   const { slug } = await context.params;
   const removed = deleteListing(slug);
   if (!removed) {

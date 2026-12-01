@@ -596,4 +596,5 @@ Protect your local machine and repos when running autonomous coding agents.
       timestamp: "2026-11-30T14:13:00Z",
     },
   ],
+  users: [],
 };

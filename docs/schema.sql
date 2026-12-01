@@ -90,3 +90,13 @@ CREATE TABLE traffic_events (
 
 CREATE INDEX idx_traffic_events_created_at ON traffic_events(created_at DESC);
 CREATE INDEX idx_traffic_events_slug ON traffic_events(slug);
+
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  handle TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('user', 'creator', 'admin')) DEFAULT 'user',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);

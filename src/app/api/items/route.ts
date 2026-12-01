@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
 import { createListing, getAllListings } from "@/lib/db";
 import { scanSecurityContent } from "@/lib/github";
 import { AgentTarget, ItemType, PricingModel } from "@/lib/types";
@@ -48,6 +49,13 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in to publish an extension." },
+        { status: 401 }
+      );
+    }
     const body = await req.json();
     if (!body.name || !body.githubUrl) {
       return NextResponse.json(
