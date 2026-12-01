@@ -1,0 +1,57 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  deleteListing,
+  getListingBySlug,
+  incrementInstallCount,
+  updateListingFlags,
+} from "@/lib/db";
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ slug: string }> }
+) {
+  const { slug } = await context.params;
+  const data = getListingBySlug(slug);
+  if (!data.listing) {
+    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+  }
+  return NextResponse.json(data);
+}
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ slug: string }> }
+) {
+  const { slug } = await context.params;
+  const body = await req.json();
+
+  if (body.action === "install") {
+    const updated = incrementInstallCount(slug);
+    if (!updated) {
+      return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+    }
+    return NextResponse.json({ listing: updated });
+  }
+
+  const updated = updateListingFlags(slug, {
+    ...(typeof body.isFeatured === "boolean" ? { isFeatured: body.isFeatured } : {}),
+    ...(typeof body.isVerified === "boolean" ? { isVerified: body.isVerified } : {}),
+  });
+
+  if (!updated) {
+    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+  }
+  return NextResponse.json({ listing: updated });
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ slug: string }> }
+) {
+  const { slug } = await context.params;
+  const removed = deleteListing(slug);
+  if (!removed) {
+    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+  }
+  return NextResponse.json({ deleted: true });
+}

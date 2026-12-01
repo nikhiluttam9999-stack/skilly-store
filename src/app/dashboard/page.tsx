@@ -1,0 +1,549 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  Activity,
+  BadgeCheck,
+  Download,
+  Eye,
+  FileDown,
+  Globe,
+  Megaphone,
+  MonitorSmartphone,
+  RefreshCw,
+  Search,
+  Star,
+  Trash2,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import {
+  AdSlot,
+  Listing,
+  OrderRecord,
+  TrafficAnalyticsSummary,
+} from "@/lib/types";
+
+interface Snapshot {
+  listings: Listing[];
+  adSlots: AdSlot[];
+  orders: OrderRecord[];
+  traffic: TrafficAnalyticsSummary;
+  metrics: {
+    totalListings: number;
+    totalInstalls: number;
+    grossOrdersUsd: number;
+    platformFeesUsd: number;
+    creatorPayoutsUsd: number;
+    sponsorMonthlyUsd: number;
+    estimatedAdsenseUsd: number;
+  };
+}
+
+export default function DashboardPage() {
+  const [data, setData] = useState<Snapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadSnapshot = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/dashboard", { cache: "no-store" });
+      if (res.ok) {
+        setData(await res.json());
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadSnapshot();
+  }, []);
+
+  const toggleSlotMode = async (slot: AdSlot) => {
+    const nextMode = slot.mode === "adsense" ? "sponsor" : "adsense";
+    const res = await fetch("/api/ads", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: slot.id, mode: nextMode }),
+    });
+    if (res.ok) loadSnapshot();
+  };
+
+  const toggleListingFlag = async (
+    item: Listing,
+    field: "isVerified" | "isFeatured"
+  ) => {
+    const res = await fetch(`/api/items/${item.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [field]: !item[field] }),
+    });
+    if (res.ok) loadSnapshot();
+  };
+
+  const handleDelete = async (id: string) => {
+    const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
+    if (res.ok) loadSnapshot();
+  };
+
+  if (loading && !data) {
+    return (
+      <div className="py-20 text-center text-sm text-slate-400">
+        Loading Skilly Store Analytics &amp; Console...
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  const { metrics, adSlots, listings, traffic } = data;
+  const maxDailyViews = Math.max(
+    1,
+    ...traffic.dailyTrend.map((d) => d.pageViews)
+  );
+  const totalDevices = Math.max(
+    1,
+    traffic.deviceBreakdown.desktop +
+      traffic.deviceBreakdown.mobile +
+      traffic.deviceBreakdown.tablet
+  );
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-white">
+            Skilly Store Analytics &amp; Admin Console
+          </h1>
+          <p className="text-sm text-slate-400">
+            Monitor audience traffic, search trends, install conversion, AdSense
+            performance, and catalog curation.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/analytics/export?format=csv"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            <span>Export CSV</span>
+          </a>
+          <a
+            href="/api/analytics/export?format=json"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            <span>Export JSON</span>
+          </a>
+          <button
+            type="button"
+            onClick={loadSnapshot}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Traffic & Audience KPIs */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5">
+          <div className="flex items-center justify-between text-xs text-emerald-300">
+            <span>Total Page Views</span>
+            <Eye className="h-4 w-4" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-white">
+            {traffic.totalPageViews.toLocaleString()}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-400">
+            {traffic.uniqueVisitors.toLocaleString()} unique visitor sessions
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-[#111622] p-5">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>Install Conversion</span>
+            <TrendingUp className="h-4 w-4 text-indigo-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-white">
+            {traffic.conversionRatePct}%
+          </p>
+          <p className="mt-1 text-[11px] text-indigo-300">
+            {traffic.totalDownloads} tracked installs &amp; downloads
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-[#111622] p-5">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>Tracked Searches</span>
+            <Search className="h-4 w-4 text-amber-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-white">
+            {traffic.totalSearches.toLocaleString()}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Live audience intent queries
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-[#111622] p-5">
+          <div className="flex items-center justify-between text-xs text-slate-400">
+            <span>Total Store Downloads</span>
+            <Download className="h-4 w-4 text-sky-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-white">
+            {metrics.totalInstalls.toLocaleString()}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Across {metrics.totalListings} free extensions
+          </p>
+        </div>
+      </section>
+
+      {/* Daily Traffic Chart + Audience Breakdown */}
+      <section className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#111622] p-6 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+              <Activity className="h-4 w-4 text-emerald-400" />
+              <span>Daily Traffic &amp; Installs (Last 7 Active Days)</span>
+            </h2>
+          </div>
+
+          {traffic.dailyTrend.length === 0 ? (
+            <p className="py-8 text-center text-xs text-slate-400">
+              No daily traffic recorded yet. Browse the store to generate live data.
+            </p>
+          ) : (
+            <div className="space-y-3 pt-2">
+              {traffic.dailyTrend.map((day) => {
+                const barWidth = Math.max(
+                  6,
+                  Math.round((day.pageViews / maxDailyViews) * 100)
+                );
+                return (
+                  <div key={day.date} className="space-y-1 text-xs">
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="font-mono text-slate-400">{day.date}</span>
+                      <span>
+                        <strong>{day.pageViews}</strong> views ·{" "}
+                        <span className="text-emerald-300">
+                          {day.uniqueVisitors} visitors
+                        </span>{" "}
+                        ·{" "}
+                        <span className="text-indigo-300">
+                          {day.installs + day.downloads} installs
+                        </span>
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500"
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-5 rounded-2xl border border-slate-800 bg-[#111622] p-6">
+          <div>
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
+              <MonitorSmartphone className="h-4 w-4 text-sky-400" />
+              <span>Devices</span>
+            </h3>
+            <div className="space-y-2 text-xs">
+              {(["desktop", "mobile", "tablet"] as const).map((dev) => {
+                const count = traffic.deviceBreakdown[dev] || 0;
+                const pct = Math.round((count / totalDevices) * 100);
+                return (
+                  <div key={dev} className="flex items-center justify-between">
+                    <span className="capitalize text-slate-300">{dev}</span>
+                    <span className="text-slate-400">
+                      {count} ({pct}%)
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800 pt-4">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
+              <Globe className="h-4 w-4 text-emerald-400" />
+              <span>Top Referrers</span>
+            </h3>
+            <div className="space-y-1.5 text-xs">
+              {traffic.referrerBreakdown.length === 0 ? (
+                <p className="text-slate-500">No referrers yet.</p>
+              ) : (
+                traffic.referrerBreakdown.map((ref) => (
+                  <div
+                    key={ref.referrer}
+                    className="flex items-center justify-between text-slate-300"
+                  >
+                    <span className="truncate">{ref.referrer}</span>
+                    <span className="font-semibold text-white">{ref.count}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800 pt-4">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+              <Search className="h-4 w-4 text-amber-400" />
+              <span>Top Search Queries</span>
+            </h3>
+            <div className="flex flex-wrap gap-1.5">
+              {traffic.topSearches.length === 0 ? (
+                <p className="text-xs text-slate-500">No search queries yet.</p>
+              ) : (
+                traffic.topSearches.map((sq) => (
+                  <span
+                    key={sq.query}
+                    className="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] text-slate-200"
+                  >
+                    {sq.query} ({sq.count})
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Top Extensions Funnel + Recent Live Events */}
+      <section className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-white">
+            <Users className="h-4 w-4 text-indigo-400" />
+            <span>Extension Traffic &amp; Conversion Funnel</span>
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400">
+                  <th className="pb-2 font-medium">Extension</th>
+                  <th className="pb-2 font-medium">Views</th>
+                  <th className="pb-2 font-medium">Installs</th>
+                  <th className="pb-2 font-medium">Downloads</th>
+                  <th className="pb-2 font-medium">Conv.</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {traffic.topItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-4 text-center text-slate-500">
+                      Visit an extension page to track item funnel stats.
+                    </td>
+                  </tr>
+                ) : (
+                  traffic.topItems.map((it) => (
+                    <tr key={it.slug} className="text-slate-300">
+                      <td className="py-2.5 font-medium text-white">{it.name}</td>
+                      <td className="py-2.5">{it.views}</td>
+                      <td className="py-2.5 text-emerald-300">{it.installs}</td>
+                      <td className="py-2.5 text-sky-300">{it.downloads}</td>
+                      <td className="py-2.5">{it.conversionPct}%</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
+          <h2 className="mb-4 text-base font-semibold text-white">
+            Recent Traffic Events Stream
+          </h2>
+          <div className="max-h-72 space-y-2 overflow-y-auto pr-1 text-xs">
+            {traffic.recentEvents.map((ev) => (
+              <div
+                key={ev.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#0b0f18] px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 font-mono text-[10px] uppercase text-indigo-300">
+                      {ev.eventType}
+                    </span>
+                    <span className="truncate font-mono text-slate-200">
+                      {ev.query ? `search: "${ev.query}"` : ev.path}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[10px] text-slate-500">
+                    {ev.deviceType} · {ev.browser} · ref: {ev.referrer}
+                  </p>
+                </div>
+                <span className="shrink-0 text-[10px] text-slate-500">
+                  {new Date(ev.timestamp).toLocaleTimeString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* AdSense & Direct Sponsor Slots */}
+      <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+              <Megaphone className="h-4 w-4 text-amber-400" />
+              <span>AdSense &amp; Sponsor Monetization</span>
+            </h2>
+            <p className="text-xs text-slate-400">
+              Set <code className="text-indigo-300">NEXT_PUBLIC_ADSENSE_CLIENT_ID</code>{" "}
+              in Vercel or <code>.env.local</code> to serve live Google AdSense units
+              across Skilly Store. Est. AdSense + Sponsors: $
+              {(metrics.sponsorMonthlyUsd + metrics.estimatedAdsenseUsd).toFixed(2)}/mo.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {adSlots.map((slot) => {
+            const ctr =
+              slot.impressions > 0
+                ? ((slot.clicks / slot.impressions) * 100).toFixed(2)
+                : "0.00";
+            return (
+              <div
+                key={slot.id}
+                className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#0b0f18] p-4"
+              >
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-white">
+                      {slot.name}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                        slot.mode === "adsense"
+                          ? "bg-amber-500/15 text-amber-300"
+                          : "bg-indigo-500/15 text-indigo-300"
+                      }`}
+                    >
+                      {slot.mode}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300">{slot.sponsorTitle}</p>
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
+                    <div className="rounded-lg bg-slate-900 p-2">
+                      <p className="text-slate-500">Views</p>
+                      <p className="font-semibold text-slate-200">
+                        {slot.impressions.toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-slate-900 p-2">
+                      <p className="text-slate-500">Clicks</p>
+                      <p className="font-semibold text-slate-200">{slot.clicks}</p>
+                    </div>
+                    <div className="rounded-lg bg-slate-900 p-2">
+                      <p className="text-slate-500">CTR</p>
+                      <p className="font-semibold text-emerald-300">{ctr}%</p>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => toggleSlotMode(slot)}
+                  className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800/80 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                >
+                  Switch to {slot.mode === "adsense" ? "Direct Sponsor" : "Google AdSense"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Catalog Moderation */}
+      <section className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <h2 className="mb-4 text-base font-semibold text-white">
+          Catalog Curation &amp; Trust Verification
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-800 text-slate-400">
+                <th className="pb-2.5 font-medium">Listing</th>
+                <th className="pb-2.5 font-medium">Type</th>
+                <th className="pb-2.5 font-medium">Trust</th>
+                <th className="pb-2.5 font-medium">Installs</th>
+                <th className="pb-2.5 font-medium">Controls</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {listings.map((item) => (
+                <tr key={item.id}>
+                  <td className="py-3">
+                    <Link
+                      href={`/items/${item.slug}`}
+                      className="font-medium text-white hover:text-indigo-300"
+                    >
+                      {item.name}
+                    </Link>
+                  </td>
+                  <td className="py-3 uppercase text-slate-400">{item.itemType}</td>
+                  <td className="py-3 text-emerald-300">
+                    {item.trustGrade} ({item.trustScore})
+                  </td>
+                  <td className="py-3 text-slate-300">
+                    {item.installCount.toLocaleString()}
+                  </td>
+                  <td className="py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleListingFlag(item, "isVerified")}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium ${
+                          item.isVerified
+                            ? "bg-sky-500/20 text-sky-300"
+                            : "bg-slate-800 text-slate-400"
+                        }`}
+                      >
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        <span>{item.isVerified ? "Verified" : "Verify"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleListingFlag(item, "isFeatured")}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium ${
+                          item.isFeatured
+                            ? "bg-amber-500/20 text-amber-300"
+                            : "bg-slate-800 text-slate-400"
+                        }`}
+                      >
+                        <Star className="h-3.5 w-3.5" />
+                        <span>{item.isFeatured ? "Featured" : "Feature"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-rose-500/10 px-2.5 py-1 text-rose-300 hover:bg-rose-500/20"
+                        title="Remove listing"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

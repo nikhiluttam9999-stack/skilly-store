@@ -1,0 +1,138 @@
+import Link from "next/link";
+import {
+  BadgeCheck,
+  Download,
+  FileCode2,
+  Package,
+  Plug,
+  ShieldCheck,
+  Star,
+  Workflow,
+} from "lucide-react";
+import { ItemType, Listing } from "@/lib/types";
+
+const TYPE_META: Record<
+  ItemType,
+  { label: string; badgeClass: string; Icon: typeof Package }
+> = {
+  skill: {
+    label: "SKILL.md",
+    badgeClass: "bg-indigo-500/15 text-indigo-300 ring-indigo-500/30",
+    Icon: FileCode2,
+  },
+  plugin: {
+    label: "Plugin Pack",
+    badgeClass: "bg-violet-500/15 text-violet-300 ring-violet-500/30",
+    Icon: Package,
+  },
+  mcp: {
+    label: "MCP Server",
+    badgeClass: "bg-cyan-500/15 text-cyan-300 ring-cyan-500/30",
+    Icon: Plug,
+  },
+  artifact: {
+    label: "Artifact",
+    badgeClass: "bg-amber-500/15 text-amber-300 ring-amber-500/30",
+    Icon: Workflow,
+  },
+};
+
+export function ListingCard({ item }: { item: Listing }) {
+  const meta = TYPE_META[item.itemType];
+  const TypeIcon = meta.Icon;
+
+  return (
+    <Link
+      href={`/items/${item.slug}`}
+      className="group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#111622] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-[#141a29] hover:shadow-xl hover:shadow-emerald-950/20"
+    >
+      <div className="min-w-0">
+        <div className="mb-3 flex items-start justify-between gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800/90 text-emerald-300 ring-1 ring-slate-700/70 group-hover:bg-emerald-500/15 group-hover:ring-emerald-500/40">
+              <TypeIcon className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h3 className="truncate text-base font-semibold text-white group-hover:text-indigo-300">
+                  {item.name}
+                </h3>
+                {item.isVerified && (
+                  <span title="Verified Publisher">
+                    <BadgeCheck className="h-4 w-4 shrink-0 text-sky-400" />
+                  </span>
+                )}
+              </div>
+              <p className="truncate text-xs text-slate-400">
+                by @{item.authorHandle} · {item.category}
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${
+              item.pricingModel === "free"
+                ? "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30"
+                : item.pricingModel === "freemium"
+                  ? "bg-amber-500/10 text-amber-300 ring-amber-500/30"
+                  : "bg-fuchsia-500/15 text-fuchsia-300 ring-fuchsia-500/30"
+            }`}
+          >
+            {item.pricingModel === "free"
+              ? "Free"
+              : item.pricingModel === "freemium"
+                ? `Freemium · $${item.priceUsd}`
+                : `$${item.priceUsd}`}
+          </span>
+        </div>
+
+        <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-300">
+          {item.tagline}
+        </p>
+
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          <span
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ${meta.badgeClass}`}
+          >
+            {meta.label}
+          </span>
+          {item.compatibleAgents.slice(0, 3).map((agent) => (
+            <span
+              key={agent}
+              className="rounded-md bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-300 ring-1 ring-slate-700/60"
+            >
+              {agent}
+            </span>
+          ))}
+          {item.compatibleAgents.length > 3 && (
+            <span className="rounded-md bg-slate-800/60 px-1.5 py-0.5 text-[11px] text-slate-400">
+              +{item.compatibleAgents.length - 3}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs text-slate-400">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1 text-amber-300">
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <span className="font-medium text-slate-200">{item.ratingAvg.toFixed(1)}</span>
+            <span className="text-slate-500">({item.ratingCount})</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Download className="h-3.5 w-3.5 text-slate-400" />
+            {item.installCount.toLocaleString()}
+          </span>
+        </div>
+
+        <span
+          className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-300"
+          title={`Security Trust Score ${item.trustScore}/100`}
+        >
+          <ShieldCheck className="h-3.5 w-3.5" />
+          Trust {item.trustGrade}
+        </span>
+      </div>
+    </Link>
+  );
+}

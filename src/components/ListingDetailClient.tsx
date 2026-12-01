@@ -1,0 +1,481 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  BadgeCheck,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileCode2,
+  Loader2,
+  Package,
+  Plug,
+  ShieldCheck,
+  Star,
+  Terminal,
+  Workflow,
+} from "lucide-react";
+import { ItemType, Listing, Review } from "@/lib/types";
+import { MarkdownViewer } from "./MarkdownViewer";
+import { trackClientEvent } from "./TrafficTracker";
+
+const TYPE_ICONS: Record<ItemType, typeof Package> = {
+  skill: FileCode2,
+  plugin: Package,
+  mcp: Plug,
+  artifact: Workflow,
+};
+
+function formatDownloads(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}K+`;
+  return String(n);
+}
+
+export function ListingDetailClient({
+  initialListing,
+  initialReviews,
+}: {
+  initialListing: Listing;
+  initialReviews: Review[];
+}) {
+  const [listing, setListing] = useState<Listing>(initialListing);
+  const [reviews, setReviews] = useState<Review[]>(initialReviews);
+
+  const [installState, setInstallState] = useState<"idle" | "installing" | "installed">(
+    "idle"
+  );
+  const [activeAgent, setActiveAgent] = useState<string>(
+    listing.compatibleAgents[0] || "Antigravity"
+  );
+  const [copied, setCopied] = useState(false);
+
+  const [reviewerName, setReviewerName] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
+
+  const IconComponent = TYPE_ICONS[listing.itemType];
+
+  // Self-hosted Skilly Store install commands (no external redirects)
+  const agentFlag = activeAgent.toLowerCase().replace(/\s+/g, "-");
+  const selfHostedCommand = `npx skilly-store install ${listing.slug} --agent ${agentFlag}`;
+
+  const handleInstallClick = async () => {
+    setInstallState("installing");
+    trackClientEvent({
+      eventType: "install",
+      path: `/items/${listing.slug}`,
+      slug: listing.slug,
+    });
+    try {
+      const res = await fetch(`/api/items/${listing.slug}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "install" }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.listing) setListing(data.listing);
+      }
+      await new Promise((r) => setTimeout(r, 450));
+      setInstallState("installed");
+    } catch {
+      setInstallState("installed");
+    }
+  };
+
+  const handleCopyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(selfHostedCommand);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors in restricted contexts
+    }
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewComment.trim()) return;
+    setReviewBusy(true);
+    try {
+      const res = await fetch(`/api/items/${listing.slug}/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          authorName: reviewerName || "Developer",
+          rating: reviewRating,
+          comment: reviewComment,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setReviews((prev) => [data.review, ...prev]);
+        setListing(data.listing);
+        setReviewerName("");
+        setReviewComment("");
+      }
+    } finally {
+      setReviewBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        <span>Back to Store</span>
+      </Link>
+
+      {/* Play Store App Header */}
+      <section className="rounded-3xl border border-slate-800 bg-[#111622] p-6 sm:p-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-4 sm:gap-5">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 text-emerald-300 ring-1 ring-emerald-500/30 sm:h-20 sm:w-20">
+              <IconComponent className="h-8 w-8 sm:h-10 sm:w-10" />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-bold text-white sm:text-3xl">
+                  {listing.name}
+                </h1>
+                {listing.isVerified && (
+                  <BadgeCheck className="h-5 w-5 text-sky-400" />
+                )}
+              </div>
+
+              <p className="text-sm font-medium text-emerald-400">
+                {listing.authorName} · {listing.category}
+              </p>
+
+              <p className="max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {listing.tagline}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Play Store Stats Strip */}
+        <div className="mt-6 grid grid-cols-2 gap-4 border-y border-slate-800/80 py-4 sm:grid-cols-4">
+          <div>
+            <div className="flex items-center gap-1 text-sm font-bold text-white">
+              <span>{listing.ratingAvg.toFixed(1)}</span>
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            </div>
+            <p className="text-[11px] text-slate-400">
+              {listing.ratingCount} reviews
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm font-bold text-white">
+              {formatDownloads(listing.installCount)}
+            </p>
+            <p className="text-[11px] text-slate-400">Downloads</p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-1 text-sm font-bold text-emerald-300">
+              <ShieldCheck className="h-4 w-4" />
+              <span>Grade {listing.trustGrade}</span>
+            </div>
+            <p className="text-[11px] text-slate-400">Safety verified</p>
+          </div>
+
+          <div>
+            <p className="text-sm font-bold text-white">
+              {listing.pricingModel === "free"
+                ? "Free"
+                : listing.pricingModel === "freemium"
+                  ? `Free · Pro $${listing.priceUsd}`
+                  : `$${listing.priceUsd}`}
+            </p>
+            <p className="text-[11px] text-slate-400">{listing.license}</p>
+          </div>
+        </div>
+
+        {/* Primary Play Store Install CTA (On-Platform, Zero Redirects, 100% Free) */}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleInstallClick}
+            disabled={installState === "installing"}
+            className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-70"
+          >
+            {installState === "installing" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Installing...</span>
+              </>
+            ) : installState === "installed" ? (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Installed on Skilly Store</span>
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                <span>Install Free</span>
+              </>
+            )}
+          </button>
+
+          <a
+            href={`/api/items/${listing.slug}/download`}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+          >
+            <Download className="h-4 w-4 text-emerald-400" />
+            <span>Download Package File</span>
+          </a>
+        </div>
+
+        {/* Revealed On-Platform Install & Setup Panel after clicking Install */}
+        {installState === "installed" && (
+          <div className="mt-6 space-y-3 rounded-2xl border border-emerald-500/30 bg-[#0b1218] p-5">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                <Terminal className="h-4 w-4" />
+                <span>Ready to activate — pick your AI tool</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {listing.compatibleAgents.map((agent) => (
+                  <button
+                    key={agent}
+                    type="button"
+                    onClick={() => setActiveAgent(agent)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                      activeAgent === agent
+                        ? "bg-emerald-500 text-slate-950 font-semibold"
+                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    }`}
+                  >
+                    {agent}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#070a0f] px-4 py-3">
+              <code className="overflow-x-auto whitespace-nowrap font-mono text-xs text-emerald-300">
+                {selfHostedCommand}
+              </code>
+              <button
+                type="button"
+                onClick={handleCopyCommand}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Below Install: About & Features */}
+      <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <h2 className="text-lg font-semibold text-white">About this extension</h2>
+        <p className="text-sm leading-relaxed text-slate-300">
+          {listing.description}
+        </p>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          {listing.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full bg-slate-800/90 px-3 py-1 text-xs text-slate-300"
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* Downloads, Compatibility & Details Grid */}
+      <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <h2 className="text-lg font-semibold text-white">
+          Downloads &amp; Compatibility
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-slate-800 bg-[#0b0f18] p-4">
+            <p className="text-xs text-slate-400">Total Downloads</p>
+            <p className="mt-1 text-lg font-bold text-white">
+              {listing.installCount.toLocaleString()}
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-[#0b0f18] p-4">
+            <p className="text-xs text-slate-400">Package Format</p>
+            <p className="mt-1 text-lg font-bold uppercase text-indigo-300">
+              {listing.itemType}
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-[#0b0f18] p-4">
+            <p className="text-xs text-slate-400">License</p>
+            <p className="mt-1 text-lg font-bold text-white">{listing.license}</p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-[#0b0f18] p-4">
+            <p className="text-xs text-slate-400">Updated</p>
+            <p className="mt-1 text-lg font-bold text-white">
+              {new Date(listing.updatedAt).toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+
+        <div className="pt-2">
+          <p className="mb-2 text-xs font-medium text-slate-400">
+            Supported AI Assistants
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {listing.compatibleAgents.map((agent) => (
+              <span
+                key={agent}
+                className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200"
+              >
+                {agent}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Data Safety & Verification */}
+      <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
+            <ShieldCheck className="h-5 w-5 text-emerald-400" />
+            <span>Safety &amp; Security Check</span>
+          </h2>
+          <span className="rounded-lg bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+            Trust Score {listing.trustScore}/100 ({listing.trustGrade})
+          </span>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {listing.securityFlags.map((flag, idx) => (
+            <div
+              key={idx}
+              className={`rounded-xl border p-3.5 text-xs ${
+                flag.severity === "high"
+                  ? "border-rose-500/30 bg-rose-500/10 text-rose-200"
+                  : flag.severity === "warn"
+                    ? "border-amber-500/30 bg-amber-500/10 text-amber-200"
+                    : "border-slate-800 bg-[#0b0f18] text-slate-300"
+              }`}
+            >
+              <div className="mb-1 flex items-center gap-1.5 font-semibold">
+                {flag.severity !== "info" && (
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>{flag.rule}</span>
+              </div>
+              <p className="text-[11px] leading-relaxed opacity-90">
+                {flag.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Documentation & Features Guide */}
+      <section className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <h2 className="mb-4 border-b border-slate-800 pb-3 text-lg font-semibold text-white">
+          Features &amp; Documentation
+        </h2>
+        <MarkdownViewer content={listing.readmeMarkdown} />
+      </section>
+
+      {/* Ratings & Reviews */}
+      <section className="space-y-5 rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-white">
+            Ratings &amp; Reviews ({reviews.length})
+          </h2>
+          <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-300">
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+            <span>{listing.ratingAvg.toFixed(1)}</span>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleReviewSubmit}
+          className="space-y-3 rounded-xl border border-slate-800 bg-[#0b0f18] p-4"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              value={reviewerName}
+              onChange={(e) => setReviewerName(e.target.value)}
+              placeholder="Your name"
+              className="flex-1 rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+            />
+            <select
+              aria-label="Rating"
+              value={reviewRating}
+              onChange={(e) => setReviewRating(Number(e.target.value))}
+              className="rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-amber-300 focus:border-emerald-500 focus:outline-none"
+            >
+              <option value={5}>★★★★★ (5/5)</option>
+              <option value={4}>★★★★☆ (4/5)</option>
+              <option value={3}>★★★☆☆ (3/5)</option>
+              <option value={2}>★★☆☆☆ (2/5)</option>
+              <option value={1}>★☆☆☆☆ (1/5)</option>
+            </select>
+          </div>
+          <textarea
+            rows={2}
+            required
+            value={reviewComment}
+            onChange={(e) => setReviewComment(e.target.value)}
+            placeholder="Write a review..."
+            className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={reviewBusy}
+            className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+          >
+            {reviewBusy ? "Posting..." : "Submit Review"}
+          </button>
+        </form>
+
+        <div className="space-y-3">
+          {reviews.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              No reviews yet. Be the first to review!
+            </p>
+          ) : (
+            reviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="rounded-xl border border-slate-800/80 bg-[#0b0f18] p-4"
+              >
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-white">
+                    {rev.authorName}
+                  </span>
+                  <span className="text-xs text-amber-400">
+                    {"★".repeat(rev.rating)}
+                    <span className="text-slate-600">
+                      {"★".repeat(5 - rev.rating)}
+                    </span>
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-300">
+                  {rev.comment}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

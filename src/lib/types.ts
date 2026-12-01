@@ -1,0 +1,144 @@
+export type ItemType = "skill" | "plugin" | "mcp" | "artifact";
+
+export type AgentTarget =
+  | "Antigravity"
+  | "Claude Code"
+  | "Cursor"
+  | "Gemini CLI"
+  | "Codex"
+  | "Windsurf";
+
+export type PricingModel = "free" | "paid" | "freemium";
+
+export interface SecurityFlag {
+  severity: "info" | "warn" | "high";
+  rule: string;
+  detail: string;
+}
+
+export interface Listing {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  itemType: ItemType;
+  category: string;
+  tags: string[];
+  authorName: string;
+  authorHandle: string;
+  githubUrl: string;
+  githubStars: number;
+  license: string;
+  compatibleAgents: AgentTarget[];
+  pricingModel: PricingModel;
+  priceUsd: number;
+  trustScore: number;
+  trustGrade: "A+" | "A" | "B" | "C";
+  securityFlags: SecurityFlag[];
+  installCount: number;
+  ratingAvg: number;
+  ratingCount: number;
+  isFeatured: boolean;
+  isVerified: boolean;
+  readmeMarkdown: string;
+  installCommands: Record<string, string>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Review {
+  id: string;
+  listingId: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface AdSlot {
+  id: string;
+  name: string;
+  placement: "feed" | "sidebar" | "detail";
+  mode: "adsense" | "sponsor";
+  sponsorTitle: string;
+  sponsorTagline: string;
+  sponsorCta: string;
+  sponsorUrl: string;
+  sponsorBadge: string;
+  impressions: number;
+  clicks: number;
+  monthlyPriceUsd: number;
+  estimatedCpmUsd: number;
+}
+
+export interface OrderRecord {
+  id: string;
+  listingId: string;
+  listingName: string;
+  buyerEmail: string;
+  amountUsd: number;
+  platformFeeUsd: number;
+  creatorPayoutUsd: number;
+  createdAt: string;
+}
+
+export type TrafficEventType =
+  | "page_view"
+  | "item_view"
+  | "install"
+  | "download"
+  | "search";
+
+export type DeviceType = "desktop" | "mobile" | "tablet";
+
+export interface TrafficEvent {
+  id: string;
+  eventType: TrafficEventType;
+  path: string;
+  slug?: string;
+  query?: string;
+  sessionId: string;
+  referrer: string;
+  deviceType: DeviceType;
+  browser: string;
+  timestamp: string;
+}
+
+export interface TrafficDailyBucket {
+  date: string;
+  pageViews: number;
+  uniqueVisitors: number;
+  installs: number;
+  downloads: number;
+}
+
+export interface TrafficAnalyticsSummary {
+  totalPageViews: number;
+  uniqueVisitors: number;
+  totalSearches: number;
+  totalDownloads: number;
+  conversionRatePct: number;
+  topPages: Array<{ path: string; views: number }>;
+  topItems: Array<{
+    slug: string;
+    name: string;
+    views: number;
+    installs: number;
+    downloads: number;
+    conversionPct: number;
+  }>;
+  topSearches: Array<{ query: string; count: number }>;
+  deviceBreakdown: Record<DeviceType, number>;
+  referrerBreakdown: Array<{ referrer: string; count: number }>;
+  dailyTrend: TrafficDailyBucket[];
+  recentEvents: TrafficEvent[];
+}
+
+export interface StoreDatabase {
+  listings: Listing[];
+  reviews: Review[];
+  adSlots: AdSlot[];
+  orders: OrderRecord[];
+  trafficEvents: TrafficEvent[];
+}
