@@ -213,8 +213,8 @@ export function ListingDetailClient({
           </div>
         </div>
 
-        {/* Primary Play Store Install CTA (On-Platform, Zero Redirects, 100% Free) */}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        {/* Primary Play Store Install CTA (Single Unified Button) */}
+        <div className="mt-6">
           <button
             type="button"
             onClick={handleInstallClick}
@@ -229,23 +229,15 @@ export function ListingDetailClient({
             ) : installState === "installed" ? (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                <span>Installed on Skilly Store</span>
+                <span>Installed</span>
               </>
             ) : (
               <>
                 <Download className="h-4 w-4" />
-                <span>Install Free</span>
+                <span>Install</span>
               </>
             )}
           </button>
-
-          <a
-            href={`/api/items/${listing.slug}/download`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
-          >
-            <Download className="h-4 w-4 text-emerald-400" />
-            <span>Download Package File</span>
-          </a>
         </div>
 
         {/* Revealed On-Platform Install & Setup Panel after clicking Install */}
@@ -286,6 +278,17 @@ export function ListingDetailClient({
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? "Copied" : "Copy"}</span>
               </button>
+            </div>
+
+            <div className="flex items-center justify-between pt-1 text-xs text-slate-400">
+              <span>Prefer manual installation?</span>
+              <a
+                href={`/api/items/${listing.slug}/download?track=0`}
+                className="inline-flex items-center gap-1.5 font-medium text-emerald-400 hover:text-emerald-300"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Save package file</span>
+              </a>
             </div>
           </div>
         )}
