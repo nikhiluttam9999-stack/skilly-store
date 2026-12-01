@@ -129,13 +129,13 @@ export function getSuggestedListings(
 
   const scored = summaries.map((item) => {
     let score = 0;
-    if (item.category === target.category) score += 10000;
-    if (item.itemType === target.itemType) score += 1500;
+    if (item.category === target.category) score += 10_000_000;
+    if (item.itemType === target.itemType) score += 100_000;
     for (const tag of item.tags) {
-      if (targetTags.has(tag.toLowerCase())) score += 400;
+      if (targetTags.has(tag.toLowerCase())) score += 10_000;
     }
-    if (item.isVerified) score += 100;
-    score += Math.min(500, Math.floor(item.githubStars / 100)) + item.installCount;
+    if (item.isVerified) score += 1_000;
+    score += Math.min(500, Math.floor(item.githubStars / 100)) + Math.min(400, item.installCount);
     return { item, score };
   });
 
