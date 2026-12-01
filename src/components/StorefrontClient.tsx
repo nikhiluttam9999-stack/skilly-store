@@ -36,9 +36,9 @@ export function StorefrontClient({
   const [selectedType, setSelectedType] = useState<"all" | ItemType>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedAgent, setSelectedAgent] = useState<"all" | AgentTarget>("all");
-  const [sortBy, setSortBy] = useState<"recommended" | "stars" | "downloads" | "alpha">(
-    "recommended"
-  );
+  const [sortBy, setSortBy] = useState<
+    "recommended" | "newest" | "stars" | "downloads" | "alpha"
+  >("recommended");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
@@ -108,6 +108,8 @@ export function StorefrontClient({
     });
 
     return [...list].sort((a, b) => {
+      if (sortBy === "newest")
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       if (sortBy === "downloads") return b.installCount - a.installCount;
       if (sortBy === "stars") return b.githubStars - a.githubStars;
       if (sortBy === "alpha") return a.name.localeCompare(b.name);
@@ -179,12 +181,18 @@ export function StorefrontClient({
               value={sortBy}
               onChange={(e) =>
                 setSortBy(
-                  e.target.value as "recommended" | "stars" | "downloads" | "alpha"
+                  e.target.value as
+                    | "recommended"
+                    | "newest"
+                    | "stars"
+                    | "downloads"
+                    | "alpha"
                 )
               }
               className="rounded-xl border border-slate-800 bg-[#111622] px-3 py-3 text-xs font-medium text-slate-200 focus:border-emerald-500 focus:outline-none"
             >
               <option value="recommended">Recommended</option>
+              <option value="newest">Newest Auto-Synced</option>
               <option value="stars">Most Starred</option>
               <option value="downloads">Most Downloaded</option>
               <option value="alpha">A – Z</option>

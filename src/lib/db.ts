@@ -11,6 +11,7 @@ import {
   PublicUser,
   Review,
   StoreDatabase,
+  SyncMeta,
   TrafficAnalyticsSummary,
   TrafficEvent,
   TrafficEventType,
@@ -44,6 +45,12 @@ function normalizeDb(parsed: Partial<StoreDatabase>): StoreDatabase {
       ? parsed.trafficEvents
       : structuredClone(SEED_DATABASE.trafficEvents),
     users: Array.isArray(parsed.users) ? parsed.users : [],
+    syncMeta: parsed.syncMeta || {
+      lastSyncedAt: null,
+      lastSyncAdded: 0,
+      lastSyncScanned: 0,
+      lastSyncSource: "initial-harvest",
+    },
   };
 }
 
@@ -453,6 +460,12 @@ export function getDashboardSnapshot() {
     adSlots: db.adSlots,
     orders: db.orders,
     traffic,
+    syncMeta: db.syncMeta || {
+      lastSyncedAt: null,
+      lastSyncAdded: 0,
+      lastSyncScanned: 0,
+      lastSyncSource: "initial-harvest",
+    },
     metrics: {
       totalListings: db.listings.length,
       totalInstalls,
@@ -502,4 +515,53 @@ export function createUser(input: {
   db.users.push(record);
   saveDb(db);
   return toPublicUser(record);
+}
+
+export function mergeSyncedListings(
+  incoming: Listing[],
+  meta: SyncMeta
+): { addedCount: number; totalCount: number; syncMeta: SyncMeta } {
+  const db = ensureDb();
+  const seenKeys = new Set<string>();
+  const seenSlugs = new Set<string>();
+
+  for (const item of db.listings) {
+    const m = (item.githubUrl || "").match(/github\.com\/([^/]+\/[^/]+(?:\/(?:blob|tree)\/[^/]+\/.+)?)/i);
+    if (m) seenKeys.add(m[1].toLowerCase());
+    seenSlugs.add(item.slug);
+  }
+
+  const actuallyNew: Listing[] = [];
+  for (const cand of incoming) {
+    const m = (cand.githubUrl || "").match(/github\.com\/([^/]+\/[^/]+(?:\/(?:blob|tree)\/[^/]+\/.+)?)/i);
+    const key = m ? m[1].toLowerCase() : cand.slug.toLowerCase();
+    if (seenKeys.has(key)) continue;
+
+    let slug = cand.slug;
+    if (seenSlugs.has(slug)) {
+      slug = `${slug}-${Date.now().toString().slice(-4)}`;
+    }
+    seenKeys.add(key);
+    seenSlugs.add(slug);
+    actuallyNew.push({ ...cand, slug });
+  }
+
+  if (actuallyNew.length > 0) {
+    // Keep flagship featured items first, prepend newly discovered items right after
+    const featured = db.listings.filter((l) => l.isFeatured);
+    const rest = db.listings.filter((l) => !l.isFeatured);
+    db.listings = [...featured, ...actuallyNew, ...rest];
+  }
+
+  db.syncMeta = {
+    ...meta,
+    lastSyncAdded: actuallyNew.length,
+  };
+  saveDb(db);
+
+  return {
+    addedCount: actuallyNew.length,
+    totalCount: db.listings.length,
+    syncMeta: db.syncMeta,
+  };
 }

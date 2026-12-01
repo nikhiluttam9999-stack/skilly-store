@@ -22,6 +22,7 @@ import {
   AdSlot,
   Listing,
   OrderRecord,
+  SyncMeta,
   TrafficAnalyticsSummary,
 } from "@/lib/types";
 
@@ -30,6 +31,7 @@ interface Snapshot {
   adSlots: AdSlot[];
   orders: OrderRecord[];
   traffic: TrafficAnalyticsSummary;
+  syncMeta: SyncMeta;
   metrics: {
     totalListings: number;
     totalInstalls: number;
@@ -45,6 +47,29 @@ export default function DashboardPage() {
   const [data, setData] = useState<Snapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<"unauthorized" | "forbidden" | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+
+  const handleManualSync = async () => {
+    setSyncing(true);
+    setSyncMessage(null);
+    try {
+      const res = await fetch("/api/admin/sync", { method: "POST" });
+      const body = await res.json();
+      if (!res.ok) {
+        setSyncMessage(body.error || "Sync failed.");
+        return;
+      }
+      setSyncMessage(
+        `Scanned ${body.scannedCount} latest repos — added ${body.addedCount} new verified extensions (Total: ${body.totalCount}).`
+      );
+      await loadSnapshot();
+    } catch {
+      setSyncMessage("Network error during catalog sync.");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const loadSnapshot = async () => {
     setLoading(true);
@@ -139,7 +164,7 @@ export default function DashboardPage() {
 
   if (!data) return null;
 
-  const { metrics, adSlots, listings, traffic } = data;
+  const { metrics, adSlots, listings, traffic, syncMeta } = data;
   const maxDailyViews = Math.max(
     1,
     ...traffic.dailyTrend.map((d) => d.pageViews)
@@ -189,6 +214,49 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {/* Auto-Update & Latest Repo Scanner */}
+      <section className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/20 to-[#111622] p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+              <RefreshCw className={`h-4 w-4 text-emerald-400 ${syncing ? "animate-spin" : ""}`} />
+              <span>Auto-Update &amp; Latest Repo Scanner</span>
+            </h2>
+            <p className="text-xs text-slate-300">
+              Automatically scans GitHub &amp; curated AI registries every{" "}
+              <strong>6 hours</strong> (GitHub Actions) and daily (Vercel Cron) to list
+              newly published skills, plugins, MCPs &amp; artifacts.
+            </p>
+            <p className="text-[11px] text-slate-400">
+              Last sync:{" "}
+              <strong>
+                {syncMeta.lastSyncedAt
+                  ? new Date(syncMeta.lastSyncedAt).toLocaleString()
+                  : "Initial seed"}
+              </strong>{" "}
+              · Added: <strong className="text-emerald-300">{syncMeta.lastSyncAdded}</strong>{" "}
+              · Source: <code>{syncMeta.lastSyncSource}</code>
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={handleManualSync}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+            <span>{syncing ? "Scanning GitHub..." : "Scan & Sync Latest Repos Now"}</span>
+          </button>
+        </div>
+
+        {syncMessage && (
+          <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
+            {syncMessage}
+          </div>
+        )}
+      </section>
 
       {/* Traffic & Audience KPIs */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

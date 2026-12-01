@@ -203,16 +203,18 @@ async function fetchAnthropicOfficialSkills() {
   return items;
 }
 
-async function fetchGitHubTopicRepos(query, itemType, agents) {
+async function fetchGitHubTopicRepos(query, itemType, agents, sort = "stars", minStars = 10) {
   const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(
     query
-  )}&sort=stars&order=desc&per_page=100`;
-  const res = await fetch(url, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "User-Agent": "SkillyStore-Indexer/1.0",
-    },
-  });
+  )}&sort=${sort}&order=desc&per_page=100`;
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "SkillyStore-Indexer/1.0",
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  const res = await fetch(url, { headers });
   if (!res.ok) {
     console.warn("GitHub search skipped:", query, res.status);
     return [];
@@ -221,7 +223,7 @@ async function fetchGitHubTopicRepos(query, itemType, agents) {
   const out = [];
   for (const r of data.items || []) {
     if (!r.description || r.description.length < 20) continue;
-    if ((r.stargazers_count || 0) < 10) continue;
+    if ((r.stargazers_count || 0) < minStars) continue;
     const desc = cleanText(r.description);
     const topicText = (r.topics || []).join(" ") + " " + desc;
     out.push({
@@ -250,26 +252,25 @@ async function fetchGitHubTopicRepos(query, itemType, agents) {
 
 async function main() {
   const db = JSON.parse(fs.readFileSync(DB_PATH, "utf-8"));
-  // Preserve original flagship listings (non lst-cat-*) and refresh harvested ones cleanly
-  const existingListings = (db.listings || []).filter(
-    (l) => !String(l.id).startsWith("lst-cat-")
-  );
+  const existingListings = db.listings || [];
   const seenKeys = new Set();
   const seenSlugs = new Set();
 
   for (const item of existingListings) {
-    const m = (item.githubUrl || "").match(/github\.com\/([^/]+\/[^/]+)/i);
+    const m = (item.githubUrl || "").match(/github\.com\/([^/]+\/[^/]+(?:\/(?:blob|tree)\/[^/]+\/.+)?)/i);
     if (m) seenKeys.add(m[1].toLowerCase());
     seenSlugs.add(item.slug);
   }
 
-  console.log("Fetching authentic sources...");
+  console.log("Fetching authentic sources (latest + top-starred + curated registries)...");
   const [
     anthropicSkills,
     mcpMd,
     voltagentMd,
     claudeMd,
     cursorMd,
+    ghMcpLatest,
+    ghSkillsLatest,
     ghMcp,
     ghSkills,
     ghClaudeSkills,
@@ -281,6 +282,8 @@ async function main() {
     fetch("https://raw.githubusercontent.com/VoltAgent/awesome-agent-skills/main/README.md").then((r) => r.text()),
     fetch("https://raw.githubusercontent.com/hesreallyhim/awesome-claude-code/main/README.md").then((r) => r.text()),
     fetch("https://raw.githubusercontent.com/PatrickJS/awesome-cursorrules/main/README.md").then((r) => r.text()),
+    fetchGitHubTopicRepos("topic:mcp-server", "mcp", ["Antigravity", "Claude Code", "Cursor", "Windsurf", "Gemini CLI"], "updated", 5),
+    fetchGitHubTopicRepos("topic:agent-skills", "skill", ["Antigravity", "Claude Code", "Cursor", "Codex"], "updated", 5),
     fetchGitHubTopicRepos("topic:mcp-server", "mcp", ["Antigravity", "Claude Code", "Cursor", "Windsurf", "Gemini CLI"]),
     fetchGitHubTopicRepos("topic:agent-skills", "skill", ["Antigravity", "Claude Code", "Cursor", "Codex"]),
     fetchGitHubTopicRepos("topic:claude-skills", "skill", ["Antigravity", "Claude Code", "Cursor"]),
@@ -312,18 +315,16 @@ async function main() {
     maxPerSection: 35,
   });
 
-  // Build star lookup from GitHub Search results so curated list entries also get real star counts when matched
   const ghMetaByRepo = new Map();
-  for (const r of [...ghMcp, ...ghSkills, ...ghClaudeSkills, ...ghClaudePlugins, ...ghCursorRules]) {
+  for (const r of [...ghMcpLatest, ...ghSkillsLatest, ...ghMcp, ...ghSkills, ...ghClaudeSkills, ...ghClaudePlugins, ...ghCursorRules]) {
     ghMetaByRepo.set(r.uniqueKey, r);
   }
 
-  // Interleave/cap per type so all 4 types (MCP, Skill, Plugin, Artifact) have strong coverage
-  const typeCaps = { skill: 480, mcp: 450, plugin: 260, artifact: 240 };
-  const typeCounts = { skill: 0, mcp: 0, plugin: 0, artifact: 0 };
-
+  const MAX_NEW_PER_RUN = 150;
   const candidates = [
     ...anthropicSkills,
+    ...ghMcpLatest,
+    ...ghSkillsLatest,
     ...ghMcp,
     ...ghSkills,
     ...ghClaudeSkills,
@@ -336,18 +337,16 @@ async function main() {
   ];
 
   const added = [];
-
   for (const cand of candidates) {
+    if (added.length >= MAX_NEW_PER_RUN) break;
     if (!cand.uniqueKey || seenKeys.has(cand.uniqueKey)) continue;
-    if ((typeCounts[cand.itemType] || 0) >= (typeCaps[cand.itemType] || 300)) continue;
 
     let slug = cand.slug || "extension";
     if (seenSlugs.has(slug)) {
-      slug = `${slug}-${added.length + 1}`;
+      slug = `${slug}-${existingListings.length + added.length + 1}`;
     }
     seenKeys.add(cand.uniqueKey);
     seenSlugs.add(slug);
-    typeCounts[cand.itemType] = (typeCounts[cand.itemType] || 0) + 1;
 
     const enriched = ghMetaByRepo.get(cand.uniqueKey);
     const stars = cand.githubStars || enriched?.githubStars || 0;
@@ -355,7 +354,7 @@ async function main() {
 
     const now = new Date().toISOString();
     const record = {
-      id: `lst-cat-${added.length + 1}`,
+      id: `lst-cat-${slug}`,
       slug,
       name: cand.name,
       tagline: cand.tagline,
@@ -399,21 +398,20 @@ async function main() {
     added.push(record);
   }
 
-  db.listings = [...existingListings, ...added];
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf-8");
+  if (added.length > 0) {
+    const featured = existingListings.filter((l) => l.isFeatured);
+    const rest = existingListings.filter((l) => !l.isFeatured);
+    db.listings = [...featured, ...added, ...rest];
+    db.syncMeta = {
+      lastSyncedAt: new Date().toISOString(),
+      lastSyncAdded: added.length,
+      lastSyncScanned: candidates.length,
+      lastSyncSource: "github-action",
+    };
+    fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf-8");
+  }
 
-  const byType = db.listings.reduce((acc, l) => {
-    acc[l.itemType] = (acc[l.itemType] || 0) + 1;
-    return acc;
-  }, {});
-  const byCat = db.listings.reduce((acc, l) => {
-    acc[l.category] = (acc[l.category] || 0) + 1;
-    return acc;
-  }, {});
-
-  console.log("Total catalog listings:", db.listings.length);
-  console.log("By type:", byType);
-  console.log("By category:", byCat);
+  console.log("Added new listings:", added.length, "| Total:", db.listings.length);
 }
 
 main().catch((err) => {

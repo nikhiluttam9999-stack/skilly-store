@@ -1,0 +1,39 @@
+name: Auto-Sync Latest Skills, Plugins & MCPs
+
+on:
+  schedule:
+    # Automatically scans GitHub & curated registries every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Scan & harvest latest authentic repos
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/harvest-catalog.mjs
+
+      - name: Commit and push new listings if catalog changed
+        run: |
+          if git diff --quiet data/store-db.json; then
+            echo "No new listings discovered in this scan."
+            exit 0
+          fi
+          git config user.name "skilly-store-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/store-db.json
+          git commit -m "chore(catalog): auto-sync latest skills, plugins & MCP servers"
+          git push

@@ -140,6 +140,13 @@ export interface TrafficAnalyticsSummary {
   recentEvents: TrafficEvent[];
 }
 
+export interface SyncMeta {
+  lastSyncedAt: string | null;
+  lastSyncAdded: number;
+  lastSyncScanned: number;
+  lastSyncSource: string;
+}
+
 export interface StoreDatabase {
   listings: Listing[];
   reviews: Review[];
@@ -147,6 +154,7 @@ export interface StoreDatabase {
   orders: OrderRecord[];
   trafficEvents: TrafficEvent[];
   users: UserRecord[];
+  syncMeta?: SyncMeta;
 }
 
 export type UserRole = "user" | "creator" | "admin";
