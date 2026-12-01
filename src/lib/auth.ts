@@ -97,3 +97,95 @@ export async function getSessionUser(): Promise<PublicUser | null> {
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   return verifySessionToken(token);
 }
+
+const OTP_TTL_MS = 1000 * 60 * 10; // 10 minutes
+export type OtpPurpose = "signup" | "login";
+
+interface OtpChallengePayload {
+  email: string;
+  purpose: OtpPurpose;
+  codeHash: string;
+  exp: number;
+}
+
+export function generateOtpCode(): string {
+  return crypto.randomInt(100000, 1000000).toString();
+}
+
+function hashOtpCode(email: string, code: string): string {
+  return crypto
+    .createHmac("sha256", getAuthSecret())
+    .update(`${email.trim().toLowerCase()}:${code.trim()}`)
+    .digest("hex");
+}
+
+export function createOtpChallengeToken(
+  email: string,
+  purpose: OtpPurpose,
+  code: string
+): string {
+  const cleanEmail = email.trim().toLowerCase();
+  const payload: OtpChallengePayload = {
+    email: cleanEmail,
+    purpose,
+    codeHash: hashOtpCode(cleanEmail, code),
+    exp: Date.now() + OTP_TTL_MS,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), "utf-8").toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getAuthSecret())
+    .update(encoded)
+    .digest("base64url");
+  return `${encoded}.${sig}`;
+}
+
+export function verifyOtpChallengeToken(input: {
+  token: string;
+  email: string;
+  purpose: OtpPurpose;
+  code: string;
+}): { ok: boolean; error?: string } {
+  const { token, email, purpose, code } = input;
+  const parts = (token || "").split(".");
+  if (parts.length !== 2) {
+    return { ok: false, error: "Invalid verification challenge. Please request a new code." };
+  }
+  const [encoded, sig] = parts;
+  const expectedSig = crypto
+    .createHmac("sha256", getAuthSecret())
+    .update(encoded)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return { ok: false, error: "Invalid verification token." };
+  }
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf-8")
+    ) as OtpChallengePayload;
+
+    if (!parsed.exp || parsed.exp < Date.now()) {
+      return { ok: false, error: "Verification code expired. Please request a new code." };
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    if (parsed.email !== cleanEmail || parsed.purpose !== purpose) {
+      return { ok: false, error: "Email or verification flow mismatch." };
+    }
+
+    const candidateHash = Buffer.from(hashOtpCode(cleanEmail, code), "hex");
+    const storedHash = Buffer.from(parsed.codeHash, "hex");
+    if (
+      candidateHash.length !== storedHash.length ||
+      !crypto.timingSafeEqual(candidateHash, storedHash)
+    ) {
+      return { ok: false, error: "Incorrect 6-digit verification code." };
+    }
+
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Malformed verification token." };
+  }
+}

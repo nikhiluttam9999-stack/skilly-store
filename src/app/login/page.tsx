@@ -3,7 +3,16 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Blocks, Loader2, Lock, ShieldCheck, UserPlus } from "lucide-react";
+import {
+  ArrowLeft,
+  Blocks,
+  KeyRound,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  UserPlus,
+} from "lucide-react";
 import { UserRole } from "@/lib/types";
 
 function LoginFormInner() {
@@ -13,6 +22,7 @@ function LoginFormInner() {
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
 
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
+  const [loginMethod, setLoginMethod] = useState<"otp" | "password">("otp");
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
 
   const [name, setName] = useState("");
@@ -20,6 +30,13 @@ function LoginFormInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("user");
+
+  // 6-digit OTP verification state
+  const [otpStep, setOtpStep] = useState<"idle" | "sent">("idle");
+  const [otpCode, setOtpCode] = useState("");
+  const [challengeToken, setChallengeToken] = useState("");
+  const [previewCode, setPreviewCode] = useState<string | null>(null);
+  const [deliveryNotice, setDeliveryNotice] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,44 +55,117 @@ function LoginFormInner() {
       .catch(() => {});
   }, [nextPath, router]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const resetOtpFlow = () => {
+    setOtpStep("idle");
+    setOtpCode("");
+    setChallengeToken("");
+    setPreviewCode(null);
+    setDeliveryNotice(null);
+    setError(null);
+  };
+
+  const requestCode = async (purpose: "signup" | "login") => {
     setBusy(true);
     setError(null);
+    setPreviewCode(null);
+    setDeliveryNotice(null);
 
     try {
-      const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/signup";
-      const payload =
-        mode === "login"
-          ? { email, password }
-          : { name, handle, email, password, role };
-
-      const res = await fetch(endpoint, {
+      const res = await fetch("/api/auth/send-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ email, purpose }),
       });
       const data = await res.json();
-
       if (!res.ok) {
-        setError(data.error || "Authentication failed.");
+        setError(data.error || "Could not send verification code.");
         return;
       }
 
-      window.dispatchEvent(new Event("skilly-auth-changed"));
-      const userRole = data.user?.role as UserRole | undefined;
-      const destination =
-        nextPath ||
-        (userRole === "admin"
-          ? "/dashboard"
-          : userRole === "creator"
-            ? "/submit"
-            : "/");
-
-      router.push(destination);
-      router.refresh();
+      setChallengeToken(data.challengeToken);
+      setOtpStep("sent");
+      if (data.delivered) {
+        setDeliveryNotice(
+          `A 6-digit verification code has been emailed to ${email}.`
+        );
+      } else {
+        setPreviewCode(data.previewCode || null);
+        setDeliveryNotice(
+          "Preview Mode: Add RESEND_API_KEY or GMAIL_USER + GMAIL_APP_PASSWORD in Vercel Env Vars to send live emails."
+        );
+      }
     } catch {
-      setError("Network error while signing in.");
+      setError("Network error sending verification code.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const completeAuthSuccess = (userRole?: UserRole) => {
+    window.dispatchEvent(new Event("skilly-auth-changed"));
+    const destination =
+      nextPath ||
+      (userRole === "admin"
+        ? "/dashboard"
+        : userRole === "creator"
+          ? "/submit"
+          : "/");
+    router.push(destination);
+    router.refresh();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    // Step 1 of OTP login or Sign Up: send 6-digit email code first
+    if ((mode === "signup" || loginMethod === "otp") && otpStep === "idle") {
+      await requestCode(mode);
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (mode === "login") {
+        const payload =
+          loginMethod === "otp"
+            ? { method: "otp", email, code: otpCode, challengeToken }
+            : { method: "password", email, password };
+
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || "Sign in failed.");
+          return;
+        }
+        completeAuthSuccess(data.user?.role);
+      } else {
+        const res = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            handle,
+            email,
+            password,
+            role,
+            code: otpCode,
+            challengeToken,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || "Account verification failed.");
+          return;
+        }
+        completeAuthSuccess(data.user?.role);
+      }
+    } catch {
+      setError("Network error while verifying.");
     } finally {
       setBusy(false);
     }
@@ -102,19 +192,19 @@ function LoginFormInner() {
             </h1>
             <p className="text-xs text-slate-400">
               {mode === "login"
-                ? "Access your creator console, reviews, or admin analytics."
-                : "Join Skilly Store to publish extensions and track installs."}
+                ? "Sign in with a 6-digit email code or your password."
+                : "Verify your email with a 6-digit code to join Skilly Store."}
             </p>
           </div>
         </div>
 
-        {/* Mode Switcher */}
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-[#090c14] p-1">
+        {/* Sign In / Sign Up Switcher */}
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-[#090c14] p-1">
           <button
             type="button"
             onClick={() => {
               setMode("login");
-              setError(null);
+              resetOtpFlow();
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition ${
               mode === "login"
@@ -128,7 +218,7 @@ function LoginFormInner() {
             type="button"
             onClick={() => {
               setMode("signup");
-              setError(null);
+              resetOtpFlow();
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition ${
               mode === "signup"
@@ -140,118 +230,217 @@ function LoginFormInner() {
           </button>
         </div>
 
+        {/* Sign In Method Toggle (Email Code vs Password) */}
+        {mode === "login" && otpStep === "idle" && (
+          <div className="mb-5 flex gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMethod("otp");
+                setError(null);
+              }}
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border py-2 font-medium transition ${
+                loginMethod === "otp"
+                  ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
+                  : "border-slate-800 bg-[#090c14] text-slate-400 hover:text-white"
+              }`}
+            >
+              <Mail className="h-3.5 w-3.5" />
+              <span>Email Code</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMethod("password");
+                setError(null);
+              }}
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border py-2 font-medium transition ${
+                loginMethod === "password"
+                  ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
+                  : "border-slate-800 bg-[#090c14] text-slate-400 hover:text-white"
+              }`}
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              <span>Password</span>
+            </button>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === "signup" && (
+          {otpStep === "idle" ? (
             <>
+              {mode === "signup" && (
+                <>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-300">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Alex Rivera"
+                      className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-300">
+                      Public Handle (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={handle}
+                      onChange={(e) => setHandle(e.target.value)}
+                      placeholder="alexdev"
+                      className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                </>
+              )}
+
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-300">
-                  Full Name *
+                  Email Address *
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex Rivera"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
                   className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
                 />
               </div>
+
+              {(mode === "signup" || loginMethod === "password") && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                    Password *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                </div>
+              )}
+
+              {mode === "signup" && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-medium text-slate-300">
+                    Account Type
+                  </label>
+                  <div className="grid gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setRole("user")}
+                      className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+                        role === "user"
+                          ? "border-emerald-500/60 bg-emerald-500/10 text-white"
+                          : "border-slate-800 bg-[#090c14] text-slate-400 hover:border-slate-700"
+                      }`}
+                    >
+                      <span className="font-semibold text-white">Member</span> —
+                      Browse, install &amp; write reviews
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setRole("creator")}
+                      className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+                        role === "creator"
+                          ? "border-emerald-500/60 bg-emerald-500/10 text-white"
+                          : "border-slate-800 bg-[#090c14] text-slate-400 hover:border-slate-700"
+                      }`}
+                    >
+                      <span className="font-semibold text-white">Creator</span> —
+                      Publish skills, plugins &amp; MCPs
+                    </button>
+
+                    {needsAdminSetup && (
+                      <button
+                        type="button"
+                        onClick={() => setRole("admin")}
+                        className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+                          role === "admin"
+                            ? "border-amber-500/60 bg-amber-500/10 text-amber-100"
+                            : "border-slate-800 bg-[#090c14] text-slate-400 hover:border-slate-700"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 font-semibold text-amber-300">
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          <span>Store Admin (First-Time Setup)</span>
+                        </div>
+                        <span className="text-[11px] text-slate-400">
+                          Claim store owner access for analytics &amp; curation
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="space-y-4">
+              {deliveryNotice && (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs leading-relaxed text-emerald-200">
+                  {deliveryNotice}
+                </div>
+              )}
+
+              {previewCode && (
+                <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-center">
+                  <p className="text-[11px] uppercase tracking-wider text-amber-300">
+                    Preview Verification Code
+                  </p>
+                  <p className="mt-1 font-mono text-2xl font-bold tracking-[0.3em] text-white">
+                    {previewCode}
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-300">
-                  Public Handle (optional)
+                  Enter 6-Digit Email Code *
                 </label>
                 <input
                   type="text"
-                  value={handle}
-                  onChange={(e) => setHandle(e.target.value)}
-                  placeholder="alexdev"
-                  className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  autoFocus
+                  value={otpCode}
+                  onChange={(e) =>
+                    setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  placeholder="123456"
+                  className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-4 py-3 text-center font-mono text-xl tracking-[0.4em] text-white focus:border-emerald-500 focus:outline-none"
                 />
               </div>
-            </>
-          )}
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">
-              Email Address *
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">
-              Password *
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          {mode === "signup" && (
-            <div className="space-y-2">
-              <label className="block text-xs font-medium text-slate-300">
-                Account Type
-              </label>
-              <div className="grid gap-2">
+              <div className="flex items-center justify-between text-xs">
                 <button
                   type="button"
-                  onClick={() => setRole("user")}
-                  className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
-                    role === "user"
-                      ? "border-emerald-500/60 bg-emerald-500/10 text-white"
-                      : "border-slate-800 bg-[#090c14] text-slate-400 hover:border-slate-700"
-                  }`}
+                  onClick={resetOtpFlow}
+                  className="text-slate-400 hover:text-white"
                 >
-                  <span className="font-semibold text-white">Member</span> — Browse,
-                  install &amp; write reviews
+                  Change email
                 </button>
-
                 <button
                   type="button"
-                  onClick={() => setRole("creator")}
-                  className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
-                    role === "creator"
-                      ? "border-emerald-500/60 bg-emerald-500/10 text-white"
-                      : "border-slate-800 bg-[#090c14] text-slate-400 hover:border-slate-700"
-                  }`}
+                  disabled={busy}
+                  onClick={() => requestCode(mode)}
+                  className="font-medium text-emerald-400 hover:text-emerald-300 disabled:opacity-50"
                 >
-                  <span className="font-semibold text-white">Creator</span> — Publish
-                  skills, plugins &amp; MCPs
+                  Resend code
                 </button>
-
-                {needsAdminSetup && (
-                  <button
-                    type="button"
-                    onClick={() => setRole("admin")}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
-                      role === "admin"
-                        ? "border-amber-500/60 bg-amber-500/10 text-amber-100"
-                        : "border-slate-800 bg-[#090c14] text-slate-400 hover:border-slate-700"
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 font-semibold text-amber-300">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>Store Admin (First-Time Setup)</span>
-                    </div>
-                    <span className="text-[11px] text-slate-400">
-                      Claim store owner access for analytics &amp; curation
-                    </span>
-                  </button>
-                )}
               </div>
             </div>
           )}
@@ -269,17 +458,25 @@ function LoginFormInner() {
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
-            ) : mode === "login" ? (
+            ) : otpStep === "sent" ? (
+              <ShieldCheck className="h-4 w-4" />
+            ) : mode === "login" && loginMethod === "password" ? (
               <Lock className="h-4 w-4" />
+            ) : mode === "login" ? (
+              <Mail className="h-4 w-4" />
             ) : (
               <UserPlus className="h-4 w-4" />
             )}
             <span>
               {busy
                 ? "Please wait..."
-                : mode === "login"
-                  ? "Sign In"
-                  : "Create Account"}
+                : otpStep === "sent"
+                  ? mode === "signup"
+                    ? "Verify Email & Create Account"
+                    : "Verify Code & Sign In"
+                  : mode === "login" && loginMethod === "password"
+                    ? "Sign In"
+                    : "Send 6-Digit Code"}
             </span>
           </button>
         </form>

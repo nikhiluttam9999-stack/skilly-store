@@ -471,6 +471,7 @@ export function createUser(input: {
   email: string;
   passwordHash: string;
   role: UserRole;
+  emailVerified?: boolean;
 }): PublicUser {
   const db = ensureDb();
   const record: UserRecord = {
@@ -480,6 +481,7 @@ export function createUser(input: {
     email: input.email.toLowerCase(),
     passwordHash: input.passwordHash,
     role: input.role,
+    emailVerified: Boolean(input.emailVerified),
     createdAt: new Date().toISOString(),
   };
   db.users.push(record);

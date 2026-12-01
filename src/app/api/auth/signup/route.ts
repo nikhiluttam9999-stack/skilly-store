@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSessionToken, hashPassword, SESSION_COOKIE_NAME } from "@/lib/auth";
+import {
+  createSessionToken,
+  hashPassword,
+  SESSION_COOKIE_NAME,
+  verifyOtpChallengeToken,
+} from "@/lib/auth";
 import { createUser, findUserByEmail, hasAnyAdmin } from "@/lib/db";
 import { UserRole } from "@/lib/types";
 
@@ -10,6 +15,8 @@ export async function POST(req: NextRequest) {
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const requestedRole = String(body.role || "user");
+    const code = String(body.code || "").trim();
+    const challengeToken = String(body.challengeToken || "");
 
     if (!name || !email || !email.includes("@")) {
       return NextResponse.json(
@@ -27,6 +34,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "An account with this email already exists." },
         { status: 409 }
+      );
+    }
+
+    const otpCheck = verifyOtpChallengeToken({
+      token: challengeToken,
+      email,
+      purpose: "signup",
+      code,
+    });
+    if (!otpCheck.ok) {
+      return NextResponse.json(
+        { error: otpCheck.error || "Invalid verification code." },
+        { status: 400 }
       );
     }
 
@@ -48,6 +68,7 @@ export async function POST(req: NextRequest) {
       email,
       passwordHash: hashPassword(password),
       role,
+      emailVerified: true,
     });
 
     const token = createSessionToken(user);

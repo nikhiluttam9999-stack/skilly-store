@@ -153,6 +153,7 @@ export interface UserRecord {
   email: string;
   passwordHash: string;
   role: UserRole;
+  emailVerified?: boolean;
   createdAt: string;
 }
 
