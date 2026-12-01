@@ -45,10 +45,7 @@ export default function RootLayout({
                 Store
               </Link>
               <Link href="/submit" className="hover:text-slate-300">
-                Developer Console (Publish)
-              </Link>
-              <Link href="/dashboard" className="hover:text-slate-300">
-                Admin &amp; AdSense
+                Become a Creator
               </Link>
             </div>
           </div>

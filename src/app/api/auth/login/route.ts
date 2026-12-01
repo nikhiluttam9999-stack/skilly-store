@@ -104,6 +104,12 @@ export async function POST(req: NextRequest) {
           );
         }
         signedInUser = toPublicUser(record);
+        if (
+          process.env.ADMIN_EMAIL &&
+          email === process.env.ADMIN_EMAIL.toLowerCase()
+        ) {
+          signedInUser.role = "admin";
+        }
       }
     }
 

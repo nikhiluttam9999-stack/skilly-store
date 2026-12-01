@@ -5,7 +5,7 @@ import {
   SESSION_COOKIE_NAME,
   verifyOtpChallengeToken,
 } from "@/lib/auth";
-import { createUser, findUserByEmail, hasAnyAdmin } from "@/lib/db";
+import { createUser, findUserByEmail } from "@/lib/db";
 import { UserRole } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -50,10 +50,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const canSetupAdmin = !hasAnyAdmin() && !process.env.ADMIN_EMAIL;
-    let role: UserRole = "user";
-    if (requestedRole === "creator") role = "creator";
-    else if (requestedRole === "admin" && canSetupAdmin) role = "admin";
+    // Public signup is strictly limited to Member or Creator
+    const role: UserRole = requestedRole === "creator" ? "creator" : "user";
 
     const handle =
       String(body.handle || "")

@@ -23,7 +23,6 @@ function LoginFormInner() {
 
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [loginMethod, setLoginMethod] = useState<"otp" | "password">("otp");
-  const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
 
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
@@ -45,9 +44,6 @@ function LoginFormInner() {
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        if (data.needsAdminSetup) {
-          setNeedsAdminSetup(true);
-        }
         if (data.user) {
           router.replace(nextPath || "/");
         }
@@ -362,26 +358,6 @@ function LoginFormInner() {
                       <span className="font-semibold text-white">Creator</span> —
                       Publish skills, plugins &amp; MCPs
                     </button>
-
-                    {needsAdminSetup && (
-                      <button
-                        type="button"
-                        onClick={() => setRole("admin")}
-                        className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
-                          role === "admin"
-                            ? "border-amber-500/60 bg-amber-500/10 text-amber-100"
-                            : "border-slate-800 bg-[#090c14] text-slate-400 hover:border-slate-700"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 font-semibold text-amber-300">
-                          <ShieldCheck className="h-3.5 w-3.5" />
-                          <span>Store Admin (First-Time Setup)</span>
-                        </div>
-                        <span className="text-[11px] text-slate-400">
-                          Claim store owner access for analytics &amp; curation
-                        </span>
-                      </button>
-                    )}
                   </div>
                 </div>
               )}
