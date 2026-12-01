@@ -8,6 +8,8 @@ import {
   BadgeCheck,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   FileCode2,
@@ -55,6 +57,7 @@ export function ListingDetailClient({
     listing.compatibleAgents[0] || "Antigravity"
   );
   const [copied, setCopied] = useState(false);
+  const [showDocs, setShowDocs] = useState(false);
 
   const [reviewerName, setReviewerName] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
@@ -297,7 +300,29 @@ export function ListingDetailClient({
         )}
       </section>
 
-      {/* Below Install: About & Features */}
+      {/* Suggested Similar Extensions by Category (Right After Install) */}
+      {suggestedListings.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-white">
+              Suggested in {listing.category}
+            </h2>
+            <Link
+              href={`/?category=${encodeURIComponent(listing.category)}`}
+              className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+            >
+              See all
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {suggestedListings.map((item) => (
+              <ListingCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* About this extension */}
       <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#111622] p-6">
         <h2 className="text-lg font-semibold text-white">About this extension</h2>
         <p className="text-sm leading-relaxed text-slate-300">
@@ -401,12 +426,31 @@ export function ListingDetailClient({
         </div>
       </section>
 
-      {/* Documentation & Features Guide */}
-      <section className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
-        <h2 className="mb-4 border-b border-slate-800 pb-3 text-lg font-semibold text-white">
-          Features &amp; Documentation
-        </h2>
-        <MarkdownViewer content={listing.readmeMarkdown} />
+      {/* Documentation & Features Guide (Minimized / Collapsible) */}
+      <section className="rounded-2xl border border-slate-800 bg-[#111622] p-5">
+        <button
+          type="button"
+          onClick={() => setShowDocs((prev) => !prev)}
+          className="flex w-full items-center justify-between text-left"
+        >
+          <span className="text-sm font-semibold text-white">
+            Features &amp; Documentation
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+            <span>{showDocs ? "Hide" : "Show"}</span>
+            {showDocs ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </span>
+        </button>
+
+        {showDocs && (
+          <div className="mt-4 border-t border-slate-800 pt-4">
+            <MarkdownViewer content={listing.readmeMarkdown} />
+          </div>
+        )}
       </section>
 
       {/* Ratings & Reviews */}
@@ -493,28 +537,6 @@ export function ListingDetailClient({
           )}
         </div>
       </section>
-
-      {/* Suggested Similar Extensions by Category */}
-      {suggestedListings.length > 0 && (
-        <section className="space-y-4 pt-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">
-              Suggested in {listing.category}
-            </h2>
-            <Link
-              href={`/?category=${encodeURIComponent(listing.category)}`}
-              className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
-            >
-              See all
-            </Link>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {suggestedListings.map((item) => (
-              <ListingCard key={item.id} item={item} />
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
