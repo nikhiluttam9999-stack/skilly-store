@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getListingBySlug } from "@/lib/db";
+import { getListingBySlug, getSuggestedListings } from "@/lib/db";
 import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
@@ -31,10 +31,13 @@ export default async function ListingDetailPage({
     }
   }
 
+  const suggestedListings = getSuggestedListings(listing, 6);
+
   return (
     <ListingDetailClient
       initialListing={hydratedListing}
       initialReviews={reviews}
+      suggestedListings={suggestedListings}
     />
   );
 }

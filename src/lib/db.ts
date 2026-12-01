@@ -120,6 +120,29 @@ export function getListingBySlug(slug: string): {
   return { listing, reviews };
 }
 
+export function getSuggestedListings(
+  target: Listing,
+  limit = 6
+): ListingSummary[] {
+  const summaries = getListingSummaries().filter((l) => l.slug !== target.slug);
+  const targetTags = new Set(target.tags.map((t) => t.toLowerCase()));
+
+  const scored = summaries.map((item) => {
+    let score = 0;
+    if (item.category === target.category) score += 10000;
+    if (item.itemType === target.itemType) score += 1500;
+    for (const tag of item.tags) {
+      if (targetTags.has(tag.toLowerCase())) score += 400;
+    }
+    if (item.isVerified) score += 100;
+    score += Math.min(500, Math.floor(item.githubStars / 100)) + item.installCount;
+    return { item, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map((s) => s.item);
+}
+
 export function createListing(
   input: Omit<
     Listing,

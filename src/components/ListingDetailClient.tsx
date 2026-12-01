@@ -19,7 +19,8 @@ import {
   Terminal,
   Workflow,
 } from "lucide-react";
-import { ItemType, Listing, Review } from "@/lib/types";
+import { ItemType, Listing, ListingSummary, Review } from "@/lib/types";
+import { ListingCard } from "./ListingCard";
 import { MarkdownViewer } from "./MarkdownViewer";
 import { trackClientEvent } from "./TrafficTracker";
 
@@ -38,9 +39,11 @@ function formatDownloads(n: number): string {
 export function ListingDetailClient({
   initialListing,
   initialReviews,
+  suggestedListings = [],
 }: {
   initialListing: Listing;
   initialReviews: Review[];
+  suggestedListings?: ListingSummary[];
 }) {
   const [listing, setListing] = useState<Listing>(initialListing);
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
@@ -490,6 +493,28 @@ export function ListingDetailClient({
           )}
         </div>
       </section>
+
+      {/* Suggested Similar Extensions by Category */}
+      {suggestedListings.length > 0 && (
+        <section className="space-y-4 pt-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-white">
+              Suggested in {listing.category}
+            </h2>
+            <Link
+              href={`/?category=${encodeURIComponent(listing.category)}`}
+              className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+            >
+              See all
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {suggestedListings.map((item) => (
+              <ListingCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

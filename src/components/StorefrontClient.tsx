@@ -29,12 +29,14 @@ const PAGE_SIZE = 24;
 
 export function StorefrontClient({
   initialListings,
+  initialCategory = "all",
 }: {
   initialListings: ListingSummary[];
+  initialCategory?: string;
 }) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<"all" | ItemType>("all");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedAgent, setSelectedAgent] = useState<"all" | AgentTarget>("all");
   const [sortBy, setSortBy] = useState<
     "recommended" | "newest" | "stars" | "downloads" | "alpha"
