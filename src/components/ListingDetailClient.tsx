@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -14,6 +15,7 @@ import {
   Download,
   FileCode2,
   Loader2,
+  Lock,
   Package,
   Plug,
   ShieldCheck,
@@ -21,7 +23,7 @@ import {
   Terminal,
   Workflow,
 } from "lucide-react";
-import { ItemType, Listing, ListingSummary, Review } from "@/lib/types";
+import { ItemType, Listing, ListingSummary, PublicUser, Review } from "@/lib/types";
 import { ListingCard } from "./ListingCard";
 import { MarkdownViewer } from "./MarkdownViewer";
 import { trackClientEvent } from "./TrafficTracker";
@@ -47,8 +49,11 @@ export function ListingDetailClient({
   initialReviews: Review[];
   suggestedListings?: ListingSummary[];
 }) {
+  const router = useRouter();
   const [listing, setListing] = useState<Listing>(initialListing);
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(false);
 
   const [installState, setInstallState] = useState<"idle" | "installing" | "installed">(
     "idle"
@@ -65,14 +70,21 @@ export function ListingDetailClient({
   const [reviewBusy, setReviewBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.user?.name) {
-          setReviewerName((prev) => prev || d.user.name);
-        }
-      })
-      .catch(() => {});
+    const loadMe = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => {
+          setUser(d.user || null);
+          if (d.user?.name) {
+            setReviewerName((prev) => prev || d.user.name);
+          }
+        })
+        .catch(() => {})
+        .finally(() => setAuthLoaded(true));
+    };
+    loadMe();
+    window.addEventListener("skilly-auth-changed", loadMe);
+    return () => window.removeEventListener("skilly-auth-changed", loadMe);
   }, []);
 
   const IconComponent = TYPE_ICONS[listing.itemType];
@@ -82,26 +94,36 @@ export function ListingDetailClient({
   const selfHostedCommand = `npx skilly-store install ${listing.slug} --agent ${agentFlag}`;
 
   const handleInstallClick = async () => {
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`);
+      return;
+    }
+
     setInstallState("installing");
-    trackClientEvent({
-      eventType: "install",
-      path: `/items/${listing.slug}`,
-      slug: listing.slug,
-    });
     try {
       const res = await fetch(`/api/items/${listing.slug}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "install" }),
       });
+      if (res.status === 401) {
+        setInstallState("idle");
+        router.push(`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`);
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         if (data.listing) setListing(data.listing);
       }
-      await new Promise((r) => setTimeout(r, 450));
+      trackClientEvent({
+        eventType: "install",
+        path: `/items/${listing.slug}`,
+        slug: listing.slug,
+      });
+      await new Promise((r) => setTimeout(r, 400));
       setInstallState("installed");
     } catch {
-      setInstallState("installed");
+      setInstallState("idle");
     }
   };
 
@@ -219,35 +241,63 @@ export function ListingDetailClient({
           </div>
         </div>
 
-        {/* Primary Play Store Install CTA (Single Unified Button) */}
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={handleInstallClick}
-            disabled={installState === "installing"}
-            className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-70"
-          >
-            {installState === "installing" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Installing...</span>
-              </>
-            ) : installState === "installed" ? (
-              <>
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Installed</span>
-              </>
-            ) : (
-              <>
-                <Download className="h-4 w-4" />
-                <span>Install</span>
-              </>
-            )}
-          </button>
+        {/* Primary Play Store Install CTA (Requires Sign-In) */}
+        <div className="mt-6 space-y-2">
+          {authLoaded && !user ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href={`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`}
+                className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+              >
+                <Lock className="h-4 w-4" />
+                <span>Sign in to Install</span>
+              </Link>
+              <Link
+                href={`/login?mode=signup&next=${encodeURIComponent(`/items/${listing.slug}`)}`}
+                className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+              >
+                Create Free Account
+              </Link>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              disabled={!authLoaded || installState === "installing"}
+              className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-70"
+            >
+              {!authLoaded ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Loading...</span>
+                </>
+              ) : installState === "installing" ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Installing...</span>
+                </>
+              ) : installState === "installed" ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Installed</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  <span>Install</span>
+                </>
+              )}
+            </button>
+          )}
+          {authLoaded && !user && (
+            <p className="text-xs text-slate-400">
+              Sign in or create a free Skilly Store profile to install and download extensions.
+            </p>
+          )}
         </div>
 
         {/* Revealed On-Platform Install & Setup Panel after clicking Install */}
-        {installState === "installed" && (
+        {user && installState === "installed" && (
           <div className="mt-6 space-y-3 rounded-2xl border border-emerald-500/30 bg-[#0b1218] p-5">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">

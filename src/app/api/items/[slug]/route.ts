@@ -27,6 +27,13 @@ export async function PATCH(
   const body = await req.json();
 
   if (body.action === "install") {
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Sign in required to install extensions." },
+        { status: 401 }
+      );
+    }
     const updated = incrementInstallCount(slug);
     if (!updated) {
       return NextResponse.json({ error: "Listing not found" }, { status: 404 });

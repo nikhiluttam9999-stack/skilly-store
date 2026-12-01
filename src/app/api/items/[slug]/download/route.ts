@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
 import { getListingBySlug, incrementInstallCount, recordTrafficEvent } from "@/lib/db";
 import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
 
@@ -7,6 +8,20 @@ export async function GET(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
+  const user = await getSessionUser();
+  if (!user) {
+    const accept = req.headers.get("accept") || "";
+    if (accept.includes("text/html")) {
+      return NextResponse.redirect(
+        new URL(`/login?next=${encodeURIComponent(`/items/${slug}`)}`, req.url)
+      );
+    }
+    return NextResponse.json(
+      { error: "Sign in required to download extensions." },
+      { status: 401 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const track = searchParams.get("track") !== "0";
 
