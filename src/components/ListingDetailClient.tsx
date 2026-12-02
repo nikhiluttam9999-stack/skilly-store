@@ -68,6 +68,19 @@ export function ListingDetailClient({
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
+  // Reset per-item UI state when navigating between /items/[slug] pages
+  useEffect(() => {
+    setListing(initialListing);
+    setReviews(initialReviews);
+    setInstallState("idle");
+    setActiveAgent(initialListing.compatibleAgents[0] || "Antigravity");
+    setCopied(false);
+    setShowDocs(false);
+    setReviewComment("");
+    setReviewError(null);
+  }, [initialListing, initialReviews]);
 
   useEffect(() => {
     const loadMe = () => {
@@ -141,6 +154,7 @@ export function ListingDetailClient({
     e.preventDefault();
     if (!reviewComment.trim()) return;
     setReviewBusy(true);
+    setReviewError(null);
     try {
       const res = await fetch(`/api/items/${listing.slug}/reviews`, {
         method: "POST",
@@ -151,13 +165,17 @@ export function ListingDetailClient({
           comment: reviewComment,
         }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setReviews((prev) => [data.review, ...prev]);
-        setListing(data.listing);
-        setReviewerName("");
-        setReviewComment("");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setReviewError(data.error || "Could not submit review.");
+        return;
       }
+      setReviews((prev) => [data.review, ...prev]);
+      setListing(data.listing);
+      setReviewerName("");
+      setReviewComment("");
+    } catch {
+      setReviewError("Network error submitting review.");
     } finally {
       setReviewBusy(false);
     }
@@ -548,6 +566,9 @@ export function ListingDetailClient({
             placeholder="Write a review..."
             className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
           />
+          {reviewError && (
+            <p className="text-xs text-rose-300">{reviewError}</p>
+          )}
           <button
             type="submit"
             disabled={reviewBusy}

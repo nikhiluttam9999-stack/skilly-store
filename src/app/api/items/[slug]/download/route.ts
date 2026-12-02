@@ -40,13 +40,17 @@ export async function GET(
     });
   }
 
+  const safeFileSlug = listing.slug.replace(/[^a-zA-Z0-9._-]/g, "-") || "extension";
   const fileExt = listing.itemType === "mcp" ? "json" : "md";
   const fileName =
     listing.itemType === "mcp"
-      ? `${listing.slug}.mcp.json`
+      ? `${safeFileSlug}.mcp.json`
       : listing.itemType === "skill"
-        ? `${listing.slug}-SKILL.md`
-        : `${listing.slug}.${fileExt}`;
+        ? `${safeFileSlug}-SKILL.md`
+        : `${safeFileSlug}.${fileExt}`;
+
+  const escapeYamlStr = (s: string) =>
+    s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]+/g, " ");
 
   let payload = "";
   if (listing.itemType === "mcp") {
@@ -77,9 +81,9 @@ export async function GET(
       if (remoteDocs) docs = remoteDocs;
     }
     payload = `---
-name: ${listing.slug}
-title: "${listing.name}"
-description: "${listing.tagline.replace(/"/g, '\\"')}"
+name: ${safeFileSlug}
+title: "${escapeYamlStr(listing.name)}"
+description: "${escapeYamlStr(listing.tagline)}"
 type: ${listing.itemType}
 publisher: ${listing.authorHandle}
 license: ${listing.license}

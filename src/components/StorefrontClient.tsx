@@ -43,6 +43,11 @@ export function StorefrontClient({
   >("recommended");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
+  // Sync selectedCategory when initialCategory prop changes via client navigation (e.g. "See all" or back)
+  useEffect(() => {
+    setSelectedCategory(initialCategory);
+  }, [initialCategory]);
+
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) return;
@@ -97,7 +102,10 @@ export function StorefrontClient({
 
     return [...list].sort((a, b) => {
       if (sortBy === "newest")
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        return (
+          (new Date(b.createdAt).getTime() || 0) -
+          (new Date(a.createdAt).getTime() || 0)
+        );
       if (sortBy === "downloads") return b.installCount - a.installCount;
       if (sortBy === "stars") return b.githubStars - a.githubStars;
       if (sortBy === "alpha") return a.name.localeCompare(b.name);
@@ -244,7 +252,8 @@ export function StorefrontClient({
       {featured.length > 0 &&
         !query &&
         selectedType === "all" &&
-        selectedCategory === "all" && (
+        selectedCategory === "all" &&
+        selectedAgent === "all" && (
           <section className="space-y-3">
             <h2 className="text-base font-semibold text-white">
               Recommended for you

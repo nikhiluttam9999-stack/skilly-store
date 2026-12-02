@@ -1,5 +1,26 @@
 import React from "react";
 
+function sanitizeHref(rawHref: string): string | null {
+  const trimmed = rawHref.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("#") || (trimmed.startsWith("/") && !trimmed.startsWith("//"))) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "http:" ||
+      parsed.protocol === "https:" ||
+      parsed.protocol === "mailto:"
+    ) {
+      return trimmed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function renderInline(text: string): React.ReactNode[] {
   const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
   return parts.map((part, i) => {
@@ -22,10 +43,14 @@ function renderInline(text: string): React.ReactNode[] {
     }
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
+      const safeHref = sanitizeHref(linkMatch[2]);
+      if (!safeHref) {
+        return <span key={i}>{linkMatch[1]}</span>;
+      }
       return (
         <a
           key={i}
-          href={linkMatch[2]}
+          href={safeHref}
           target="_blank"
           rel="noopener noreferrer"
           className="text-indigo-400 underline decoration-indigo-500/40 hover:text-indigo-300"
@@ -109,6 +134,17 @@ export function MarkdownViewer({ content }: { content: string }) {
         </p>
       );
     }
+  }
+
+  if (inCode && codeLines.length > 0) {
+    blocks.push(
+      <pre
+        key="code-eof"
+        className="my-3 overflow-x-auto rounded-xl border border-slate-800 bg-[#090c14] p-4 font-mono text-xs leading-relaxed text-slate-200"
+      >
+        <code>{codeLines.join("\n")}</code>
+      </pre>
+    );
   }
 
   return <div className="space-y-1">{blocks}</div>;

@@ -8,32 +8,32 @@ const SKIP_HEADING_RE =
 
 function normalizeCategory(rawHeading, itemType) {
   const h = (rawHeading || "").toLowerCase();
-  if (/database|sql|postgres|redis|mongo|vector|qdrant|milvus|supabase/.test(h))
+  if (/\b(database|sql|postgres|redis|mongo|vector|qdrant|milvus|supabase)\b/.test(h))
     return "Databases & SQL";
-  if (/browser|scraping|crawl|playwright|puppeteer|web/.test(h))
+  if (/\b(browser|scraping|crawl|playwright|puppeteer|web)\b/.test(h))
     return "Browser & Web Automation";
-  if (/cloud|aws|azure|gcp|kubernetes|docker|infra|devops|hosting|deploy/.test(h))
+  if (/\b(cloud|aws|azure|gcp|kubernetes|docker|infra|devops|hosting|deploy)\b/.test(h))
     return "Cloud & Infrastructure";
-  if (/security|auth|crypto|compliance|secret|guard/.test(h))
+  if (/\b(security|auth|oauth|crypto|compliance|secret|guard)\b/.test(h))
     return "Security & Compliance";
-  if (/search|research|science|bio|medicine|knowledge|rag|memory/.test(h))
+  if (/\b(search|research|science|bio|medicine|knowledge|rag|memory)\b/.test(h))
     return "Search & Research";
-  if (/data|analytics|visual|bi|chart|excel|pdf|doc/.test(h))
+  if (/\b(data|analytics|visual|bi|chart|excel|pdf|doc)\b/.test(h))
     return "Data & Analytics";
-  if (/design|ui|ux|3d|video|media|art|game|graphics|css|styling|frontend/.test(h))
+  if (/\b(design|ui|ux|3d|video|media|art|game|graphics|css|styling|frontend)\b/.test(h))
     return "Design, Video & 3D";
-  if (/marketing|seo|growth|social|writing|prose|content/.test(h))
+  if (/\b(marketing|seo|growth|social|writing|prose|content)\b/.test(h))
     return "Marketing & Growth";
-  if (/finance|crypto|payment|commerce|trading|legal|agreements/.test(h))
+  if (/\b(finance|crypto|payment|commerce|trading|legal|agreements)\b/.test(h))
     return "Finance & Commerce";
-  if (/test|qa|debug|eval/.test(h)) return "Testing & QA";
-  if (/communication|slack|discord|email|notion|obsidian|productivity|voice|remote/.test(h))
+  if (/\b(test|testing|qa|debug|eval)\b/.test(h)) return "Testing & QA";
+  if (/\b(communication|slack|discord|email|notion|obsidian|productivity|voice|remote)\b/.test(h))
     return "Communication & Productivity";
-  if (/cursor|rule|framework|backend|mobile|language|build tool|state management/.test(h))
+  if (/\b(cursor|rule|rules|framework|backend|mobile|language|build tool|state management)\b/.test(h))
     return "Coding Rules & Artifacts";
-  if (/workflow|orchestration|sdlc|dynamic|ralph|automation/.test(h))
+  if (/\b(workflow|workflows|orchestration|sdlc|dynamic|ralph|automation)\b/.test(h))
     return "Workflows & Automation";
-  if (/code|git|developer|command line|ide|cli|api|rust|python|java|typescript|\.net/.test(h))
+  if (/\b(code|git|developer|command line|ide|cli|api|rust|python|java|typescript|\.net)\b/.test(h))
     return "Engineering & DevOps";
   if (itemType === "artifact") return "Coding Rules & Artifacts";
   return "AI & Agents";
@@ -43,9 +43,15 @@ function cleanText(raw) {
   return (raw || "")
     .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, "") // linked badges
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // image badges
+    .replace(/quality and maintenance score on Glama\]\([^)]*\)/gi, "")
     .replace(/<[^>]+>/g, "") // html tags
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // markdown links -> text
+    .replace(/&amp;/g, "&")
+    .replace(/&gt;/g, ">")
+    .replace(/&lt;/g, "<")
+    .replace(/&quot;/g, '"')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, "") // emojis & variation selectors
+    .replace(/^[—–\-:\s]+/, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -176,13 +182,23 @@ async function fetchAnthropicOfficialSkills() {
     let desc = `Official Anthropic ${name} agent skill.`;
     if (fm) {
       const nMatch = fm[1].match(/^name:\s*(.+)$/m);
-      const dMatch = fm[1].match(/^description:\s*(.+)$/m);
       if (nMatch) name = nMatch[1].trim().replace(/^["']|["']$/g, "");
-      if (dMatch) desc = dMatch[1].trim().replace(/^["']|["']$/g, "");
+      const blockMatch = fm[1].match(
+        /^description:\s*[>|]-?\s*\r?\n((?:\s{2,}.+\r?\n?)+)/m
+      );
+      if (blockMatch) {
+        desc = blockMatch[1].replace(/\r?\n\s+/g, " ").trim();
+      } else {
+        const dMatch = fm[1].match(/^description:\s*(.+)$/m);
+        if (dMatch) {
+          const val = dMatch[1].trim().replace(/^["']|["']$/g, "");
+          if (val && !/^[>|]-?$/.test(val)) desc = val;
+        }
+      }
     }
     const folder = p.split("/")[1];
     items.push({
-      uniqueKey: `anthropics/skills/${folder}`.toLowerCase(),
+      uniqueKey: `anthropics/skills/tree/main/skills/${folder}`.toLowerCase(),
       slug: toSlug(`anthropic-${folder}-skill`),
       name: name.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
       tagline: desc.slice(0, 140),

@@ -47,6 +47,16 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ items, total: items.length });
 }
 
+const VALID_ITEM_TYPES = new Set<ItemType>(["skill", "plugin", "mcp", "artifact"]);
+const VALID_AGENTS = new Set<AgentTarget>([
+  "Antigravity",
+  "Claude Code",
+  "Cursor",
+  "Gemini CLI",
+  "Codex",
+  "Windsurf",
+]);
+
 export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
@@ -56,7 +66,13 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Invalid request payload." },
+        { status: 400 }
+      );
+    }
     if (!body.name || !body.githubUrl) {
       return NextResponse.json(
         { error: "Name and GitHub URL are required." },
@@ -67,27 +83,49 @@ export async function POST(req: NextRequest) {
     const scan = scanSecurityContent(
       `${body.readmeMarkdown || ""}\n${body.description || ""}`
     );
+    const clientTrustScore =
+      typeof body.trustScore === "number" && Number.isFinite(body.trustScore)
+        ? body.trustScore
+        : null;
+    const useClientScan =
+      clientTrustScore !== null &&
+      clientTrustScore <= scan.trustScore &&
+      Array.isArray(body.securityFlags) &&
+      (body.trustGrade === "A+" ||
+        body.trustGrade === "A" ||
+        body.trustGrade === "B" ||
+        body.trustGrade === "C");
 
     const pricingModel: PricingModel = body.pricingModel || "free";
     const priceUsd =
       pricingModel === "free" ? 0 : Math.max(1, Number(body.priceUsd || 9));
 
-    const slug =
-      body.slug ||
-      String(body.name)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
+    const itemType: ItemType = VALID_ITEM_TYPES.has(body.itemType)
+      ? (body.itemType as ItemType)
+      : "skill";
+
+    const rawSlug = String(body.slug || body.name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 64);
+    const slug = rawSlug || "custom-extension";
+
+    const validAgents = Array.isArray(body.compatibleAgents)
+      ? body.compatibleAgents.filter((a: unknown): a is AgentTarget =>
+          typeof a === "string" && VALID_AGENTS.has(a as AgentTarget)
+        )
+      : [];
 
     const created = createListing({
       slug,
       name: String(body.name).trim(),
       tagline: String(body.tagline || body.description || "").slice(0, 120),
       description: String(body.description || body.tagline || ""),
-      itemType: (body.itemType as ItemType) || "skill",
+      itemType,
       category: String(body.category || "Workflows & Productivity"),
       tags: Array.isArray(body.tags)
-        ? body.tags
+        ? body.tags.map((t: unknown) => String(t).trim()).filter(Boolean)
         : String(body.tags || "ai,agent")
             .split(",")
             .map((s) => s.trim())
@@ -95,17 +133,17 @@ export async function POST(req: NextRequest) {
       authorName: String(body.authorName || body.authorHandle || "Community Creator"),
       authorHandle: String(body.authorHandle || "creator"),
       githubUrl: String(body.githubUrl).trim(),
-      githubStars: Number(body.githubStars || 0),
+      githubStars: Math.max(0, Number(body.githubStars) || 0),
       license: String(body.license || "MIT"),
       compatibleAgents:
-        Array.isArray(body.compatibleAgents) && body.compatibleAgents.length > 0
-          ? body.compatibleAgents
+        validAgents.length > 0
+          ? validAgents
           : ["Antigravity", "Claude Code", "Cursor"],
       pricingModel,
       priceUsd,
-      trustScore: body.trustScore ?? scan.trustScore,
-      trustGrade: body.trustGrade ?? scan.trustGrade,
-      securityFlags: body.securityFlags ?? scan.securityFlags,
+      trustScore: useClientScan ? clientTrustScore : scan.trustScore,
+      trustGrade: useClientScan ? body.trustGrade : scan.trustGrade,
+      securityFlags: useClientScan ? body.securityFlags : scan.securityFlags,
       isFeatured: false,
       isVerified: false,
       readmeMarkdown: String(

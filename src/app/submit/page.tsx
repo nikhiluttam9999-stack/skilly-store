@@ -65,17 +65,99 @@ export default function SubmitPage() {
 
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [authRequiredError, setAuthRequiredError] = useState(false);
+
+  const DRAFT_STORAGE_KEY = "skilly_submit_draft_v1";
+
+  const saveDraft = () => {
+    try {
+      sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          githubInput,
+          detectedFiles,
+          name,
+          slug,
+          tagline,
+          description,
+          itemType,
+          category,
+          authorHandle,
+          githubStars,
+          license,
+          tags,
+          compatibleAgents,
+          readmeMarkdown,
+          trustScore,
+          trustGrade,
+          securityFlags,
+          installCommands,
+        })
+      );
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  };
+
+  const clearDraft = () => {
+    try {
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        setUser(d.user || null);
-        if (d.user?.handle) {
-          setAuthorHandle((prev) => prev || d.user.handle);
+    try {
+      const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+      if (raw) {
+        const draft = JSON.parse(raw);
+        if (draft && typeof draft === "object") {
+          if (typeof draft.githubInput === "string") setGithubInput(draft.githubInput);
+          if (Array.isArray(draft.detectedFiles)) setDetectedFiles(draft.detectedFiles);
+          if (typeof draft.name === "string") setName(draft.name);
+          if (typeof draft.slug === "string") setSlug(draft.slug);
+          if (typeof draft.tagline === "string") setTagline(draft.tagline);
+          if (typeof draft.description === "string") setDescription(draft.description);
+          if (typeof draft.itemType === "string") setItemType(draft.itemType as ItemType);
+          if (typeof draft.category === "string") setCategory(draft.category);
+          if (typeof draft.authorHandle === "string") setAuthorHandle(draft.authorHandle);
+          if (typeof draft.githubStars === "number") setGithubStars(draft.githubStars);
+          if (typeof draft.license === "string") setLicense(draft.license);
+          if (typeof draft.tags === "string") setTags(draft.tags);
+          if (Array.isArray(draft.compatibleAgents)) setCompatibleAgents(draft.compatibleAgents);
+          if (typeof draft.readmeMarkdown === "string") setReadmeMarkdown(draft.readmeMarkdown);
+          if (typeof draft.trustScore === "number") setTrustScore(draft.trustScore);
+          if (typeof draft.trustGrade === "string") setTrustGrade(draft.trustGrade);
+          if (Array.isArray(draft.securityFlags)) setSecurityFlags(draft.securityFlags);
+          if (draft.installCommands && typeof draft.installCommands === "object") {
+            setInstallCommands(draft.installCommands);
+          }
         }
-      })
-      .finally(() => setAuthChecked(true));
+      }
+    } catch {
+      // Ignore malformed draft
+    }
+
+    const loadAuth = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => {
+          setUser(d.user || null);
+          if (d.user) {
+            setAuthRequiredError(false);
+          }
+          if (d.user?.handle) {
+            setAuthorHandle((prev) => prev || d.user.handle);
+          }
+        })
+        .catch(() => {})
+        .finally(() => setAuthChecked(true));
+    };
+
+    loadAuth();
+    window.addEventListener("skilly-auth-changed", loadAuth);
+    return () => window.removeEventListener("skilly-auth-changed", loadAuth);
   }, []);
 
   const handleImport = async (urlOverride?: string) => {
@@ -85,6 +167,7 @@ export default function SubmitPage() {
 
     setImporting(true);
     setImportError(null);
+    setPublishError(null);
 
     try {
       const res = await fetch("/api/github/import", {
@@ -92,13 +175,14 @@ export default function SubmitPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: targetUrl }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setImportError(data.error || "Could not fetch repository");
         return;
       }
 
       const p = data.preview;
+      if (p.githubUrl) setGithubInput(p.githubUrl);
       setName(p.name);
       setSlug(p.slug);
       setTagline(p.tagline);
@@ -133,6 +217,8 @@ export default function SubmitPage() {
     e.preventDefault();
     setPublishing(true);
     setPublishError(null);
+    setAuthRequiredError(false);
+
     try {
       const res = await fetch("/api/items", {
         method: "POST",
@@ -146,7 +232,7 @@ export default function SubmitPage() {
           category,
           authorHandle: authorHandle || "creator",
           authorName: authorHandle || "Creator",
-          githubUrl: githubInput || "https://github.com/example/extension",
+          githubUrl: githubInput.trim() || "https://github.com/example/extension",
           githubStars,
           license,
           pricingModel: "free",
@@ -164,11 +250,21 @@ export default function SubmitPage() {
             Object.keys(installCommands).length > 0 ? installCommands : undefined,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        saveDraft();
+        setUser(null);
+        setAuthRequiredError(true);
+        setPublishError(
+          data.error || "Please sign in to publish an extension. Your draft has been saved."
+        );
+        return;
+      }
       if (!res.ok) {
         setPublishError(data.error || "Failed to publish extension");
         return;
       }
+      clearDraft();
       router.push(`/items/${data.item.slug}`);
     } catch {
       setPublishError("Failed to submit listing.");
@@ -208,6 +304,7 @@ export default function SubmitPage() {
           </div>
           <Link
             href="/login?mode=signup&next=/submit"
+            onClick={saveDraft}
             className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-center text-xs font-bold text-slate-950 hover:bg-emerald-400"
           >
             Sign In / Sign Up
@@ -450,8 +547,17 @@ export default function SubmitPage() {
         </div>
 
         {publishError && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
-            {publishError}
+          <div className="flex flex-col justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300 sm:flex-row sm:items-center">
+            <span>{publishError}</span>
+            {authRequiredError && (
+              <Link
+                href="/login?next=/submit"
+                onClick={saveDraft}
+                className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-center font-bold text-slate-950 hover:bg-emerald-400"
+              >
+                Sign In to Publish
+              </Link>
+            )}
           </div>
         )}
 

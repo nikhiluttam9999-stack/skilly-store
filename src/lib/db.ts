@@ -88,7 +88,7 @@ function saveDb(db: StoreDatabase): void {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  const tmpPath = `${dbPath}.tmp`;
+  const tmpPath = `${dbPath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), "utf-8");
   fs.renameSync(tmpPath, dbPath);
 }
@@ -172,23 +172,23 @@ export function createListing(
 }
 
 export function updateListingFlags(
-  id: string,
+  idOrSlug: string,
   patch: Partial<Pick<Listing, "isFeatured" | "isVerified">>
 ): Listing | null {
   const db = ensureDb();
-  const target = db.listings.find((l) => l.id === id);
+  const target = db.listings.find((l) => l.id === idOrSlug || l.slug === idOrSlug);
   if (!target) return null;
   Object.assign(target, patch, { updatedAt: new Date().toISOString() });
   saveDb(db);
   return target;
 }
 
-export function deleteListing(id: string): boolean {
+export function deleteListing(idOrSlug: string): boolean {
   const db = ensureDb();
-  const before = db.listings.length;
-  db.listings = db.listings.filter((l) => l.id !== id);
-  db.reviews = db.reviews.filter((r) => r.listingId !== id);
-  if (db.listings.length === before) return false;
+  const target = db.listings.find((l) => l.id === idOrSlug || l.slug === idOrSlug);
+  if (!target) return false;
+  db.listings = db.listings.filter((l) => l.id !== target.id);
+  db.reviews = db.reviews.filter((r) => r.listingId !== target.id);
   saveDb(db);
   return true;
 }

@@ -1,0 +1,71 @@
+import type { MetadataRoute } from "next";
+import { getListingSummaries } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+const BASE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://skilly-store.vercel.app"
+).replace(/\/+$/, "");
+
+function parseDate(value?: string): Date {
+  if (!value) return new Date();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+}
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const listings = getListingSummaries();
+  const now = new Date();
+
+  const staticRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${BASE_URL}/`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 1.0,
+    },
+    {
+      url: `${BASE_URL}/submit`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${BASE_URL}/login`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+  ];
+
+  const categoryLastMod = new Map<string, Date>();
+  for (const item of listings) {
+    const category = item.category?.trim();
+    if (!category) continue;
+    const itemDate = parseDate(item.updatedAt || item.createdAt);
+    const existing = categoryLastMod.get(category);
+    if (!existing || itemDate > existing) {
+      categoryLastMod.set(category, itemDate);
+    }
+  }
+
+  const categoryRoutes: MetadataRoute.Sitemap = Array.from(
+    categoryLastMod.entries()
+  )
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([category, lastModified]) => ({
+      url: `${BASE_URL}/?category=${encodeURIComponent(category)}`,
+      lastModified,
+      changeFrequency: "daily",
+      priority: 0.85,
+    }));
+
+  const listingRoutes: MetadataRoute.Sitemap = listings.map((item) => ({
+    url: `${BASE_URL}/items/${encodeURIComponent(item.slug)}`,
+    lastModified: parseDate(item.updatedAt || item.createdAt),
+    changeFrequency: "weekly",
+    priority: item.isFeatured ? 0.9 : 0.8,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...listingRoutes];
+}

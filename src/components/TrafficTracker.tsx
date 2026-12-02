@@ -4,15 +4,24 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { TrafficEventType } from "@/lib/types";
 
+let memoryFallbackSid: string | null = null;
+
 function getOrCreateSessionId(): string {
   if (typeof window === "undefined") return "ssr";
   const key = "skilly_sid";
-  let sid = window.localStorage.getItem(key);
-  if (!sid) {
-    sid = `ses-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-    window.localStorage.setItem(key, sid);
+  try {
+    let sid = window.localStorage.getItem(key);
+    if (!sid) {
+      sid = `ses-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      window.localStorage.setItem(key, sid);
+    }
+    return sid;
+  } catch {
+    if (!memoryFallbackSid) {
+      memoryFallbackSid = `ses-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    return memoryFallbackSid;
   }
-  return sid;
 }
 
 export function trackClientEvent(payload: {
@@ -29,10 +38,11 @@ export function trackClientEvent(payload: {
     referrer: document.referrer || "",
   });
 
-  if (navigator.sendBeacon) {
+  if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
     const blob = new Blob([body], { type: "application/json" });
-    navigator.sendBeacon("/api/analytics/track", blob);
-    return;
+    if (navigator.sendBeacon("/api/analytics/track", blob)) {
+      return;
+    }
   }
 
   fetch("/api/analytics/track", {
@@ -52,10 +62,18 @@ export function TrafficTracker() {
     lastTrackedRef.current = pathname;
 
     const itemMatch = pathname.match(/^\/items\/([^/]+)$/);
+    let slug: string | undefined;
+    if (itemMatch) {
+      try {
+        slug = decodeURIComponent(itemMatch[1]);
+      } catch {
+        slug = itemMatch[1];
+      }
+    }
     trackClientEvent({
       eventType: itemMatch ? "item_view" : "page_view",
       path: pathname,
-      slug: itemMatch ? itemMatch[1] : undefined,
+      slug,
     });
   }, [pathname]);
 

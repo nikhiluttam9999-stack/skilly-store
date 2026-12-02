@@ -3,11 +3,13 @@ import { getSessionUser } from "@/lib/auth";
 import { getTrafficEvents } from "@/lib/db";
 
 function csvEscape(value: string | undefined): string {
-  const s = value ?? "";
-  if (/[",\n\r]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
+  const raw = value ?? "";
+  // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR)
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\n\r\t]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
   }
-  return s;
+  return safe;
 }
 
 export async function GET(req: NextRequest) {

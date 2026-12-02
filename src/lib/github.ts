@@ -22,15 +22,47 @@ export interface GitHubImportPreview {
   detectedFiles: string[];
 }
 
+const SAFE_SEGMENT_RE = /^[a-zA-Z0-9_.-]+$/;
+
+function isValidGitHubSegment(seg: string): boolean {
+  return Boolean(seg) && seg !== "." && seg !== ".." && SAFE_SEGMENT_RE.test(seg);
+}
+
 export function parseGitHubSlug(input: string): { owner: string; repo: string } | null {
-  const trimmed = input.trim().replace(/\.git$/, "");
-  const urlMatch = trimmed.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
-  if (urlMatch) {
-    return { owner: urlMatch[1], repo: urlMatch[2] };
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  // Handle full URLs or host-prefixed inputs like github.com/owner/repo
+  if (/^(https?:\/\/)?(www\.)?github\.com\//i.test(trimmed)) {
+    try {
+      const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      const url = new URL(normalized);
+      const host = url.hostname.toLowerCase();
+      if (host !== "github.com" && host !== "www.github.com") {
+        return null;
+      }
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts.length < 2) return null;
+      const owner = parts[0];
+      const repo = parts[1].replace(/\.git$/i, "");
+      if (!isValidGitHubSegment(owner) || !isValidGitHubSegment(repo)) {
+        return null;
+      }
+      return { owner, repo };
+    } catch {
+      return null;
+    }
   }
-  const shortMatch = trimmed.match(/^([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)$/);
+
+  // Handle shorthand "owner/repo" (with optional .git or trailing slash)
+  const cleanShort = trimmed.replace(/\/+$/, "").replace(/\.git$/i, "");
+  const shortMatch = cleanShort.match(/^([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)$/);
   if (shortMatch) {
-    return { owner: shortMatch[1], repo: shortMatch[2] };
+    const [, owner, repo] = shortMatch;
+    if (!isValidGitHubSegment(owner) || !isValidGitHubSegment(repo)) {
+      return null;
+    }
+    return { owner, repo };
   }
   return null;
 }
@@ -138,11 +170,18 @@ async function fetchRawFile(
   branch: string,
   filePath: string
 ): Promise<string | null> {
-  const url = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
+  const safePath = filePath
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  if (!safePath) return null;
+
+  const url = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${safePath}`;
   try {
     const res = await fetch(url, {
       next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(2200),
+      signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return null;
     return await res.text();
@@ -155,25 +194,31 @@ export async function fetchAuthenticDocsFromGitHubUrl(
   githubUrl: string,
   itemType: ItemType
 ): Promise<string | null> {
+  const cleanUrl = githubUrl.trim().split(/[?#]/)[0];
+
   // Handle direct blob/tree links (e.g., PatrickJS/awesome-cursorrules/blob/main/rules/foo.mdc)
-  const blobMatch = githubUrl.match(
-    /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i
+  const blobMatch = cleanUrl.match(
+    /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i
   );
   if (blobMatch) {
     const [, owner, repo, branch, filePath] = blobMatch;
-    return fetchRawFile(owner, repo, branch, filePath);
+    if (!isValidGitHubSegment(owner) || !isValidGitHubSegment(repo)) return null;
+    const content = await fetchRawFile(owner, repo, branch, filePath);
+    return content ? content.slice(0, 24000) : null;
   }
 
-  const treeMatch = githubUrl.match(
-    /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)\/(.+)$/i
+  const treeMatch = cleanUrl.match(
+    /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)\/(.+)$/i
   );
   if (treeMatch) {
-    const [, owner, repo, branch, dirPath] = treeMatch;
+    const [, owner, repo, branch, rawDirPath] = treeMatch;
+    if (!isValidGitHubSegment(owner) || !isValidGitHubSegment(repo)) return null;
+    const dirPath = rawDirPath.replace(/\/+$/, "");
     const target = itemType === "skill" ? `${dirPath}/SKILL.md` : `${dirPath}/README.md`;
-    return (
+    const content =
       (await fetchRawFile(owner, repo, branch, target)) ||
-      (await fetchRawFile(owner, repo, branch, `${dirPath}/README.md`))
-    );
+      (await fetchRawFile(owner, repo, branch, `${dirPath}/README.md`));
+    return content ? content.slice(0, 24000) : null;
   }
 
   const parsed = parseGitHubSlug(githubUrl);
@@ -211,14 +256,29 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
 
-  const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-    headers,
-    cache: "no-store",
-  });
+  let repoRes: Response;
+  try {
+    repoRes = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+      {
+        headers,
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+  } catch (err) {
+    if (err instanceof Error && err.name === "TimeoutError") {
+      throw new Error("Timed out contacting GitHub API. Please try again.");
+    }
+    throw new Error("Network error contacting GitHub API. Please try again.");
+  }
 
   if (!repoRes.ok) {
     if (repoRes.status === 404) {
       throw new Error(`Repository ${owner}/${repo} was not found or is private.`);
+    }
+    if (repoRes.status === 403 || repoRes.status === 429) {
+      throw new Error("GitHub API rate limit reached. Try again shortly or configure GITHUB_TOKEN.");
     }
     throw new Error(`GitHub API returned ${repoRes.status}. Try again or check GITHUB_TOKEN.`);
   }
@@ -254,11 +314,16 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
       .replace(/\b\w/g, (c) => c.toUpperCase());
 
   const description =
-    skillMeta.description ||
-    repoData.description ||
+    (skillMeta.description || repoData.description || "").trim() ||
     `Open-source ${itemType} imported from ${owner}/${repo}.`;
 
-  const combinedText = [readme || "", skillMd || "", pluginJson || "", mcpJson || ""].join("\n");
+  const combinedText = [
+    readme || "",
+    skillMd || "",
+    pluginJson || "",
+    mcpJson || "",
+    dotMcpJson || "",
+  ].join("\n");
   const scan = scanSecurityContent(combinedText);
 
   const topics: string[] = Array.isArray(repoData.topics) ? repoData.topics.slice(0, 5) : [];
@@ -268,15 +333,16 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
   if (/gemini/i.test(combinedText)) compatibleAgents.push("Gemini CLI");
   if (/codex/i.test(combinedText)) compatibleAgents.push("Codex");
 
+  const repoSlug = toSlug(repo) || "extension";
   const installCommands: Record<string, string> =
     itemType === "mcp"
       ? {
           Antigravity: `git clone https://github.com/${owner}/${repo}.git`,
-          "Claude Code": `claude mcp add ${toSlug(repo)} -- git clone https://github.com/${owner}/${repo}.git`,
+          "Claude Code": `claude mcp add ${repoSlug} -- git clone https://github.com/${owner}/${repo}.git`,
           Cursor: `npx -y ${repo}`,
         }
       : {
-          Antigravity: `git clone https://github.com/${owner}/${repo}.git ~/.gemini/config/skills/${toSlug(repo)}`,
+          Antigravity: `git clone https://github.com/${owner}/${repo}.git ~/.gemini/config/skills/${repoSlug}`,
           "Claude Code": `npx skills add ${owner}/${repo} --agent claude-code`,
           Cursor: `npx skills add ${owner}/${repo} --agent cursor`,
           "Gemini CLI": `npx skills add ${owner}/${repo} --agent gemini-cli`,
@@ -284,7 +350,7 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
 
   return {
     name: displayName,
-    slug: toSlug(`${owner}-${repo}`),
+    slug: toSlug(`${owner}-${repo}`) || "custom-extension",
     tagline: description.slice(0, 120),
     description,
     itemType,
