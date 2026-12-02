@@ -44,6 +44,9 @@ export default function RootLayout({
               <Link href="/" className="hover:text-slate-300">
                 Store
               </Link>
+              <Link href="/company" className="hover:text-slate-300">
+                LUPIX AI
+              </Link>
               <Link href="/submit" className="hover:text-slate-300">
                 Become a Creator
               </Link>
