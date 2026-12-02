@@ -6,6 +6,8 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Blocks,
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
   Lock,
@@ -25,13 +27,14 @@ function LoginFormInner() {
       : "";
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
 
-  const [mode, setMode] = useState<"login" | "signup">(initialMode);
+  const [mode, setMode] = useState<"login" | "signup" | "reset">(initialMode);
   const [loginMethod, setLoginMethod] = useState<"otp" | "password">("otp");
 
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>("user");
 
   // 6-digit OTP verification state
@@ -64,7 +67,7 @@ function LoginFormInner() {
     setError(null);
   };
 
-  const requestCode = async (purpose: "signup" | "login") => {
+  const requestCode = async (purpose: "signup" | "login" | "reset") => {
     setBusy(true);
     setError(null);
     setPreviewCode(null);
@@ -118,8 +121,11 @@ function LoginFormInner() {
     e.preventDefault();
     setError(null);
 
-    // Step 1 of OTP login or Sign Up: send 6-digit email code first
-    if ((mode === "signup" || loginMethod === "otp") && otpStep === "idle") {
+    // Step 1 of OTP login, Sign Up, or Password Reset: send 6-digit email code first
+    if (
+      (mode === "signup" || mode === "reset" || loginMethod === "otp") &&
+      otpStep === "idle"
+    ) {
       await requestCode(mode);
       return;
     }
@@ -140,6 +146,23 @@ function LoginFormInner() {
         const data = await res.json();
         if (!res.ok) {
           setError(data.error || "Sign in failed.");
+          return;
+        }
+        completeAuthSuccess(data.user?.role);
+      } else if (mode === "reset") {
+        const res = await fetch("/api/auth/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            newPassword: password,
+            code: otpCode,
+            challengeToken,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || "Password reset failed.");
           return;
         }
         completeAuthSuccess(data.user?.role);
@@ -188,12 +211,18 @@ function LoginFormInner() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-white">
-              {mode === "login" ? "Sign in to Skilly Store" : "Create your account"}
+              {mode === "login"
+                ? "Sign in to Skilly Store"
+                : mode === "reset"
+                  ? "Reset or set password"
+                  : "Create your account"}
             </h1>
             <p className="text-xs text-slate-400">
               {mode === "login"
                 ? "Sign in with a 6-digit email code or your password."
-                : "Verify your email with a 6-digit code to join Skilly Store."}
+                : mode === "reset"
+                  ? "Verify your email with a 6-digit code to set a new password."
+                  : "Verify your email with a 6-digit code to join Skilly Store."}
             </p>
           </div>
         </div>
@@ -207,7 +236,7 @@ function LoginFormInner() {
               resetOtpFlow();
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition ${
-              mode === "login"
+              mode === "login" || mode === "reset"
                 ? "bg-emerald-500 text-slate-950"
                 : "text-slate-400 hover:text-white"
             }`}
@@ -278,6 +307,7 @@ function LoginFormInner() {
                     <input
                       type="text"
                       required
+                      autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alex Rivera"
@@ -291,6 +321,7 @@ function LoginFormInner() {
                     </label>
                     <input
                       type="text"
+                      autoComplete="username"
                       value={handle}
                       onChange={(e) => setHandle(e.target.value)}
                       placeholder="alexdev"
@@ -307,6 +338,7 @@ function LoginFormInner() {
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
@@ -314,20 +346,55 @@ function LoginFormInner() {
                 />
               </div>
 
-              {(mode === "signup" || loginMethod === "password") && (
+              {(mode === "signup" ||
+                (mode === "login" && loginMethod === "password")) && (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
-                    Password *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
-                  />
+                  <div className="mb-1 flex items-center justify-between">
+                    <label className="block text-xs font-medium text-slate-300">
+                      Password *
+                    </label>
+                    {mode === "login" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("reset");
+                          setPassword("");
+                          resetOtpFlow();
+                        }}
+                        className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300"
+                      >
+                        Forgot or set password?
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={6}
+                      autoComplete={
+                        mode === "signup" ? "new-password" : "current-password"
+                      }
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 pr-10 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -405,6 +472,40 @@ function LoginFormInner() {
                 />
               </div>
 
+              {mode === "reset" && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-300">
+                    New Password *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 pr-10 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between text-xs">
                 <button
                   type="button"
@@ -442,10 +543,10 @@ function LoginFormInner() {
               <ShieldCheck className="h-4 w-4" />
             ) : mode === "login" && loginMethod === "password" ? (
               <Lock className="h-4 w-4" />
-            ) : mode === "login" ? (
-              <Mail className="h-4 w-4" />
-            ) : (
+            ) : mode === "signup" ? (
               <UserPlus className="h-4 w-4" />
+            ) : (
+              <Mail className="h-4 w-4" />
             )}
             <span>
               {busy
@@ -453,12 +554,30 @@ function LoginFormInner() {
                 : otpStep === "sent"
                   ? mode === "signup"
                     ? "Verify Email & Create Account"
-                    : "Verify Code & Sign In"
+                    : mode === "reset"
+                      ? "Save Password & Sign In"
+                      : "Verify Code & Sign In"
                   : mode === "login" && loginMethod === "password"
                     ? "Sign In"
-                    : "Send 6-Digit Code"}
+                    : mode === "reset"
+                      ? "Send 6-Digit Reset Code"
+                      : "Send 6-Digit Code"}
             </span>
           </button>
+
+          {mode === "reset" && (
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setLoginMethod("password");
+                resetOtpFlow();
+              }}
+              className="w-full text-center text-xs text-slate-400 hover:text-white"
+            >
+              ← Back to Sign In
+            </button>
+          )}
         </form>
       </div>
     </div>

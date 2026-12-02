@@ -1,8 +1,11 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { PublicUser, UserRole } from "./types";
+import type { NextResponse } from "next/server";
+import { PublicUser, UserRecord, UserRole } from "./types";
 
 export const SESSION_COOKIE_NAME = "skilly_session";
+export const CRED_VAULT_COOKIE_NAME = "skilly_cred_vault";
+export const CRED_VAULT_TTL_SEC = 60 * 60 * 24 * 180; // 180 days
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
 function getAuthSecret(): string {
@@ -16,6 +19,13 @@ function getAuthSecret(): string {
     .digest("hex");
 }
 
+function getVaultKey(): Buffer {
+  return crypto
+    .createHash("sha256")
+    .update(`skilly-cred-vault:${getAuthSecret()}`)
+    .digest();
+}
+
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto.scryptSync(password, salt, 64).toString("hex");
@@ -23,13 +33,85 @@ export function hashPassword(password: string): string {
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
-  const parts = storedHash.split(":");
-  if (parts.length !== 2) return false;
-  const [salt, originalHex] = parts;
-  const derived = crypto.scryptSync(password, salt, 64);
-  const original = Buffer.from(originalHex, "hex");
-  if (derived.length !== original.length) return false;
-  return crypto.timingSafeEqual(derived, original);
+  try {
+    const parts = (storedHash || "").split(":");
+    if (parts.length !== 2) return false;
+    const [salt, originalHex] = parts;
+    if (!salt || !originalHex) return false;
+    const derived = crypto.scryptSync(password, salt, 64);
+    const original = Buffer.from(originalHex, "hex");
+    if (derived.length === 0 || derived.length !== original.length) return false;
+    return crypto.timingSafeEqual(derived, original);
+  } catch {
+    return false;
+  }
+}
+
+export function sealCredentialVault(records: UserRecord[]): string {
+  const compact = records.slice(0, 3).map((r) => ({
+    id: r.id,
+    name: r.name,
+    handle: r.handle,
+    email: r.email.trim().toLowerCase(),
+    passwordHash: r.passwordHash,
+    hasPassword: r.hasPassword !== false,
+    role: r.role,
+    emailVerified: Boolean(r.emailVerified),
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt || r.createdAt,
+  }));
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", getVaultKey(), iv);
+  const encrypted = Buffer.concat([
+    cipher.update(JSON.stringify(compact), "utf-8"),
+    cipher.final(),
+  ]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString("base64url")}.${tag.toString("base64url")}.${encrypted.toString("base64url")}`;
+}
+
+export function unsealCredentialVault(token: string | undefined): UserRecord[] {
+  if (!token) return [];
+  const parts = token.split(".");
+  if (parts.length !== 3) return [];
+  try {
+    const iv = Buffer.from(parts[0], "base64url");
+    const tag = Buffer.from(parts[1], "base64url");
+    const encrypted = Buffer.from(parts[2], "base64url");
+    const decipher = crypto.createDecipheriv("aes-256-gcm", getVaultKey(), iv);
+    decipher.setAuthTag(tag);
+    const decrypted = Buffer.concat([
+      decipher.update(encrypted),
+      decipher.final(),
+    ]).toString("utf-8");
+    const parsed = JSON.parse(decrypted);
+    return Array.isArray(parsed) ? (parsed as UserRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function mergeCredentialVault(
+  existingToken: string | undefined,
+  record: UserRecord
+): string {
+  const cleanEmail = record.email.trim().toLowerCase();
+  const existing = unsealCredentialVault(existingToken).filter(
+    (u) => u.email.trim().toLowerCase() !== cleanEmail
+  );
+  return sealCredentialVault([{ ...record, email: cleanEmail }, ...existing]);
+}
+
+export function findVaultUser(
+  existingToken: string | undefined,
+  email: string
+): UserRecord | null {
+  const cleanEmail = email.trim().toLowerCase();
+  return (
+    unsealCredentialVault(existingToken).find(
+      (u) => u.email.trim().toLowerCase() === cleanEmail
+    ) || null
+  );
 }
 
 export interface SessionPayload {
@@ -99,7 +181,7 @@ export async function getSessionUser(): Promise<PublicUser | null> {
 }
 
 const OTP_TTL_MS = 1000 * 60 * 10; // 10 minutes
-export type OtpPurpose = "signup" | "login";
+export type OtpPurpose = "signup" | "login" | "reset";
 
 interface OtpChallengePayload {
   email: string;
@@ -187,5 +269,33 @@ export function verifyOtpChallengeToken(input: {
     return { ok: true };
   } catch {
     return { ok: false, error: "Malformed verification token." };
+  }
+}
+
+export function attachAuthCookies(
+  res: NextResponse,
+  sessionUser: PublicUser,
+  vaultRecord?: UserRecord | null,
+  existingVaultToken?: string
+): void {
+  const isProd = process.env.NODE_ENV === "production";
+  const token = createSessionToken(sessionUser);
+  res.cookies.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isProd,
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+
+  if (vaultRecord && vaultRecord.hasPassword !== false) {
+    const sealed = mergeCredentialVault(existingVaultToken, vaultRecord);
+    res.cookies.set(CRED_VAULT_COOKIE_NAME, sealed, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isProd,
+      path: "/",
+      maxAge: CRED_VAULT_TTL_SEC,
+    });
   }
 }

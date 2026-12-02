@@ -165,9 +165,11 @@ export interface UserRecord {
   handle: string;
   email: string;
   passwordHash: string;
+  hasPassword?: boolean;
   role: UserRole;
   emailVerified?: boolean;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export type PublicUser = Omit<UserRecord, "passwordHash">;

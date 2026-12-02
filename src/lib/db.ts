@@ -516,27 +516,47 @@ export function findUserByEmail(email: string): UserRecord | null {
   return ensureDb().users.find((u) => u.email.toLowerCase() === clean) || null;
 }
 
+export function upsertUser(input: UserRecord): UserRecord {
+  const db = ensureDb();
+  const clean = input.email.trim().toLowerCase();
+  const now = new Date().toISOString();
+  const normalized: UserRecord = {
+    ...input,
+    email: clean,
+    updatedAt: input.updatedAt || now,
+  };
+  const idx = db.users.findIndex((u) => u.email.toLowerCase() === clean);
+  if (idx >= 0) {
+    db.users[idx] = normalized;
+  } else {
+    db.users.push(normalized);
+  }
+  saveDb(db);
+  return normalized;
+}
+
 export function createUser(input: {
   name: string;
   handle: string;
   email: string;
   passwordHash: string;
+  hasPassword?: boolean;
   role: UserRole;
   emailVerified?: boolean;
 }): PublicUser {
-  const db = ensureDb();
-  const record: UserRecord = {
+  const now = new Date().toISOString();
+  const record = upsertUser({
     id: `usr-${Date.now()}`,
     name: input.name,
     handle: input.handle,
     email: input.email.toLowerCase(),
     passwordHash: input.passwordHash,
+    hasPassword: input.hasPassword !== false,
     role: input.role,
     emailVerified: Boolean(input.emailVerified),
-    createdAt: new Date().toISOString(),
-  };
-  db.users.push(record);
-  saveDb(db);
+    createdAt: now,
+    updatedAt: now,
+  });
   return toPublicUser(record);
 }
 

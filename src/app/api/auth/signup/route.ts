@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  createSessionToken,
+  attachAuthCookies,
+  CRED_VAULT_COOKIE_NAME,
   hashPassword,
-  SESSION_COOKIE_NAME,
   verifyOtpChallengeToken,
 } from "@/lib/auth";
-import { createUser, findUserByEmail } from "@/lib/db";
-import { UserRole } from "@/lib/types";
+import { toPublicUser } from "@/lib/db";
+import { UserRecord, UserRole } from "@/lib/types";
+import { resolveUserRecord, saveStoredUser } from "@/lib/user-store";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
     const requestedRole = String(body.role || "user");
     const code = String(body.code || "").trim();
     const challengeToken = String(body.challengeToken || "");
+    const vaultToken = req.cookies.get(CRED_VAULT_COOKIE_NAME)?.value;
 
     if (!name || !email || !email.includes("@")) {
       return NextResponse.json(
@@ -30,7 +32,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (findUserByEmail(email)) {
+
+    const existing = await resolveUserRecord(email, vaultToken);
+    if (existing) {
       return NextResponse.json(
         { error: "An account with this email already exists." },
         { status: 409 }
@@ -58,28 +62,33 @@ export async function POST(req: NextRequest) {
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9_-]/g, "") ||
-      email.split("@")[0].replace(/[^a-z0-9_-]/g, "");
+      email.split("@")[0].replace(/[^a-z0-9_-]/g, "") ||
+      "member";
 
-    const user = createUser({
+    const now = new Date().toISOString();
+    const record: UserRecord = {
+      id: `usr-${Date.now()}`,
       name,
       handle,
       email,
       passwordHash: hashPassword(password),
+      hasPassword: true,
       role,
       emailVerified: true,
-    });
+      createdAt: now,
+      updatedAt: now,
+    };
 
-    const token = createSessionToken(user);
+    const saved = await saveStoredUser(record);
+    const user = toPublicUser(saved);
+
     const res = NextResponse.json({ user }, { status: 201 });
-    res.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    attachAuthCookies(res, user, saved, vaultToken);
     return res;
   } catch {
-    return NextResponse.json({ error: "Failed to create account." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to create account." },
+      { status: 500 }
+    );
   }
 }
