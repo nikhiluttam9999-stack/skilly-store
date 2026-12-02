@@ -3,7 +3,7 @@
 **Target URL:** https://skilly-store.vercel.app/  
 **Submit URL:** https://skilly-store.vercel.app/submit  
 **Brand:** LUPIX AI × Skilly Store  
-**Catalog Snapshot (verified):** 1,734+ listings across 15 categories — 553 Skills (`SKILL.md`), 682 MCP Servers (`mcp.json`), 262 Plugins (`plugin.json`), and 237 Coding Artifacts (`.cursorrules`, setup kits) — compatible with Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf.
+**Catalog Snapshot (verified):** 1,696+ listings across 15 categories — 515 Skills (`SKILL.md`), 682 MCP Servers (`mcp.json`), 262 Plugins (`plugin.json`), and 237 Coding Artifacts (`.cursorrules`, setup kits) — compatible with Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf.
 
 > **Publishing Guidelines (Authentic Growth, Zero Spam)**
 > - **No engagement bait:** Never ask people to "Comment SKILL to get the link" or run fake giveaway loops. Put the real URL upfront or in the first comment clearly labeled.
@@ -28,8 +28,8 @@ Today, LUPIX AI is launching Skilly Store: a free, Google Play Store-style marke
 
 What’s live on day one at https://skilly-store.vercel.app/:
 
-• 1,734+ verified listings across 15 categories
-  (553 Skills, 682 MCP Servers, 262 Plugins, and 237 Coding Rules & Artifacts)
+• 1,696+ verified listings across 15 categories
+  (515 Skills, 682 MCP Servers, 262 Plugins, and 237 Coding Rules & Artifacts)
 • Multi-agent compatibility filtering
   Find tools built for Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf
 • Static security checks & Trust Grades (A+ to C)
