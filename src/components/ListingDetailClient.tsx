@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -99,33 +99,39 @@ export function ListingDetailClient({
   const [reviewComment, setReviewComment] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [installError, setInstallError] = useState<string | null>(null);
+  const prevSlugRef = useRef<string>(initialListing.slug);
 
-  // Reset per-item UI state when navigating between /items/[slug] pages
+  // Sync listing & reviews on prop updates, and reset per-item UI state when slug changes
   useEffect(() => {
     setListing(initialListing);
     setReviews(initialReviews);
-    setInstallState("idle");
-    setPrepSecondsLeft(0);
-    setActiveAgent(initialListing.compatibleAgents[0] || "Antigravity");
-    setCopied(false);
-    setShowDocs(false);
-    setReviewComment("");
-    setReviewError(null);
+    if (prevSlugRef.current !== initialListing.slug) {
+      prevSlugRef.current = initialListing.slug;
+      setInstallState("idle");
+      setPrepSecondsLeft(0);
+      setInstallError(null);
+      setActiveAgent(initialListing.compatibleAgents[0] || "Antigravity");
+      setCopied(false);
+      setCopiedShareUrl(false);
+      setCopiedMobilePrompt(false);
+      setShowDocs(false);
+      setReviewComment("");
+      setReviewError(null);
+    }
   }, [initialListing, initialReviews]);
 
   useEffect(() => {
     if (installState !== "installing") return;
-    const timer = setInterval(() => {
-      setPrepSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setInstallState("installed");
-          return 0;
-        }
-        return prev - 1;
-      });
+    if (prepSecondsLeft <= 0) {
+      setInstallState("installed");
+      return;
+    }
+    const timer = setTimeout(() => {
+      setPrepSecondsLeft((prev) => Math.max(0, prev - 1));
     }, 1000);
-    return () => clearInterval(timer);
-  }, [installState]);
+    return () => clearTimeout(timer);
+  }, [installState, prepSecondsLeft]);
 
   useEffect(() => {
     const loadMe = () => {
@@ -146,7 +152,7 @@ export function ListingDetailClient({
     return () => window.removeEventListener("skilly-auth-changed", loadMe);
   }, []);
 
-  const IconComponent = TYPE_ICONS[listing.itemType];
+  const IconComponent = TYPE_ICONS[listing.itemType] || FileCode2;
   const compat = getDeviceCompatibility(listing);
 
   // Self-hosted Skilly Store install commands (no external redirects)
@@ -159,6 +165,7 @@ export function ListingDetailClient({
       return;
     }
 
+    setInstallError(null);
     setPrepSecondsLeft(5);
     setInstallState("installing");
     try {
@@ -173,10 +180,15 @@ export function ListingDetailClient({
         router.push(`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`);
         return;
       }
-      if (res.ok) {
-        const data = await res.json();
-        if (data.listing) setListing(data.listing);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setInstallState("idle");
+        setPrepSecondsLeft(0);
+        setInstallError(err.error || "Could not start install. Please try again.");
+        return;
       }
+      const data = await res.json().catch(() => ({}));
+      if (data.listing) setListing(data.listing);
       if (installSponsorSlot) {
         fetch("/api/ads", {
           method: "POST",
@@ -192,6 +204,7 @@ export function ListingDetailClient({
     } catch {
       setInstallState("idle");
       setPrepSecondsLeft(0);
+      setInstallError("Network error while starting install.");
     }
   };
 
@@ -509,6 +522,9 @@ export function ListingDetailClient({
               Sign in or create a free Skilly Store profile to install and download extensions.
             </p>
           )}
+          {installError && (
+            <p className="text-xs text-rose-300">{installError}</p>
+          )}
         </div>
 
         {/* Play-Store-Style 5s Security Check & Direct Sponsor Prep Panel */}
@@ -556,7 +572,13 @@ export function ListingDetailClient({
                     </p>
                   </div>
                   <a
-                    href={installSponsorSlot.sponsorUrl}
+                    href={
+                      /^https?:\/\//i.test(installSponsorSlot.sponsorUrl) ||
+                      (installSponsorSlot.sponsorUrl.startsWith("/") &&
+                        !installSponsorSlot.sponsorUrl.startsWith("//"))
+                        ? installSponsorSlot.sponsorUrl
+                        : "/"
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => {

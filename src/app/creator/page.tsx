@@ -54,6 +54,7 @@ function CreatorStudioInner() {
   const [data, setData] = useState<CreatorSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [unauthorized, setUnauthorized] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [claimSlug, setClaimSlug] = useState(initialClaimSlug);
   const [claimHandle, setClaimHandle] = useState("");
@@ -70,23 +71,29 @@ function CreatorStudioInner() {
   const loadCreatorData = async () => {
     setLoading(true);
     setUnauthorized(false);
+    setLoadError(null);
     try {
       const res = await fetch("/api/creator", { cache: "no-store" });
       if (res.status === 401) {
+        setData(null);
         setUnauthorized(true);
         return;
       }
-      if (res.ok) {
-        const json = (await res.json()) as CreatorSnapshot;
-        setData(json);
-        if (json.user?.handle) {
-          setClaimHandle((prev) => prev || json.user.handle);
-        }
-        if (json.profile) {
-          setPayoutMethod(json.profile.payoutMethod);
-          setPayoutDestination(json.profile.payoutDestination);
-        }
+      if (!res.ok) {
+        setLoadError("Could not load Creator Studio data. Please try again.");
+        return;
       }
+      const json = (await res.json()) as CreatorSnapshot;
+      setData(json);
+      if (json.user?.handle) {
+        setClaimHandle((prev) => prev || json.user.handle);
+      }
+      if (json.profile) {
+        setPayoutMethod(json.profile.payoutMethod);
+        setPayoutDestination(json.profile.payoutDestination);
+      }
+    } catch {
+      setLoadError("Network error loading Creator Studio.");
     } finally {
       setLoading(false);
     }
@@ -108,6 +115,7 @@ function CreatorStudioInner() {
     setClaimBusy(true);
     setClaimNotice(null);
     setClaimError(null);
+    const normalizedHandle = claimHandle.trim().replace(/^@/, "");
     try {
       const res = await fetch("/api/creator", {
         method: "POST",
@@ -115,10 +123,15 @@ function CreatorStudioInner() {
         body: JSON.stringify({
           action: "claim",
           slug: claimSlug.trim(),
-          handle: claimHandle.trim(),
+          handle: normalizedHandle,
         }),
       });
-      const body = await res.json();
+      if (res.status === 401) {
+        setData(null);
+        setUnauthorized(true);
+        return;
+      }
+      const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setClaimError(body.error || "Could not submit claim.");
         return;
@@ -126,7 +139,7 @@ function CreatorStudioInner() {
       setClaimNotice(
         body.claim?.status === "verified"
           ? `Verified ownership for "${body.claim.listingName}"! It is now earning ${data?.config.creatorSharePct ?? 70}% sponsor share.`
-          : `Claim submitted for "${body.claim?.listingName}". Add skilly-verify:${claimHandle || data?.user.handle} to your repo README to verify instantly, or wait for Admin approval.`
+          : `Claim submitted for "${body.claim?.listingName}". Add skilly-verify:${normalizedHandle || data?.user.handle} to your repo README to verify instantly, or wait for Admin approval.`
       );
       setClaimSlug("");
       await loadCreatorData();
@@ -152,7 +165,12 @@ function CreatorStudioInner() {
           payoutDestination,
         }),
       });
-      const body = await res.json();
+      if (res.status === 401) {
+        setData(null);
+        setUnauthorized(true);
+        return;
+      }
+      const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setPayoutError(body.error || "Could not save payout details.");
         return;
@@ -176,7 +194,12 @@ function CreatorStudioInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "request-payout" }),
       });
-      const body = await res.json();
+      if (res.status === 401) {
+        setData(null);
+        setUnauthorized(true);
+        return;
+      }
+      const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setPayoutError(body.error || "Could not request payout.");
         return;
@@ -232,9 +255,27 @@ function CreatorStudioInner() {
     );
   }
 
+  if (loadError && !data) {
+    return (
+      <div className="mx-auto max-w-lg space-y-4 rounded-3xl border border-rose-500/30 bg-[#111622] p-8 text-center">
+        <p className="text-sm text-rose-300">{loadError}</p>
+        <button
+          type="button"
+          onClick={loadCreatorData}
+          className="rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
   if (!data) return null;
 
   const { user, config, claims, ledger, payouts, totals } = data;
+  const displayClaimHandle =
+    claimHandle.trim().replace(/^@/, "") || user.handle.replace(/^@/, "");
+  const flooredAvailableUsd = Math.floor(totals.availableUsd * 100) / 100;
 
   return (
     <div className="space-y-8 pb-8">
@@ -335,7 +376,7 @@ function CreatorStudioInner() {
           <p className="text-xs leading-relaxed text-slate-400">
             Already listed via GitHub sync? Enter the extension slug (from its{" "}
             <code>/items/&lt;slug&gt;</code> URL) to link it to your Creator account.
-            Add <code>skilly-verify:{claimHandle || user.handle}</code> to your repo README
+            Add <code>skilly-verify:{displayClaimHandle}</code> to your repo README
             for instant approval, or submit for quick Admin review.
           </p>
 
@@ -462,7 +503,7 @@ function CreatorStudioInner() {
               onClick={handleRequestPayout}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Request Payout (${totals.availableUsd.toFixed(2)})
+              Request Payout (${flooredAvailableUsd.toFixed(2)})
             </button>
           </div>
         </form>

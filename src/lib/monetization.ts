@@ -1,4 +1,5 @@
 import { getAdSlots, getListingBySlug, trackAdEvent, updateAdSlot } from "./db";
+import { parseGitHubSlug } from "./github";
 import { isRedisConfigured, redisCommand } from "./redis";
 import { SEED_DATABASE } from "./seed";
 import {
@@ -35,6 +36,28 @@ const memFallback = {
   customListings: new Map<string, Listing>(),
   dedupKeys: new Set<string>(),
 };
+
+// In-process per-key mutex chains to serialize read-modify-write cycles
+const keyLocks = new Map<string, Promise<void>>();
+
+async function withKeyLock<T>(lockKey: string, fn: () => Promise<T>): Promise<T> {
+  const previous = keyLocks.get(lockKey) ?? Promise.resolve();
+  let release!: () => void;
+  const next = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chained = previous.then(() => next);
+  keyLocks.set(lockKey, chained);
+  await previous;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (keyLocks.get(lockKey) === chained) {
+      keyLocks.delete(lockKey);
+    }
+  }
+}
 
 async function getRedisHashAll<T>(key: string): Promise<T[]> {
   const raw = await redisCommand<string[]>(["HVALS", key]);
@@ -76,15 +99,18 @@ export async function getMonetizationConfig(): Promise<MonetizationConfig> {
         const parsed = JSON.parse(raw) as Partial<MonetizationConfig>;
         return {
           creatorSharePct:
-            typeof parsed.creatorSharePct === "number"
+            typeof parsed.creatorSharePct === "number" &&
+            Number.isFinite(parsed.creatorSharePct)
               ? Math.min(90, Math.max(10, parsed.creatorSharePct))
               : DEFAULT_CONFIG.creatorSharePct,
           sponsorEcpmUsd:
-            typeof parsed.sponsorEcpmUsd === "number"
+            typeof parsed.sponsorEcpmUsd === "number" &&
+            Number.isFinite(parsed.sponsorEcpmUsd)
               ? Math.min(100, Math.max(0.5, parsed.sponsorEcpmUsd))
               : DEFAULT_CONFIG.sponsorEcpmUsd,
           minPayoutUsd:
-            typeof parsed.minPayoutUsd === "number"
+            typeof parsed.minPayoutUsd === "number" &&
+            Number.isFinite(parsed.minPayoutUsd)
               ? Math.min(500, Math.max(1, parsed.minPayoutUsd))
               : DEFAULT_CONFIG.minPayoutUsd,
         };
@@ -102,15 +128,18 @@ export async function updateMonetizationConfig(
   const current = await getMonetizationConfig();
   const next: MonetizationConfig = {
     creatorSharePct:
-      typeof patch.creatorSharePct === "number"
+      typeof patch.creatorSharePct === "number" &&
+      Number.isFinite(patch.creatorSharePct)
         ? Math.min(90, Math.max(10, Math.round(patch.creatorSharePct)))
         : current.creatorSharePct,
     sponsorEcpmUsd:
-      typeof patch.sponsorEcpmUsd === "number"
+      typeof patch.sponsorEcpmUsd === "number" &&
+      Number.isFinite(patch.sponsorEcpmUsd)
         ? Math.min(100, Math.max(0.5, Number(patch.sponsorEcpmUsd.toFixed(2))))
         : current.sponsorEcpmUsd,
     minPayoutUsd:
-      typeof patch.minPayoutUsd === "number"
+      typeof patch.minPayoutUsd === "number" &&
+      Number.isFinite(patch.minPayoutUsd)
         ? Math.min(500, Math.max(1, Math.round(patch.minPayoutUsd)))
         : current.minPayoutUsd,
   };
@@ -153,11 +182,18 @@ export async function updatePersistentAdSlot(
     >
   >
 ): Promise<AdSlot | null> {
-  updateAdSlot(id, patch);
   const slots = await getPersistentAdSlots();
   const target = slots.find((s) => s.id === id);
   if (!target) return null;
-  const updated: AdSlot = { ...target, ...patch };
+
+  // Enforce AdSense policy: install-step sponsor slot must stay direct sponsor
+  const safePatch =
+    target.placement === "install" && patch.mode === "adsense"
+      ? { ...patch, mode: "sponsor" as const }
+      : patch;
+
+  updateAdSlot(id, safePatch);
+  const updated: AdSlot = { ...target, ...safePatch };
   await setRedisHashField(KEY_ADSLOTS, id, updated);
   return updated;
 }
@@ -218,36 +254,47 @@ export async function listAllClaims(): Promise<CreatorClaim[]> {
   );
 }
 
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function checkGithubVerificationToken(
   githubUrl: string,
   expectedHandle: string
 ): Promise<boolean> {
-  const m = (githubUrl || "").match(/github\.com\/([^/]+)\/([^/#?]+)/i);
-  if (!m) return false;
-  const owner = m[1].toLowerCase();
-  const repo = m[2].replace(/\.git$/i, "");
+  const parsed = parseGitHubSlug(githubUrl);
+  if (!parsed) return false;
+  const owner = parsed.owner.toLowerCase();
+  const repo = parsed.repo;
   const cleanHandle = expectedHandle.trim().toLowerCase().replace(/^@/, "");
-  if (!cleanHandle) return false;
+  if (!cleanHandle || !/^[a-z0-9_-]+$/i.test(cleanHandle)) return false;
 
-  const token = `skilly-verify:${cleanHandle}`;
+  const tokenRe = new RegExp(
+    `skilly-verify:${escapeRegExp(cleanHandle)}(?![a-z0-9_-])`,
+    "i"
+  );
   try {
-    const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-      headers: { Accept: "application/vnd.github+json" },
-      cache: "no-store",
-    });
+    const repoRes = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+      {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      }
+    );
     if (repoRes.ok) {
       const repoJson = (await repoRes.json()) as { description?: string };
-      if ((repoJson.description || "").toLowerCase().includes(token)) {
+      if (tokenRe.test(repoJson.description || "")) {
         return true;
       }
     }
     const readmeRes = await fetch(
-      `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/README.md`,
-      { cache: "no-store" }
+      `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/HEAD/README.md`,
+      { cache: "no-store", signal: AbortSignal.timeout(5000) }
     );
     if (readmeRes.ok) {
       const readmeText = await readmeRes.text();
-      if (readmeText.toLowerCase().includes(token)) {
+      if (tokenRe.test(readmeText)) {
         return true;
       }
     }
@@ -420,33 +467,45 @@ export async function recordQualifiedInstallCredit(input: {
     if (memFallback.dedupKeys.has(dedupKey)) {
       return { credited: false };
     }
+    if (memFallback.dedupKeys.size >= 10000) {
+      for (const k of memFallback.dedupKeys) {
+        if (!k.startsWith(`skilly:monetization:dedup:${day}:`)) {
+          memFallback.dedupKeys.delete(k);
+        }
+      }
+      if (memFallback.dedupKeys.size >= 10000) {
+        memFallback.dedupKeys.clear();
+      }
+    }
     memFallback.dedupKeys.add(dedupKey);
   }
 
-  const config = await getMonetizationConfig();
-  const existing =
-    (await getRedisHashField<CreatorLedgerEntry>(KEY_LEDGER, input.slug)) ||
-    memFallback.ledger.get(input.slug);
+  return withKeyLock(`ledger:${input.slug}`, async () => {
+    const config = await getMonetizationConfig();
+    const existing =
+      (await getRedisHashField<CreatorLedgerEntry>(KEY_LEDGER, input.slug)) ||
+      memFallback.ledger.get(input.slug);
 
-  const grossDelta = config.sponsorEcpmUsd / 1000;
-  const creatorDelta = grossDelta * (config.creatorSharePct / 100);
-  const platformDelta = grossDelta - creatorDelta;
+    const grossDelta = config.sponsorEcpmUsd / 1000;
+    const creatorDelta = grossDelta * (config.creatorSharePct / 100);
+    const platformDelta = grossDelta - creatorDelta;
 
-  const updated: CreatorLedgerEntry = {
-    slug: input.slug,
-    listingName: input.listingName || claim.listingName,
-    ownerEmail: claim.ownerEmail,
-    qualifiedInstalls: (existing?.qualifiedInstalls || 0) + 1,
-    sponsorViews: (existing?.sponsorViews || 0) + 1,
-    grossPoolUsd: roundUsd((existing?.grossPoolUsd || 0) + grossDelta),
-    creatorShareUsd: roundUsd((existing?.creatorShareUsd || 0) + creatorDelta),
-    platformShareUsd: roundUsd((existing?.platformShareUsd || 0) + platformDelta),
-    lastCreditedAt: new Date().toISOString(),
-  };
+    const updated: CreatorLedgerEntry = {
+      slug: input.slug,
+      listingName: input.listingName || claim.listingName,
+      ownerEmail: claim.ownerEmail,
+      qualifiedInstalls: (existing?.qualifiedInstalls || 0) + 1,
+      sponsorViews: (existing?.sponsorViews || 0) + 1,
+      grossPoolUsd: roundUsd((existing?.grossPoolUsd || 0) + grossDelta),
+      creatorShareUsd: roundUsd((existing?.creatorShareUsd || 0) + creatorDelta),
+      platformShareUsd: roundUsd((existing?.platformShareUsd || 0) + platformDelta),
+      lastCreditedAt: new Date().toISOString(),
+    };
 
-  memFallback.ledger.set(input.slug, updated);
-  await setRedisHashField(KEY_LEDGER, input.slug, updated);
-  return { credited: true, entry: updated };
+    memFallback.ledger.set(input.slug, updated);
+    await setRedisHashField(KEY_LEDGER, input.slug, updated);
+    return { credited: true, entry: updated };
+  });
 }
 
 export async function listPayoutRequests(): Promise<CreatorPayoutRequest[]> {
@@ -465,45 +524,70 @@ export async function requestCreatorPayout(input: {
   handle: string;
 }): Promise<{ payout?: CreatorPayoutRequest; error?: string }> {
   const cleanEmail = input.email.trim().toLowerCase();
-  const config = await getMonetizationConfig();
-  const profile = await getPayoutProfile(cleanEmail);
-  if (!profile || !profile.payoutDestination) {
-    return {
-      error: "Please save your UPI ID or PayPal email before requesting a payout.",
-    };
-  }
+  return withKeyLock(`payout:${cleanEmail}`, async () => {
+    const redisLockKey = `skilly:monetization:lock:payout:${cleanEmail}`;
+    if (isRedisConfigured()) {
+      const acquired = await redisCommand<string>([
+        "SET",
+        redisLockKey,
+        "1",
+        "EX",
+        10,
+        "NX",
+      ]);
+      if (acquired !== "OK") {
+        return {
+          error: "A payout request is already being processed. Please wait a moment.",
+        };
+      }
+    }
 
-  const allLedger = await listLedgerEntries();
-  const totalEarned = allLedger
-    .filter((l) => l.ownerEmail === cleanEmail)
-    .reduce((sum, l) => sum + l.creatorShareUsd, 0);
+    try {
+      const config = await getMonetizationConfig();
+      const profile = await getPayoutProfile(cleanEmail);
+      if (!profile || !profile.payoutDestination) {
+        return {
+          error: "Please save your UPI ID or PayPal email before requesting a payout.",
+        };
+      }
 
-  const existingPayouts = await listPayoutRequests();
-  const committed = existingPayouts
-    .filter((p) => p.ownerEmail === cleanEmail)
-    .reduce((sum, p) => sum + p.amountUsd, 0);
+      const allLedger = await listLedgerEntries();
+      const totalEarned = allLedger
+        .filter((l) => l.ownerEmail === cleanEmail)
+        .reduce((sum, l) => sum + l.creatorShareUsd, 0);
 
-  const available = roundUsd(Math.max(0, totalEarned - committed));
-  if (available < config.minPayoutUsd) {
-    return {
-      error: `Minimum payout is $${config.minPayoutUsd.toFixed(2)}. Your available creator balance is $${available.toFixed(4)}.`,
-    };
-  }
+      const existingPayouts = await listPayoutRequests();
+      const committed = existingPayouts
+        .filter((p) => p.ownerEmail === cleanEmail)
+        .reduce((sum, p) => sum + p.amountUsd, 0);
 
-  const reqRecord: CreatorPayoutRequest = {
-    id: `pay-${Date.now()}`,
-    ownerEmail: cleanEmail,
-    ownerHandle: input.handle,
-    amountUsd: roundUsd(available),
-    payoutMethod: profile.payoutMethod,
-    payoutDestination: profile.payoutDestination,
-    status: "pending",
-    requestedAt: new Date().toISOString(),
-  };
+      const available = roundUsd(Math.max(0, totalEarned - committed));
+      if (available < config.minPayoutUsd) {
+        return {
+          error: `Minimum payout is $${config.minPayoutUsd.toFixed(2)}. Your available creator balance is $${available.toFixed(4)}.`,
+        };
+      }
 
-  memFallback.payouts.set(reqRecord.id, reqRecord);
-  await setRedisHashField(KEY_PAYOUTS, reqRecord.id, reqRecord);
-  return { payout: reqRecord };
+      const reqRecord: CreatorPayoutRequest = {
+        id: `pay-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        ownerEmail: cleanEmail,
+        ownerHandle: input.handle,
+        amountUsd: roundUsd(available),
+        payoutMethod: profile.payoutMethod,
+        payoutDestination: profile.payoutDestination,
+        status: "pending",
+        requestedAt: new Date().toISOString(),
+      };
+
+      memFallback.payouts.set(reqRecord.id, reqRecord);
+      await setRedisHashField(KEY_PAYOUTS, reqRecord.id, reqRecord);
+      return { payout: reqRecord };
+    } finally {
+      if (isRedisConfigured()) {
+        await redisCommand(["DEL", redisLockKey]);
+      }
+    }
+  });
 }
 
 export async function markPayoutPaid(id: string): Promise<CreatorPayoutRequest | null> {
@@ -511,6 +595,7 @@ export async function markPayoutPaid(id: string): Promise<CreatorPayoutRequest |
     (await getRedisHashField<CreatorPayoutRequest>(KEY_PAYOUTS, id)) ||
     memFallback.payouts.get(id);
   if (!existing) return null;
+  if (existing.status === "paid") return existing;
   const updated: CreatorPayoutRequest = {
     ...existing,
     status: "paid",

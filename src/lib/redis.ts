@@ -25,9 +25,11 @@ export async function redisCommand<T = unknown>(
       },
       body: JSON.stringify(args),
       cache: "no-store",
+      signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as { result?: T };
+    const data = (await res.json()) as { result?: T; error?: string };
+    if (data && typeof data === "object" && data.error) return null;
     return data.result ?? null;
   } catch {
     return null;

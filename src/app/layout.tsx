@@ -42,7 +42,7 @@ export default function RootLayout({
         <footer className="border-t border-slate-800/80 bg-[#07090d] py-6 text-xs text-slate-500">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
             <span>© {new Date().getFullYear()} Skilly Store. Verified AI Extensions.</span>
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/" className="hover:text-slate-300">
                 Store
               </Link>
@@ -54,6 +54,12 @@ export default function RootLayout({
               </Link>
               <Link href="/company" className="hover:text-slate-300">
                 LUPIX AI
+              </Link>
+              <Link href="/privacy" className="hover:text-slate-300">
+                Privacy
+              </Link>
+              <Link href="/terms" className="hover:text-slate-300">
+                Terms
               </Link>
             </div>
           </div>

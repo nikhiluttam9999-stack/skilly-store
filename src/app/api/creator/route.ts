@@ -85,8 +85,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (body.action === "claim") {
-    const slug = String(body.slug || "").trim();
-    const handle = String(body.handle || user.handle || "").trim();
+    const slug = typeof body.slug === "string" ? body.slug.trim() : "";
+    const rawHandle = typeof body.handle === "string" ? body.handle.trim() : "";
+    const handle = (rawHandle || user.handle || "").replace(/^@/, "").slice(0, 64);
     const res = await requestExtensionClaim({
       slug,
       ownerEmail: user.email,
@@ -100,20 +101,29 @@ export async function POST(req: NextRequest) {
 
   if (body.action === "save-profile") {
     const payoutMethod = body.payoutMethod === "paypal" ? "paypal" : "upi";
-    const payoutDestination = String(body.payoutDestination || "").trim();
-    if (!payoutDestination || payoutDestination.length < 4) {
+    const payoutDestination =
+      typeof body.payoutDestination === "string"
+        ? body.payoutDestination.trim()
+        : "";
+    if (!payoutDestination || payoutDestination.length < 4 || payoutDestination.length > 120) {
       return NextResponse.json(
         { error: "Please enter a valid UPI ID or PayPal email." },
         { status: 400 }
       );
     }
-    if (payoutMethod === "paypal" && !payoutDestination.includes("@")) {
+    if (
+      payoutMethod === "paypal" &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payoutDestination)
+    ) {
       return NextResponse.json(
         { error: "Please enter a valid PayPal email address." },
         { status: 400 }
       );
     }
-    if (payoutMethod === "upi" && !payoutDestination.includes("@")) {
+    if (
+      payoutMethod === "upi" &&
+      !/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,64}$/.test(payoutDestination)
+    ) {
       return NextResponse.json(
         { error: "Please enter a valid UPI ID (e.g. yourname@okicici)." },
         { status: 400 }

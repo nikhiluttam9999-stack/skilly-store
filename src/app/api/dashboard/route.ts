@@ -42,8 +42,26 @@ export async function GET() {
     listPayoutRequests(),
   ]);
 
+  const sponsorMonthlyUsd = Number(
+    adSlots
+      .filter((s) => s.mode === "sponsor")
+      .reduce((sum, s) => sum + s.monthlyPriceUsd, 0)
+      .toFixed(2)
+  );
+  const estimatedAdsenseUsd = Number(
+    adSlots
+      .filter((s) => s.mode === "adsense")
+      .reduce((sum, s) => sum + (s.impressions / 1000) * s.estimatedCpmUsd, 0)
+      .toFixed(2)
+  );
+
   return NextResponse.json({
     ...snapshot,
+    metrics: {
+      ...snapshot.metrics,
+      sponsorMonthlyUsd,
+      estimatedAdsenseUsd,
+    },
     adSlots,
     users,
     externalUserStoreConfigured: isExternalUserStoreConfigured(),
@@ -64,29 +82,47 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null);
-  if (!body || typeof body !== "object") {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
   }
 
   if (body.action === "update-config") {
-    const updated = await updateMonetizationConfig({
-      ...(typeof body.creatorSharePct === "number"
-        ? { creatorSharePct: body.creatorSharePct }
-        : {}),
-      ...(typeof body.sponsorEcpmUsd === "number"
-        ? { sponsorEcpmUsd: body.sponsorEcpmUsd }
-        : {}),
-      ...(typeof body.minPayoutUsd === "number"
-        ? { minPayoutUsd: body.minPayoutUsd }
-        : {}),
-    });
+    const patch: {
+      creatorSharePct?: number;
+      sponsorEcpmUsd?: number;
+      minPayoutUsd?: number;
+    } = {};
+    if (typeof body.creatorSharePct === "number" && Number.isFinite(body.creatorSharePct)) {
+      patch.creatorSharePct = body.creatorSharePct;
+    }
+    if (typeof body.sponsorEcpmUsd === "number" && Number.isFinite(body.sponsorEcpmUsd)) {
+      patch.sponsorEcpmUsd = body.sponsorEcpmUsd;
+    }
+    if (typeof body.minPayoutUsd === "number" && Number.isFinite(body.minPayoutUsd)) {
+      patch.minPayoutUsd = body.minPayoutUsd;
+    }
+    if (Object.keys(patch).length === 0) {
+      return NextResponse.json(
+        { error: "At least one valid numeric config field is required." },
+        { status: 400 }
+      );
+    }
+    const updated = await updateMonetizationConfig(patch);
     return NextResponse.json({ monetizationConfig: updated });
   }
 
   if (body.action === "review-claim") {
-    const slug = String(body.slug || "").trim();
-    const decision = body.decision === "rejected" ? "rejected" : "verified";
-    const claim = await reviewExtensionClaim(slug, decision);
+    const slug = typeof body.slug === "string" ? body.slug.trim() : "";
+    if (!slug) {
+      return NextResponse.json({ error: "Claim slug is required." }, { status: 400 });
+    }
+    if (body.decision !== "verified" && body.decision !== "rejected") {
+      return NextResponse.json(
+        { error: "Decision must be 'verified' or 'rejected'." },
+        { status: 400 }
+      );
+    }
+    const claim = await reviewExtensionClaim(slug, body.decision);
     if (!claim) {
       return NextResponse.json({ error: "Claim not found." }, { status: 404 });
     }
@@ -94,7 +130,10 @@ export async function PATCH(req: NextRequest) {
   }
 
   if (body.action === "mark-paid") {
-    const id = String(body.id || "").trim();
+    const id = typeof body.id === "string" ? body.id.trim() : "";
+    if (!id) {
+      return NextResponse.json({ error: "Payout id is required." }, { status: 400 });
+    }
     const payout = await markPayoutPaid(id);
     if (!payout) {
       return NextResponse.json({ error: "Payout request not found." }, { status: 404 });

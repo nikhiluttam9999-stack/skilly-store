@@ -57,20 +57,24 @@ interface Snapshot {
 export default function DashboardPage() {
   const [data, setData] = useState<Snapshot | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<"unauthorized" | "forbidden" | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [sharePctInput, setSharePctInput] = useState(70);
   const [ecpmInput, setEcpmInput] = useState(4);
   const [minPayoutInput, setMinPayoutInput] = useState(10);
+  const [monetizationBusy, setMonetizationBusy] = useState(false);
   const [monetizationMsg, setMonetizationMsg] = useState<string | null>(null);
+  const [actionBusyKey, setActionBusyKey] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const handleManualSync = async () => {
     setSyncing(true);
     setSyncMessage(null);
     try {
       const res = await fetch("/api/admin/sync", { method: "POST" });
-      const body = await res.json();
+      const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setSyncMessage(body.error || "Sync failed.");
         return;
@@ -88,26 +92,33 @@ export default function DashboardPage() {
 
   const loadSnapshot = async () => {
     setLoading(true);
+    setLoadError(null);
     setAuthError(null);
     try {
       const res = await fetch("/api/dashboard", { cache: "no-store" });
       if (res.status === 401) {
+        setData(null);
         setAuthError("unauthorized");
         return;
       }
       if (res.status === 403) {
+        setData(null);
         setAuthError("forbidden");
         return;
       }
-      if (res.ok) {
-        const json = (await res.json()) as Snapshot;
-        setData(json);
-        if (json.monetizationConfig) {
-          setSharePctInput(json.monetizationConfig.creatorSharePct);
-          setEcpmInput(json.monetizationConfig.sponsorEcpmUsd);
-          setMinPayoutInput(json.monetizationConfig.minPayoutUsd);
-        }
+      if (!res.ok) {
+        setLoadError("Could not load admin dashboard snapshot.");
+        return;
       }
+      const json = (await res.json()) as Snapshot;
+      setData(json);
+      if (json.monetizationConfig) {
+        setSharePctInput(json.monetizationConfig.creatorSharePct);
+        setEcpmInput(json.monetizationConfig.sponsorEcpmUsd);
+        setMinPayoutInput(json.monetizationConfig.minPayoutUsd);
+      }
+    } catch {
+      setLoadError("Network error loading dashboard snapshot.");
     } finally {
       setLoading(false);
     }
@@ -118,68 +129,149 @@ export default function DashboardPage() {
   }, []);
 
   const toggleSlotMode = async (slot: AdSlot) => {
-    if (slot.placement === "install") return;
-    const nextMode = slot.mode === "adsense" ? "sponsor" : "adsense";
-    const res = await fetch("/api/ads", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: slot.id, mode: nextMode }),
-    });
-    if (res.ok) loadSnapshot();
+    if (slot.placement === "install" || actionBusyKey) return;
+    setActionBusyKey(`slot:${slot.id}`);
+    setActionError(null);
+    try {
+      const nextMode = slot.mode === "adsense" ? "sponsor" : "adsense";
+      const res = await fetch("/api/ads", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: slot.id, mode: nextMode }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setActionError(err.error || "Could not update ad slot.");
+        return;
+      }
+      await loadSnapshot();
+    } catch {
+      setActionError("Network error updating ad slot.");
+    } finally {
+      setActionBusyKey(null);
+    }
   };
 
   const handleSaveMonetizationConfig = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (monetizationBusy) return;
+    setMonetizationBusy(true);
     setMonetizationMsg(null);
-    const res = await fetch("/api/dashboard", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "update-config",
-        creatorSharePct: Number(sharePctInput),
-        sponsorEcpmUsd: Number(ecpmInput),
-        minPayoutUsd: Number(minPayoutInput),
-      }),
-    });
-    if (res.ok) {
+    setActionError(null);
+    try {
+      const res = await fetch("/api/dashboard", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update-config",
+          creatorSharePct: Number(sharePctInput),
+          sponsorEcpmUsd: Number(ecpmInput),
+          minPayoutUsd: Number(minPayoutInput),
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setActionError(body.error || "Failed to update monetization settings.");
+        return;
+      }
       setMonetizationMsg("Creator share & eCPM settings updated.");
       await loadSnapshot();
+    } catch {
+      setActionError("Network error updating monetization settings.");
+    } finally {
+      setMonetizationBusy(false);
     }
   };
 
   const handleReviewClaim = async (slug: string, decision: "verified" | "rejected") => {
-    const res = await fetch("/api/dashboard", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "review-claim", slug, decision }),
-    });
-    if (res.ok) loadSnapshot();
+    if (actionBusyKey) return;
+    setActionBusyKey(`claim:${slug}`);
+    setActionError(null);
+    try {
+      const res = await fetch("/api/dashboard", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "review-claim", slug, decision }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setActionError(body.error || "Could not update claim status.");
+        return;
+      }
+      await loadSnapshot();
+    } catch {
+      setActionError("Network error reviewing claim.");
+    } finally {
+      setActionBusyKey(null);
+    }
   };
 
   const handleMarkPayoutPaid = async (id: string) => {
-    const res = await fetch("/api/dashboard", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "mark-paid", id }),
-    });
-    if (res.ok) loadSnapshot();
+    if (actionBusyKey) return;
+    setActionBusyKey(`payout:${id}`);
+    setActionError(null);
+    try {
+      const res = await fetch("/api/dashboard", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark-paid", id }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setActionError(body.error || "Could not mark payout as paid.");
+        return;
+      }
+      await loadSnapshot();
+    } catch {
+      setActionError("Network error marking payout paid.");
+    } finally {
+      setActionBusyKey(null);
+    }
   };
 
   const toggleListingFlag = async (
     item: Listing,
     field: "isVerified" | "isFeatured"
   ) => {
-    const res = await fetch(`/api/items/${item.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [field]: !item[field] }),
-    });
-    if (res.ok) loadSnapshot();
+    if (actionBusyKey) return;
+    setActionBusyKey(`flag:${item.id}:${field}`);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/items/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: !item[field] }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setActionError(body.error || "Could not update listing flag.");
+        return;
+      }
+      await loadSnapshot();
+    } catch {
+      setActionError("Network error updating listing flag.");
+    } finally {
+      setActionBusyKey(null);
+    }
   };
 
   const handleDelete = async (id: string) => {
-    const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
-    if (res.ok) loadSnapshot();
+    if (actionBusyKey) return;
+    setActionBusyKey(`delete:${id}`);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setActionError(body.error || "Could not delete listing.");
+        return;
+      }
+      await loadSnapshot();
+    } catch {
+      setActionError("Network error deleting listing.");
+    } finally {
+      setActionBusyKey(null);
+    }
   };
 
   if (loading && !data && !authError) {
@@ -217,6 +309,21 @@ export default function DashboardPage() {
             Back to Store
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (loadError && !data) {
+    return (
+      <div className="mx-auto max-w-lg space-y-4 rounded-3xl border border-rose-500/30 bg-[#111622] p-8 text-center">
+        <p className="text-sm text-rose-300">{loadError}</p>
+        <button
+          type="button"
+          onClick={loadSnapshot}
+          className="rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -284,6 +391,12 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+          {actionError}
+        </div>
+      )}
 
       {/* Auto-Update & Latest Repo Scanner */}
       <section className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/20 to-[#111622] p-6">
@@ -685,7 +798,10 @@ export default function DashboardPage() {
               min={10}
               max={90}
               value={sharePctInput}
-              onChange={(e) => setSharePctInput(Number(e.target.value))}
+              onChange={(e) => {
+                const v = e.target.valueAsNumber;
+                if (Number.isFinite(v)) setSharePctInput(v);
+              }}
               className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -699,7 +815,10 @@ export default function DashboardPage() {
               min={0.5}
               max={100}
               value={ecpmInput}
-              onChange={(e) => setEcpmInput(Number(e.target.value))}
+              onChange={(e) => {
+                const v = e.target.valueAsNumber;
+                if (Number.isFinite(v)) setEcpmInput(v);
+              }}
               className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -712,15 +831,19 @@ export default function DashboardPage() {
               min={1}
               max={500}
               value={minPayoutInput}
-              onChange={(e) => setMinPayoutInput(Number(e.target.value))}
+              onChange={(e) => {
+                const v = e.target.valueAsNumber;
+                if (Number.isFinite(v)) setMinPayoutInput(v);
+              }}
               className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+            disabled={monetizationBusy}
+            className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
           >
-            Save Split Settings
+            {monetizationBusy ? "Saving..." : "Save Split Settings"}
           </button>
         </form>
 

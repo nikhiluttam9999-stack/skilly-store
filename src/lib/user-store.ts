@@ -72,7 +72,10 @@ export async function resolveUserRecord(
   if (serverRecord && vaultRecord) {
     // Upgrade OTP-only placeholder if the vault holds a real user password
     if (serverRecord.hasPassword === false && vaultRecord.hasPassword !== false) {
-      return saveStoredUser(vaultRecord);
+      return saveStoredUser({
+        ...vaultRecord,
+        role: serverRecord.role === "admin" ? "admin" : vaultRecord.role,
+      });
     }
 
     // In ephemeral serverless mode (no external Redis/KV), a newer reset/signup
@@ -82,7 +85,10 @@ export async function resolveUserRecord(
       vaultRecord.hasPassword !== false &&
       getTimestampMs(vaultRecord) > getTimestampMs(serverRecord)
     ) {
-      return saveStoredUser(vaultRecord);
+      return saveStoredUser({
+        ...vaultRecord,
+        role: serverRecord.role === "admin" ? "admin" : vaultRecord.role,
+      });
     }
   }
 
