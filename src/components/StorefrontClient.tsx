@@ -2,7 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, Download, Layers, Search, Star } from "lucide-react";
+import {
+  BadgeCheck,
+  Download,
+  Laptop,
+  Layers,
+  Search,
+  Smartphone,
+  Star,
+} from "lucide-react";
+import {
+  detectViewerDevice,
+  getDeviceCompatibility,
+  ViewerDevice,
+} from "@/lib/compatibility";
 import { AgentTarget, ItemType, ListingSummary } from "@/lib/types";
 import { ListingCard } from "./ListingCard";
 import { trackClientEvent } from "./TrafficTracker";
@@ -38,10 +51,18 @@ export function StorefrontClient({
   const [selectedType, setSelectedType] = useState<"all" | ItemType>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedAgent, setSelectedAgent] = useState<"all" | AgentTarget>("all");
+  const [selectedDevice, setSelectedDevice] = useState<"all" | "laptop" | "mobile">(
+    "all"
+  );
+  const [detectedDevice, setDetectedDevice] = useState<ViewerDevice>("laptop");
   const [sortBy, setSortBy] = useState<
     "recommended" | "newest" | "stars" | "downloads" | "alpha"
   >("recommended");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setDetectedDevice(detectViewerDevice());
+  }, []);
 
   // Sync selectedCategory when initialCategory prop changes via client navigation (e.g. "See all" or back)
   useEffect(() => {
@@ -64,7 +85,7 @@ export function StorefrontClient({
   // Reset pagination whenever filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [query, selectedType, selectedCategory, selectedAgent, sortBy]);
+  }, [query, selectedType, selectedCategory, selectedAgent, selectedDevice, sortBy]);
 
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
@@ -89,6 +110,10 @@ export function StorefrontClient({
       if (selectedCategory !== "all" && item.category !== selectedCategory)
         return false;
       if (selectedAgent !== "all" && !item.compatibleAgents.includes(selectedAgent))
+        return false;
+      if (selectedDevice === "mobile" && !getDeviceCompatibility(item).mobileCompatible)
+        return false;
+      if (selectedDevice === "laptop" && !getDeviceCompatibility(item).laptopCompatible)
         return false;
       if (!q) return true;
       return (
@@ -122,6 +147,7 @@ export function StorefrontClient({
     selectedType,
     selectedCategory,
     selectedAgent,
+    selectedDevice,
     sortBy,
   ]);
 
@@ -196,25 +222,73 @@ export function StorefrontClient({
           </div>
         </div>
 
-        {/* Type Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          {TYPES.map((t) => (
+        {/* Type & Device Compatibility Pills */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {TYPES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => {
+                  setSelectedType(t.value);
+                  setSelectedCategory("all");
+                }}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                  selectedType === t.value
+                    ? "bg-emerald-500 font-semibold text-slate-950"
+                    : "bg-[#111622] text-slate-300 ring-1 ring-slate-800 hover:bg-slate-800 hover:text-white"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="flex flex-wrap items-center gap-1.5 rounded-full border border-slate-800 bg-[#0d111a] p-1"
+            role="group"
+            aria-label="Filter by device compatibility"
+          >
             <button
-              key={t.value}
               type="button"
-              onClick={() => {
-                setSelectedType(t.value);
-                setSelectedCategory("all");
-              }}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
-                selectedType === t.value
-                  ? "bg-emerald-500 font-semibold text-slate-950"
-                  : "bg-[#111622] text-slate-300 ring-1 ring-slate-800 hover:bg-slate-800 hover:text-white"
+              onClick={() => setSelectedDevice("all")}
+              className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                selectedDevice === "all"
+                  ? "bg-slate-700 text-white"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              {t.label}
+              All Devices
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => setSelectedDevice("laptop")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                selectedDevice === "laptop"
+                  ? "bg-indigo-500 text-white"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Laptop className="h-3 w-3" />
+              <span>
+                Laptop{detectedDevice === "laptop" ? " (Your device)" : ""}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedDevice("mobile")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                selectedDevice === "mobile"
+                  ? "bg-emerald-500 font-semibold text-slate-950"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Smartphone className="h-3 w-3" />
+              <span>
+                Mobile Ready{detectedDevice === "mobile" ? " (Your device)" : ""}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Quick Category Chips */}
@@ -253,7 +327,8 @@ export function StorefrontClient({
         !query &&
         selectedType === "all" &&
         selectedCategory === "all" &&
-        selectedAgent === "all" && (
+        selectedAgent === "all" &&
+        selectedDevice === "all" && (
           <section className="space-y-3">
             <h2 className="text-base font-semibold text-white">
               Recommended for you
@@ -319,6 +394,7 @@ export function StorefrontClient({
                 setSelectedType("all");
                 setSelectedCategory("all");
                 setSelectedAgent("all");
+                setSelectedDevice("all");
               }}
               className="mt-3 rounded-xl bg-slate-800 px-4 py-2 text-xs font-medium text-emerald-300 hover:bg-slate-700"
             >

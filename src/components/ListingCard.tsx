@@ -3,12 +3,15 @@ import {
   BadgeCheck,
   Download,
   FileCode2,
+  Laptop,
   Package,
   Plug,
   ShieldCheck,
+  Smartphone,
   Star,
   Workflow,
 } from "lucide-react";
+import { getDeviceCompatibility } from "@/lib/compatibility";
 import { ItemType, ListingSummary } from "@/lib/types";
 
 const TYPE_META: Record<
@@ -40,6 +43,7 @@ const TYPE_META: Record<
 export function ListingCard({ item }: { item: ListingSummary }) {
   const meta = TYPE_META[item.itemType];
   const TypeIcon = meta.Icon;
+  const compat = getDeviceCompatibility(item);
 
   return (
     <Link
@@ -95,6 +99,20 @@ export function ListingCard({ item }: { item: ListingSummary }) {
             className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ${meta.badgeClass}`}
           >
             {meta.label}
+          </span>
+          <span
+            title={
+              compat.mobileCompatible ? compat.mobileSummary : compat.laptopSummary
+            }
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ${
+              compat.mobileCompatible
+                ? "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30"
+                : "bg-slate-800/90 text-slate-300 ring-slate-700/80"
+            }`}
+          >
+            <Laptop className="h-3 w-3" />
+            {compat.mobileCompatible && <Smartphone className="h-3 w-3" />}
+            <span>{compat.shortBadge}</span>
           </span>
           {item.compatibleAgents.slice(0, 3).map((agent) => (
             <span

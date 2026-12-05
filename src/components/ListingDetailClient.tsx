@@ -14,15 +14,23 @@ import {
   Copy,
   Download,
   FileCode2,
+  Laptop,
   Loader2,
   Lock,
   Package,
   Plug,
+  Share2,
   ShieldCheck,
+  Smartphone,
   Star,
   Terminal,
   Workflow,
 } from "lucide-react";
+import {
+  detectViewerDevice,
+  getDeviceCompatibility,
+  ViewerDevice,
+} from "@/lib/compatibility";
 import { ItemType, Listing, ListingSummary, PublicUser, Review } from "@/lib/types";
 import { ListingCard } from "./ListingCard";
 import { MarkdownViewer } from "./MarkdownViewer";
@@ -62,6 +70,9 @@ export function ListingDetailClient({
     listing.compatibleAgents[0] || "Antigravity"
   );
   const [copied, setCopied] = useState(false);
+  const [copiedShareUrl, setCopiedShareUrl] = useState(false);
+  const [copiedMobilePrompt, setCopiedMobilePrompt] = useState(false);
+  const [viewerDevice, setViewerDevice] = useState<ViewerDevice>("laptop");
   const [showDocs, setShowDocs] = useState(false);
 
   const [reviewerName, setReviewerName] = useState("");
@@ -96,11 +107,13 @@ export function ListingDetailClient({
         .finally(() => setAuthLoaded(true));
     };
     loadMe();
+    setViewerDevice(detectViewerDevice());
     window.addEventListener("skilly-auth-changed", loadMe);
     return () => window.removeEventListener("skilly-auth-changed", loadMe);
   }, []);
 
   const IconComponent = TYPE_ICONS[listing.itemType];
+  const compat = getDeviceCompatibility(listing);
 
   // Self-hosted Skilly Store install commands (no external redirects)
   const agentFlag = activeAgent.toLowerCase().replace(/\s+/g, "-");
@@ -145,6 +158,36 @@ export function ListingDetailClient({
       await navigator.clipboard.writeText(selfHostedCommand);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors in restricted contexts
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedShareUrl(true);
+      setTimeout(() => setCopiedShareUrl(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors in restricted contexts
+    }
+  };
+
+  const handleCopyMobilePrompt = async () => {
+    try {
+      const snippet = [
+        `# ${listing.name}`,
+        listing.tagline,
+        "",
+        listing.description,
+        "",
+        listing.readmeMarkdown ? listing.readmeMarkdown.slice(0, 3500) : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      await navigator.clipboard.writeText(snippet);
+      setCopiedMobilePrompt(true);
+      setTimeout(() => setCopiedMobilePrompt(false), 1800);
     } catch {
       // Ignore clipboard permission errors in restricted contexts
     }
@@ -259,6 +302,101 @@ export function ListingDetailClient({
           </div>
         </div>
 
+        {/* Device-Aware Compatibility Banner */}
+        <div
+          className={`mt-5 rounded-2xl border p-4 ${
+            viewerDevice === "mobile" && !compat.mobileCompatible
+              ? "border-amber-500/30 bg-amber-500/10"
+              : "border-emerald-500/25 bg-[#0c141c]"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              {viewerDevice === "mobile" ? (
+                compat.mobileCompatible ? (
+                  <>
+                    <Smartphone className="h-4 w-4 text-emerald-400" />
+                    <span className="text-emerald-300">
+                      Compatible with your Mobile · {compat.runtimeLabel}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Laptop className="h-4 w-4 text-amber-300" />
+                    <span className="text-amber-200">
+                      Laptop / Desktop Required · {compat.runtimeLabel}
+                    </span>
+                  </>
+                )
+              ) : (
+                <>
+                  <Laptop className="h-4 w-4 text-emerald-400" />
+                  <span className="text-emerald-300">
+                    Compatible with your Laptop · {compat.shortBadge} (
+                    {compat.runtimeLabel})
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div
+              className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#090d14] p-0.5 text-[11px]"
+              role="group"
+              aria-label="Preview device compatibility"
+            >
+              <button
+                type="button"
+                onClick={() => setViewerDevice("laptop")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium transition ${
+                  viewerDevice === "laptop"
+                    ? "bg-slate-700 text-white"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Laptop className="h-3 w-3" />
+                <span>Laptop</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewerDevice("mobile")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium transition ${
+                  viewerDevice === "mobile"
+                    ? "bg-slate-700 text-white"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Smartphone className="h-3 w-3" />
+                <span>Mobile</span>
+              </button>
+            </div>
+          </div>
+
+          <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            {viewerDevice === "mobile" ? compat.mobileSummary : compat.laptopSummary}
+          </p>
+
+          {viewerDevice === "mobile" && !compat.mobileCompatible && (
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+              >
+                {copiedShareUrl ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {copiedShareUrl
+                    ? "Link Copied for Laptop"
+                    : "Copy Link to Open on Laptop"}
+                </span>
+              </button>
+            </div>
+          )}
+        </div>
+
         {/* Primary Play Store Install CTA (Requires Sign-In) */}
         <div className="mt-6 space-y-2">
           {authLoaded && !user ? (
@@ -354,15 +492,37 @@ export function ListingDetailClient({
               </button>
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-400">
               <span>Prefer manual installation?</span>
-              <a
-                href={`/api/items/${listing.slug}/download?track=0`}
-                className="inline-flex items-center gap-1.5 font-medium text-emerald-400 hover:text-emerald-300"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Save package file</span>
-              </a>
+              <div className="flex flex-wrap items-center gap-4">
+                {compat.mobileCompatible &&
+                  (listing.itemType === "skill" ||
+                    listing.itemType === "artifact") && (
+                    <button
+                      type="button"
+                      onClick={handleCopyMobilePrompt}
+                      className="inline-flex items-center gap-1.5 font-medium text-sky-300 hover:text-sky-200"
+                    >
+                      {copiedMobilePrompt ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Smartphone className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {copiedMobilePrompt
+                          ? "Mobile Prompt Copied"
+                          : "Copy for Mobile AI App"}
+                      </span>
+                    </button>
+                  )}
+                <a
+                  href={`/api/items/${listing.slug}/download?track=0`}
+                  className="inline-flex items-center gap-1.5 font-medium text-emerald-400 hover:text-emerald-300"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Save package file</span>
+                </a>
+              </div>
             </div>
           </div>
         )}
@@ -436,6 +596,53 @@ export function ListingDetailClient({
             <p className="mt-1 text-lg font-bold text-white">
               {new Date(listing.updatedAt).toLocaleDateString()}
             </p>
+          </div>
+        </div>
+
+        <div className="pt-2">
+          <p className="mb-2 text-xs font-medium text-slate-400">
+            Device &amp; Platform Compatibility
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-slate-800 bg-[#0b0f18] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                  <Laptop className="h-4 w-4 text-emerald-400" />
+                  Laptop &amp; Desktop
+                </span>
+                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  Supported
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                {compat.laptopSummary}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-[#0b0f18] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                  <Smartphone
+                    className={`h-4 w-4 ${
+                      compat.mobileCompatible ? "text-emerald-400" : "text-amber-300"
+                    }`}
+                  />
+                  Mobile (iOS &amp; Android)
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    compat.mobileCompatible
+                      ? "bg-emerald-500/15 text-emerald-300"
+                      : "bg-amber-500/15 text-amber-300"
+                  }`}
+                >
+                  {compat.mobileCompatible ? "Mobile Ready" : "Laptop Only"}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                {compat.mobileSummary}
+              </p>
+            </div>
           </div>
         </div>
 
