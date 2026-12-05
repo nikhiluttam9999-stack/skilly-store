@@ -1,18 +1,49 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
-const BASE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://skilly-store.vercel.app"
-).replace(/\/+$/, "");
+const PUBLIC_ALLOW = [
+  "/",
+  "/items/*",
+  "/guides",
+  "/guides/*",
+  "/company",
+  "/creator",
+  "/submit",
+  "/privacy",
+  "/terms",
+  "/llms.txt",
+  "/llms-full.txt",
+];
+
+const PRIVATE_DISALLOW = ["/dashboard", "/api/"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/items/*"],
-        disallow: ["/dashboard", "/api/"],
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
+      },
+      {
+        userAgent: [
+          "Googlebot",
+          "Bingbot",
+          "OAI-SearchBot",
+          "GPTBot",
+          "ChatGPT-User",
+          "PerplexityBot",
+          "ClaudeBot",
+          "Claude-Web",
+          "anthropic-ai",
+          "Google-Extended",
+          "Applebot-Extended",
+        ],
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
       },
     ],
-    sitemap: `${BASE_URL}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

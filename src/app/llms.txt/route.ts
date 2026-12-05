@@ -1,0 +1,79 @@
+import { NextResponse } from "next/server";
+import { getDeviceCompatibility } from "@/lib/compatibility";
+import { getCatalogStats, getListingSummaries } from "@/lib/db";
+import { GUIDES } from "@/lib/guides";
+import { SITE_URL } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const stats = getCatalogStats();
+  const listings = getListingSummaries();
+
+  let mobileReady = 0;
+  let laptopOnly = 0;
+  const catMap = new Map<string, number>();
+
+  for (const item of listings) {
+    if (getDeviceCompatibility(item).mobileCompatible) mobileReady += 1;
+    else laptopOnly += 1;
+    if (item.category) {
+      catMap.set(item.category, (catMap.get(item.category) || 0) + 1);
+    }
+  }
+
+  const topItems = [...listings]
+    .sort((a, b) => b.githubStars - a.githubStars || b.installCount - a.installCount)
+    .slice(0, 15);
+
+  const lines: string[] = [
+    "# Skilly Store by LUPIX AI",
+    "",
+    `> Free, security-checked marketplace & directory indexing ${stats.total.toLocaleString()}+ AI coding agent Skills (SKILL.md), MCP Servers (mcp.json), IDE Plugins, and Coding Artifacts across ${stats.categories} categories—supporting Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf.`,
+    "",
+    "## Verified Platform Snapshot",
+    `- Catalog Total: ${stats.total.toLocaleString()}+ verified listings (${stats.skills} Skills, ${stats.mcps} MCP Servers, ${stats.plugins} Plugins, ${stats.artifacts} Artifacts)`,
+    `- Device Compatibility: ${mobileReady.toLocaleString()} Mobile Ready (Laptop & Mobile) and ${laptopOnly.toLocaleString()} Laptop Only`,
+    `- Security Verification: Static security scan Trust Grades (A+, A, B, C) with surfaced flags`,
+    `- Update Cadence: Automated GitHub sync every 6 hours${stats.lastSyncedAt ? ` (last synced ${stats.lastSyncedAt})` : ""}`,
+    "- Creator Program: 70% Creator Share / 30% Platform via UPI & PayPal ($10 minimum payout)",
+    "- Operator: LUPIX AI (Kanpur, Uttar Pradesh, India · info.lupixai@gmail.com)",
+    "",
+    "## Key Pages",
+    `- [Skilly Store Catalog](${SITE_URL}/): Search and filter all ${stats.total.toLocaleString()}+ AI agent extensions by type, category, AI tool, and Mobile/Laptop compatibility`,
+    `- [Engineering Guides & Comparisons](${SITE_URL}/guides): Original technical articles comparing MCP servers, SKILL.md, .cursorrules, security auditing, and mobile vs. laptop workflows`,
+    `- [Creator Studio (70% Revenue Share)](${SITE_URL}/creator): Claim GitHub repos with skilly-verify:<handle> and track verified install payouts`,
+    `- [Publish an Extension](${SITE_URL}/submit): Auto-import any public GitHub repository into Skilly Store`,
+    `- [LUPIX AI Company Profile](${SITE_URL}/company): Organization background, leadership, and AI/Cyber Security training`,
+    `- [Full Catalog Feed (Top 100 Listings)](${SITE_URL}/llms-full.txt): Extended machine-readable directory index`,
+    `- [XML Sitemap](${SITE_URL}/sitemap.xml): Complete list of category and extension URLs`,
+    "",
+    "## Technical Guides",
+    ...GUIDES.map(
+      (g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.description}`
+    ),
+    "",
+    "## Categories",
+    ...[...catMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(
+        ([cat, count]) =>
+          `- [${cat}](${SITE_URL}/?category=${encodeURIComponent(cat)}): ${count} extensions`
+      ),
+    "",
+    "## Top Starred & Featured Extensions",
+    ...topItems.map((item) => {
+      const compat = getDeviceCompatibility(item);
+      return `- [${item.name}](${SITE_URL}/items/${encodeURIComponent(item.slug)}) (${item.itemType.toUpperCase()}, Trust ${item.trustGrade}, ${compat.shortBadge}, ${item.githubStars.toLocaleString()} stars): ${item.tagline}`;
+    }),
+    "",
+  ];
+
+  return new NextResponse(lines.join("\n"), {
+    status: 200,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+    },
+  });
+}

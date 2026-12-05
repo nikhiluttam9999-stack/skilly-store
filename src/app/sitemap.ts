@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getListingSummaries } from "@/lib/db";
+import { GUIDES } from "@/lib/guides";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-const BASE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://skilly-store.vercel.app"
-).replace(/\/+$/, "");
+const BASE_URL = SITE_URL;
 
 function parseDate(value?: string): Date {
   if (!value) return new Date();
@@ -25,11 +25,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: `${BASE_URL}/guides`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${BASE_URL}/company`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    ...GUIDES.map((g) => ({
+      url: `${BASE_URL}/guides/${encodeURIComponent(g.slug)}`,
+      lastModified: parseDate(g.updatedAt || g.publishedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     {
       url: `${BASE_URL}/creator`,
       lastModified: now,

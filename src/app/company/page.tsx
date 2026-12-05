@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCatalogStats } from "@/lib/db";
+import { buildOrganizationJsonLd, serializeJsonLd, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -8,13 +9,31 @@ export async function generateMetadata(): Promise<Metadata> {
   const stats = getCatalogStats();
   const totalLabel = `${stats.total.toLocaleString()}+`;
   return {
-    title: "LUPIX AI — Company Profile | Skilly Store",
+    title: "LUPIX AI — Company Profile (Kanpur, India)",
     description:
-      "LUPIX AI builds practical AI developer tools including Skilly Store and delivers hands-on industry training in AI, Machine Learning, Generative AI, Cyber Security, and Software Engineering.",
+      "LUPIX AI builds practical AI developer tools including Skilly Store and delivers hands-on industry training in AI, Machine Learning, Generative AI, Cyber Security, and Software Engineering in Kanpur, India and globally.",
+    keywords: [
+      "LUPIX AI",
+      "LUPIX AI Kanpur",
+      "AI training Kanpur",
+      "Generative AI course India",
+      "Cyber Security training Kanpur",
+      "Skilly Store",
+    ],
+    alternates: {
+      canonical: `${SITE_URL}/company`,
+    },
     openGraph: {
       title: "LUPIX AI — AI Engineering, Training & Skilly Store",
-      description: `Meet LUPIX AI, the team behind Skilly Store (${totalLabel} verified AI agent skills, MCPs, plugins, and artifacts) and practical AI & cybersecurity education.`,
+      description: `Meet LUPIX AI (Kanpur, India), the team behind Skilly Store (${totalLabel} verified AI agent skills, MCPs, plugins, and artifacts) and practical AI & cybersecurity education.`,
       type: "website",
+      url: `${SITE_URL}/company`,
+    },
+    other: {
+      "geo.region": "IN-UP",
+      "geo.placename": "Kanpur, Uttar Pradesh, India",
+      "geo.position": "26.4499;80.3319",
+      ICBM: "26.4499, 80.3319",
     },
   };
 }
@@ -102,8 +121,29 @@ export default function CompanyProfilePage() {
     { count: `${stats.artifacts.toLocaleString()}+`, label: "Coding Artifacts" },
   ];
 
+  const companyJsonLd = [
+    buildOrganizationJsonLd(),
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Skilly Store", item: `${SITE_URL}/` },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "LUPIX AI Company Profile",
+          item: `${SITE_URL}/company`,
+        },
+      ],
+    },
+  ];
+
   return (
     <div className="space-y-10 pb-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(companyJsonLd) }}
+      />
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-slate-400">
         <Link href="/" className="hover:text-emerald-400 transition-colors">

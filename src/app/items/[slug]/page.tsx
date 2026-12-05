@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getDeviceCompatibility } from "@/lib/compatibility";
 import { getListingBySlug, getSuggestedListings } from "@/lib/db";
 import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
 import {
@@ -8,14 +9,11 @@ import {
   getMonetizationConfig,
   getPersistentAdSlots,
 } from "@/lib/monetization";
+import { serializeJsonLd, SITE_URL } from "@/lib/seo";
 import type { ItemType, Listing } from "@/lib/types";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
 export const dynamic = "force-dynamic";
-
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://skilly-store.vercel.app"
-).replace(/\/+$/, "");
 
 const ITEM_TYPE_LABELS: Record<ItemType, string> = {
   skill: "AI Skill",
@@ -141,18 +139,87 @@ export default async function ListingDetailPage({
     null;
   const detailAdSlot = adSlots.find((s) => s.placement === "detail") || null;
   const suggestedListings = getSuggestedListings(listing, 6);
+  const compat = getDeviceCompatibility(hydratedListing);
+  const canonicalUrl = `${SITE_URL}/items/${encodeURIComponent(hydratedListing.slug)}`;
+  const typeLabel = ITEM_TYPE_LABELS[hydratedListing.itemType] || "AI Extension";
+
+  const softwareJsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: hydratedListing.name,
+    description:
+      hydratedListing.tagline || hydratedListing.description.slice(0, 240),
+    applicationCategory: `${hydratedListing.category} · ${typeLabel}`,
+    operatingSystem: compat.platforms.join(", "),
+    url: canonicalUrl,
+    codeRepository: hydratedListing.githubUrl || undefined,
+    license: hydratedListing.license,
+    dateModified: hydratedListing.updatedAt,
+    datePublished: hydratedListing.createdAt,
+    author: {
+      "@type": "Person",
+      name: hydratedListing.authorName || hydratedListing.authorHandle,
+    },
+    offers: {
+      "@type": "Offer",
+      price:
+        hydratedListing.pricingModel === "free"
+          ? "0"
+          : String(hydratedListing.priceUsd || 0),
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+    },
+    interactionStatistic: {
+      "@type": "InteractionCounter",
+      interactionType: "https://schema.org/DownloadAction",
+      userInteractionCount: hydratedListing.installCount,
+    },
+  };
+
+  if (hydratedListing.ratingCount > 0) {
+    softwareJsonLd.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: hydratedListing.ratingAvg,
+      ratingCount: hydratedListing.ratingCount,
+      bestRating: 5,
+      worstRating: 1,
+    };
+  }
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Skilly Store", item: `${SITE_URL}/` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: hydratedListing.category,
+        item: `${SITE_URL}/?category=${encodeURIComponent(hydratedListing.category)}`,
+      },
+      { "@type": "ListItem", position: 3, name: hydratedListing.name, item: canonicalUrl },
+    ],
+  };
 
   return (
-    <ListingDetailClient
-      initialListing={hydratedListing}
-      initialReviews={reviews}
-      suggestedListings={suggestedListings}
-      installSponsorSlot={installSponsorSlot}
-      detailAdSlot={detailAdSlot}
-      verifiedCreatorHandle={
-        claim && claim.status === "verified" ? claim.ownerHandle : null
-      }
-      creatorSharePct={monetizationConfig.creatorSharePct}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd([softwareJsonLd, breadcrumbJsonLd]),
+        }}
+      />
+      <ListingDetailClient
+        initialListing={hydratedListing}
+        initialReviews={reviews}
+        suggestedListings={suggestedListings}
+        installSponsorSlot={installSponsorSlot}
+        detailAdSlot={detailAdSlot}
+        verifiedCreatorHandle={
+          claim && claim.status === "verified" ? claim.ownerHandle : null
+        }
+        creatorSharePct={monetizationConfig.creatorSharePct}
+      />
+    </>
   );
 }

@@ -44,13 +44,15 @@ const PAGE_SIZE = 24;
 export function StorefrontClient({
   initialListings,
   initialCategory = "all",
+  initialQuery = "",
   adSlots = [],
 }: {
   initialListings: ListingSummary[];
   initialCategory?: string;
+  initialQuery?: string;
   adSlots?: AdSlot[];
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [selectedType, setSelectedType] = useState<"all" | ItemType>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedAgent, setSelectedAgent] = useState<"all" | AgentTarget>("all");
@@ -67,10 +69,14 @@ export function StorefrontClient({
     setDetectedDevice(detectViewerDevice());
   }, []);
 
-  // Sync selectedCategory when initialCategory prop changes via client navigation (e.g. "See all" or back)
+  // Sync selectedCategory & query when props change via client navigation
   useEffect(() => {
     setSelectedCategory(initialCategory);
   }, [initialCategory]);
+
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -159,8 +165,29 @@ export function StorefrontClient({
 
   return (
     <div className="space-y-7">
-      {/* Clean Play Store Search & Filter Bar */}
+      {/* Semantic SEO/AEO Hero Header + Clean Play Store Search & Filter Bar */}
       <section className="space-y-4">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              {selectedCategory === "all"
+                ? "Skilly Store — Verified AI Skills, MCP Servers, Plugins & Artifacts"
+                : `${selectedCategory} — AI Agent Extensions`}
+            </h1>
+            <p className="mt-1 text-xs text-slate-400">
+              {initialListings.length.toLocaleString()}+ security-checked extensions for
+              Antigravity, Claude Code, Cursor, Gemini CLI, Codex &amp; Windsurf — tagged
+              for Mobile &amp; Laptop compatibility.
+            </p>
+          </div>
+          <Link
+            href="/guides"
+            className="shrink-0 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+          >
+            Read AI Agent Guides →
+          </Link>
+        </div>
+
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
