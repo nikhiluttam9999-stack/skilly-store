@@ -1,50 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getCatalogStats } from "@/lib/db";
 
-export const metadata: Metadata = {
-  title: "LUPIX AI — Company Profile | Skilly Store",
-  description:
-    "LUPIX AI builds practical AI developer tools including Skilly Store and delivers hands-on industry training in AI, Machine Learning, Generative AI, Cyber Security, and Software Engineering.",
-  openGraph: {
-    title: "LUPIX AI — AI Engineering, Training & Skilly Store",
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const stats = getCatalogStats();
+  const totalLabel = `${stats.total.toLocaleString()}+`;
+  return {
+    title: "LUPIX AI — Company Profile | Skilly Store",
     description:
-      "Meet LUPIX AI, the team behind Skilly Store (1,696+ verified AI agent skills, MCPs, plugins, and artifacts) and practical AI & cybersecurity education.",
-    type: "website",
-  },
-};
-
-const expertiseAreas = [
-  {
-    title: "AI Agents & Developer Tooling",
-    detail:
-      "Creators of Skilly Store—indexing 1,696+ verified Skills, MCP servers, plugins, and artifacts with static security Trust Grades and 6-hour GitHub synchronization.",
-  },
-  {
-    title: "Generative AI & LLM Engineering",
-    detail:
-      "Hands-on programs covering prompt engineering, RAG architectures, agentic workflows, evaluation pipelines, and real-world API integrations.",
-  },
-  {
-    title: "Machine Learning & Deep Learning",
-    detail:
-      "Applied Python, scikit-learn, neural networks, computer vision, NLP, and end-to-end model deployment projects.",
-  },
-  {
-    title: "Cyber Security & Ethical Hacking",
-    detail:
-      "Practical defensive and offensive security training covering vulnerability assessment, secure coding, and static code guardrails.",
-  },
-  {
-    title: "Python & Full-Stack Engineering",
-    detail:
-      "Production software engineering fundamentals, backend APIs, modern web apps, and cloud deployment workflows.",
-  },
-  {
-    title: "Industry Projects & Mentorship",
-    detail:
-      "Structured internships, workshops, campus readiness, and direct technical mentorship bridging classrooms and engineering teams.",
-  },
-];
+      "LUPIX AI builds practical AI developer tools including Skilly Store and delivers hands-on industry training in AI, Machine Learning, Generative AI, Cyber Security, and Software Engineering.",
+    openGraph: {
+      title: "LUPIX AI — AI Engineering, Training & Skilly Store",
+      description: `Meet LUPIX AI, the team behind Skilly Store (${totalLabel} verified AI agent skills, MCPs, plugins, and artifacts) and practical AI & cybersecurity education.`,
+      type: "website",
+    },
+  };
+}
 
 const leadership = [
   {
@@ -67,16 +40,68 @@ const leadership = [
   },
 ];
 
-const companyFacts = [
-  { label: "Organization", value: "LUPIX AI" },
-  { label: "Founded", value: "2026" },
-  { label: "Headquarters", value: "Kanpur, Uttar Pradesh, India" },
-  { label: "Industry", value: "IT Services, AI Engineering & EdTech" },
-  { label: "Flagship Platform", value: "Skilly Store (1,696+ Extensions)" },
-  { label: "Contact Email", value: "info.lupixai@gmail.com" },
-];
-
 export default function CompanyProfilePage() {
+  const stats = getCatalogStats();
+  const totalLabel = `${stats.total.toLocaleString()}+`;
+  const lastSyncDate = stats.lastSyncedAt
+    ? new Date(stats.lastSyncedAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
+
+  const expertiseAreas = [
+    {
+      title: "AI Agents & Developer Tooling",
+      detail: `Creators of Skilly Store—indexing ${totalLabel} verified Skills, MCP servers, plugins, and artifacts with static security Trust Grades and 6-hour GitHub synchronization.`,
+    },
+    {
+      title: "Generative AI & LLM Engineering",
+      detail:
+        "Hands-on programs covering prompt engineering, RAG architectures, agentic workflows, evaluation pipelines, and real-world API integrations.",
+    },
+    {
+      title: "Machine Learning & Deep Learning",
+      detail:
+        "Applied Python, scikit-learn, neural networks, computer vision, NLP, and end-to-end model deployment projects.",
+    },
+    {
+      title: "Cyber Security & Ethical Hacking",
+      detail:
+        "Practical defensive and offensive security training covering vulnerability assessment, secure coding, and static code guardrails.",
+    },
+    {
+      title: "Python & Full-Stack Engineering",
+      detail:
+        "Production software engineering fundamentals, backend APIs, modern web apps, and cloud deployment workflows.",
+    },
+    {
+      title: "Industry Projects & Mentorship",
+      detail:
+        "Structured internships, workshops, campus readiness, and direct technical mentorship bridging classrooms and engineering teams.",
+    },
+  ];
+
+  const companyFacts = [
+    { label: "Organization", value: "LUPIX AI" },
+    { label: "Founded", value: "2026" },
+    { label: "Headquarters", value: "Kanpur, Uttar Pradesh, India" },
+    { label: "Industry", value: "IT Services, AI Engineering & EdTech" },
+    {
+      label: "Flagship Platform",
+      value: `Skilly Store (${totalLabel} Extensions)`,
+    },
+    { label: "Contact Email", value: "info.lupixai@gmail.com" },
+  ];
+
+  const metricCards = [
+    { count: `${stats.skills.toLocaleString()}+`, label: "Agent Skills" },
+    { count: `${stats.mcps.toLocaleString()}+`, label: "MCP Servers" },
+    { count: `${stats.plugins.toLocaleString()}+`, label: "Plugins" },
+    { count: `${stats.artifacts.toLocaleString()}+`, label: "Coding Artifacts" },
+  ];
+
   return (
     <div className="space-y-10 pb-8">
       {/* Breadcrumb */}
@@ -150,10 +175,10 @@ export default function CompanyProfilePage() {
             <Link href="/" className="font-medium text-emerald-400 hover:underline">
               Skilly Store
             </Link>{" "}
-            unifies 1,696+ verified AI coding agent skills, MCP servers, plugins, and
-            workflow artifacts across 15 categories—complete with static security Trust
-            Grades (A+ to C), agent compatibility filters, and 6-hour automated GitHub
-            catalog updates.
+            unifies {totalLabel} verified AI coding agent skills, MCP servers,
+            plugins, and workflow artifacts across {stats.categories} categories—complete
+            with static security Trust Grades (A+ to C), agent compatibility filters,
+            and 6-hour automated GitHub catalog updates.
           </p>
         </div>
 
@@ -177,9 +202,16 @@ export default function CompanyProfilePage() {
       <section className="rounded-2xl border border-emerald-500/20 bg-[#0c1318] p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-semibold text-white">
-              Flagship Product: Skilly Store
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-white">
+                Flagship Product: Skilly Store
+              </h2>
+              {lastSyncDate && (
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                  Live Catalog · Synced {lastSyncDate}
+                </span>
+              )}
+            </div>
             <p className="mt-1 text-sm text-slate-400">
               Free, verified extension directory for Antigravity, Claude Code, Cursor,
               Gemini CLI, Codex, and Windsurf.
@@ -194,12 +226,7 @@ export default function CompanyProfilePage() {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {[
-            { count: "515+", label: "Agent Skills" },
-            { count: "682+", label: "MCP Servers" },
-            { count: "262+", label: "Plugins" },
-            { count: "237+", label: "Coding Artifacts" },
-          ].map((stat) => (
+          {metricCards.map((stat) => (
             <div
               key={stat.label}
               className="rounded-xl border border-slate-800 bg-[#090d14] p-4 text-center"

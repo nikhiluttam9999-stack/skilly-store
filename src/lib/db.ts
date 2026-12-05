@@ -97,6 +97,41 @@ export function getAllListings(): Listing[] {
   return ensureDb().listings;
 }
 
+export function getCatalogStats(): {
+  total: number;
+  skills: number;
+  mcps: number;
+  plugins: number;
+  artifacts: number;
+  categories: number;
+  lastSyncedAt: string | null;
+} {
+  const db = ensureDb();
+  let skills = 0;
+  let mcps = 0;
+  let plugins = 0;
+  let artifacts = 0;
+  const cats = new Set<string>();
+
+  for (const item of db.listings) {
+    if (item.category) cats.add(item.category);
+    if (item.itemType === "skill") skills += 1;
+    else if (item.itemType === "mcp") mcps += 1;
+    else if (item.itemType === "plugin") plugins += 1;
+    else if (item.itemType === "artifact") artifacts += 1;
+  }
+
+  return {
+    total: db.listings.length,
+    skills,
+    mcps,
+    plugins,
+    artifacts,
+    categories: cats.size,
+    lastSyncedAt: db.syncMeta?.lastSyncedAt || null,
+  };
+}
+
 export function getListingSummaries(): ListingSummary[] {
   return ensureDb().listings.map(
     ({ readmeMarkdown: _r, securityFlags: _s, installCommands: _i, ...summary }) => {

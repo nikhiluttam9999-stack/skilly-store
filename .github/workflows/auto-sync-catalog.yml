@@ -2,8 +2,8 @@ name: Auto-Sync Latest Skills, Plugins & MCPs
 
 on:
   schedule:
-    # Automatically scans GitHub & curated registries every 6 hours
-    - cron: "0 */6 * * *"
+    # Automatically scans GitHub & curated registries every 6 hours (staggered off :00 to avoid queue drops)
+    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions:
