@@ -542,6 +542,10 @@ export function toPublicUser(user: UserRecord): PublicUser {
   return rest;
 }
 
+export function listLocalUsers(): UserRecord[] {
+  return ensureDb().users;
+}
+
 export function hasAnyAdmin(): boolean {
   return ensureDb().users.some((u) => u.role === "admin");
 }

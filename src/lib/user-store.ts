@@ -1,6 +1,11 @@
 import { findVaultUser } from "./auth";
-import { findUserByEmail, upsertUser } from "./db";
-import { UserRecord } from "./types";
+import {
+  findUserByEmail,
+  listLocalUsers,
+  toPublicUser,
+  upsertUser,
+} from "./db";
+import { PublicUser, UserRecord } from "./types";
 
 const REDIS_USERS_KEY = "skilly:users:v1";
 
@@ -113,4 +118,33 @@ export async function resolveUserRecord(
   }
 
   return serverRecord;
+}
+
+/**
+ * Lists all registered users (public fields only — never password hashes)
+ * from external Redis/KV when configured, merged with local JSON cache.
+ */
+export async function listStoredUsers(): Promise<PublicUser[]> {
+  const byEmail = new Map<string, UserRecord>();
+  for (const u of listLocalUsers()) {
+    if (u.email) byEmail.set(u.email.toLowerCase(), u);
+  }
+
+  const rawList = await redisCommand<string[]>(["HVALS", REDIS_USERS_KEY]);
+  if (Array.isArray(rawList)) {
+    for (const raw of rawList) {
+      try {
+        const parsed = JSON.parse(raw) as UserRecord;
+        if (parsed && parsed.email) {
+          byEmail.set(parsed.email.toLowerCase(), parsed);
+        }
+      } catch {
+        // ignore malformed entry
+      }
+    }
+  }
+
+  return [...byEmail.values()]
+    .sort((a, b) => getTimestampMs(b) - getTimestampMs(a))
+    .map(toPublicUser);
 }

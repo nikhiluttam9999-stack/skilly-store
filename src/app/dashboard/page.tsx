@@ -22,6 +22,7 @@ import {
   AdSlot,
   Listing,
   OrderRecord,
+  PublicUser,
   SyncMeta,
   TrafficAnalyticsSummary,
 } from "@/lib/types";
@@ -32,6 +33,8 @@ interface Snapshot {
   orders: OrderRecord[];
   traffic: TrafficAnalyticsSummary;
   syncMeta: SyncMeta;
+  users: PublicUser[];
+  externalUserStoreConfigured: boolean;
   metrics: {
     totalListings: number;
     totalInstalls: number;
@@ -164,7 +167,15 @@ export default function DashboardPage() {
 
   if (!data) return null;
 
-  const { metrics, adSlots, listings, traffic, syncMeta } = data;
+  const {
+    metrics,
+    adSlots,
+    listings,
+    traffic,
+    syncMeta,
+    users = [],
+    externalUserStoreConfigured = false,
+  } = data;
   const maxDailyViews = Math.max(
     1,
     ...traffic.dailyTrend.map((d) => d.pageViews)
@@ -575,6 +586,76 @@ export default function DashboardPage() {
             );
           })}
         </div>
+      </section>
+
+      {/* Registered Users Panel */}
+      <section className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+              <Users className="h-4 w-4 text-emerald-400" />
+              <span>Registered Users ({users.length})</span>
+            </h2>
+            <p className="text-xs text-slate-400">
+              {externalUserStoreConfigured
+                ? "Persistent cross-device Redis/KV store active."
+                : "Running in serverless local/vault mode — attach a free Redis/KV store in Vercel Storage to persist all users across deploys."}
+            </p>
+          </div>
+          <span
+            className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[11px] font-semibold ${
+              externalUserStoreConfigured
+                ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
+                : "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30"
+            }`}
+          >
+            {externalUserStoreConfigured ? "Persistent Store Connected" : "Ephemeral Server Cache"}
+          </span>
+        </div>
+
+        {users.length === 0 ? (
+          <p className="py-4 text-xs text-slate-400">
+            No registered user records in this server instance yet.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400">
+                  <th className="pb-2.5 font-medium">Name</th>
+                  <th className="pb-2.5 font-medium">Email</th>
+                  <th className="pb-2.5 font-medium">Role</th>
+                  <th className="pb-2.5 font-medium">Sign-In Mode</th>
+                  <th className="pb-2.5 font-medium">Joined</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td className="py-2.5 font-medium text-white">
+                      {u.name}{" "}
+                      <span className="text-slate-400">@{u.handle}</span>
+                    </td>
+                    <td className="py-2.5 text-slate-300">{u.email}</td>
+                    <td className="py-2.5">
+                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] uppercase text-slate-300">
+                        {u.role}
+                      </span>
+                    </td>
+                    <td className="py-2.5 text-slate-300">
+                      {u.hasPassword === false ? "Email Code" : "Password + OTP"}
+                    </td>
+                    <td className="py-2.5 text-slate-400">
+                      {u.createdAt
+                        ? new Date(u.createdAt).toLocaleDateString()
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {/* Catalog Moderation */}

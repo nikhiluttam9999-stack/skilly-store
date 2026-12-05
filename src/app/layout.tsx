@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { TrafficTracker } from "@/components/TrafficTracker";
@@ -32,6 +33,7 @@ export default function RootLayout({
 
         <Navbar />
         <TrafficTracker />
+        <Analytics />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">
           {children}

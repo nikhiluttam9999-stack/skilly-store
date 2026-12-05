@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getDashboardSnapshot } from "@/lib/db";
+import {
+  isExternalUserStoreConfigured,
+  listStoredUsers,
+} from "@/lib/user-store";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -10,5 +14,13 @@ export async function GET() {
       { status: user ? 403 : 401 }
     );
   }
-  return NextResponse.json(getDashboardSnapshot());
+
+  const snapshot = getDashboardSnapshot();
+  const users = await listStoredUsers();
+
+  return NextResponse.json({
+    ...snapshot,
+    users,
+    externalUserStoreConfigured: isExternalUserStoreConfigured(),
+  });
 }
