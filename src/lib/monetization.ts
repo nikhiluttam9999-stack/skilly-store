@@ -148,8 +148,31 @@ export async function updateMonetizationConfig(
   return next;
 }
 
+const LEGACY_PLACEHOLDER_URLS = new Set(["/dashboard"]);
+const LEGACY_PLACEHOLDER_TITLES = new Set([
+  "Cloudflare Workers AI + MCP Hosting",
+  "DevTools AdSense / EthicalAds Unit",
+  "Lemon Squeezy / Polar Creator Payouts",
+]);
+
+function normalizeAdSlotForPublic(slot: AdSlot): AdSlot {
+  const seedReplacement = SEED_DATABASE.adSlots.find((s) => s.id === slot.id);
+  if (
+    seedReplacement &&
+    (LEGACY_PLACEHOLDER_URLS.has(slot.sponsorUrl) ||
+      LEGACY_PLACEHOLDER_TITLES.has(slot.sponsorTitle))
+  ) {
+    return {
+      ...seedReplacement,
+      impressions: slot.impressions,
+      clicks: slot.clicks,
+    };
+  }
+  return slot;
+}
+
 export async function getPersistentAdSlots(): Promise<AdSlot[]> {
-  const baseSlots = [...getAdSlots()];
+  const baseSlots = [...getAdSlots()].map(normalizeAdSlotForPublic);
   for (const seedSlot of SEED_DATABASE.adSlots) {
     if (!baseSlots.some((s) => s.id === seedSlot.id)) {
       baseSlots.push({ ...seedSlot });
@@ -160,7 +183,7 @@ export async function getPersistentAdSlots(): Promise<AdSlot[]> {
   const byId = new Map<string, AdSlot>(baseSlots.map((s) => [s.id, s]));
   for (const remote of remoteSlots) {
     if (remote && remote.id) {
-      byId.set(remote.id, remote);
+      byId.set(remote.id, normalizeAdSlotForPublic(remote));
     }
   }
   return [...byId.values()];

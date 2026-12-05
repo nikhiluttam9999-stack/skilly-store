@@ -5,19 +5,35 @@ import Link from "next/link";
 import { ArrowUpRight, Megaphone } from "lucide-react";
 import { AdSlot } from "@/lib/types";
 
+function isSafeHref(url: string): boolean {
+  return (
+    url.startsWith("https://") ||
+    url.startsWith("http://") ||
+    (url.startsWith("/") && !url.startsWith("//"))
+  );
+}
+
 export function AdSlotCard({ slot }: { slot: AdSlot }) {
   const trackedRef = useRef(false);
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+  const hiddenForPublic =
+    (slot.mode === "adsense" && !adsenseClient) ||
+    slot.sponsorUrl === "/dashboard" ||
+    !isSafeHref(slot.sponsorUrl);
 
   useEffect(() => {
-    if (trackedRef.current) return;
+    if (hiddenForPublic || trackedRef.current) return;
     trackedRef.current = true;
     fetch("/api/ads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: slot.id, event: "impression" }),
     }).catch(() => {});
-  }, [slot.id]);
+  }, [hiddenForPublic, slot.id]);
+
+  if (hiddenForPublic) {
+    return null;
+  }
 
   const handleClick = () => {
     fetch("/api/ads", {
@@ -31,8 +47,8 @@ export function AdSlotCard({ slot }: { slot: AdSlot }) {
     return (
       <div className="rounded-2xl border border-slate-800 bg-[#0e131e] p-4">
         <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-500">
-          <span>Google AdSense</span>
-          <span>{slot.name}</span>
+          <span>Sponsored</span>
+          <span>Ad</span>
         </div>
         <ins
           className="adsbygoogle block min-h-[120px] rounded-xl bg-slate-900/60"
@@ -54,10 +70,7 @@ export function AdSlotCard({ slot }: { slot: AdSlot }) {
         <div className="mb-3 flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-300 ring-1 ring-indigo-500/30">
             <Megaphone className="h-3 w-3" />
-            {slot.mode === "adsense" ? "AdSense Slot (Demo)" : slot.sponsorBadge}
-          </span>
-          <span className="text-[11px] text-slate-500">
-            {slot.impressions.toLocaleString()} views
+            {slot.sponsorBadge || "Featured"}
           </span>
         </div>
 

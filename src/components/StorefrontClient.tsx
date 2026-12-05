@@ -427,18 +427,29 @@ export function StorefrontClient({
         )}
       </section>
 
-      {/* Policy-Safe Sponsored & AdSense Cards (spaced away from install buttons) */}
-      {adSlots.filter((s) => s.placement === "feed" || s.placement === "sidebar")
-        .length > 0 && (
-        <section className="grid gap-4 md:grid-cols-2">
-          {adSlots
-            .filter((s) => s.placement === "feed" || s.placement === "sidebar")
-            .slice(0, 2)
-            .map((slot) => (
+      {/* Policy-Safe Sponsored & AdSense Cards (only shows active/configured units) */}
+      {(() => {
+        const publicSlots = adSlots
+          .filter(
+            (s) =>
+              (s.placement === "feed" || s.placement === "sidebar") &&
+              s.sponsorUrl !== "/dashboard" &&
+              (s.mode === "sponsor" || Boolean(adsenseClient))
+          )
+          .slice(0, 2);
+        if (publicSlots.length === 0) return null;
+        return (
+          <section
+            className={`grid gap-4 ${
+              publicSlots.length > 1 ? "md:grid-cols-2" : ""
+            }`}
+          >
+            {publicSlots.map((slot) => (
               <AdSlotCard key={slot.id} slot={slot} />
             ))}
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* Non-intrusive Google AdSense Footer Banner (only renders when configured) */}
       {adsenseClient && (
