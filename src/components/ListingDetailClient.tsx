@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowUpRight,
   BadgeCheck,
   Check,
   CheckCircle2,
@@ -17,6 +18,7 @@ import {
   Laptop,
   Loader2,
   Lock,
+  Megaphone,
   Package,
   Plug,
   Share2,
@@ -31,7 +33,15 @@ import {
   getDeviceCompatibility,
   ViewerDevice,
 } from "@/lib/compatibility";
-import { ItemType, Listing, ListingSummary, PublicUser, Review } from "@/lib/types";
+import {
+  AdSlot,
+  ItemType,
+  Listing,
+  ListingSummary,
+  PublicUser,
+  Review,
+} from "@/lib/types";
+import { AdSlotCard } from "./AdSlotCard";
 import { ListingCard } from "./ListingCard";
 import { MarkdownViewer } from "./MarkdownViewer";
 import { trackClientEvent } from "./TrafficTracker";
@@ -52,10 +62,18 @@ export function ListingDetailClient({
   initialListing,
   initialReviews,
   suggestedListings = [],
+  installSponsorSlot = null,
+  detailAdSlot = null,
+  verifiedCreatorHandle = null,
+  creatorSharePct = 70,
 }: {
   initialListing: Listing;
   initialReviews: Review[];
   suggestedListings?: ListingSummary[];
+  installSponsorSlot?: AdSlot | null;
+  detailAdSlot?: AdSlot | null;
+  verifiedCreatorHandle?: string | null;
+  creatorSharePct?: number;
 }) {
   const router = useRouter();
   const [listing, setListing] = useState<Listing>(initialListing);
@@ -66,6 +84,7 @@ export function ListingDetailClient({
   const [installState, setInstallState] = useState<"idle" | "installing" | "installed">(
     "idle"
   );
+  const [prepSecondsLeft, setPrepSecondsLeft] = useState(0);
   const [activeAgent, setActiveAgent] = useState<string>(
     listing.compatibleAgents[0] || "Antigravity"
   );
@@ -86,12 +105,27 @@ export function ListingDetailClient({
     setListing(initialListing);
     setReviews(initialReviews);
     setInstallState("idle");
+    setPrepSecondsLeft(0);
     setActiveAgent(initialListing.compatibleAgents[0] || "Antigravity");
     setCopied(false);
     setShowDocs(false);
     setReviewComment("");
     setReviewError(null);
   }, [initialListing, initialReviews]);
+
+  useEffect(() => {
+    if (installState !== "installing") return;
+    const timer = setInterval(() => {
+      setPrepSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setInstallState("installed");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [installState]);
 
   useEffect(() => {
     const loadMe = () => {
@@ -125,6 +159,7 @@ export function ListingDetailClient({
       return;
     }
 
+    setPrepSecondsLeft(5);
     setInstallState("installing");
     try {
       const res = await fetch(`/api/items/${listing.slug}`, {
@@ -134,6 +169,7 @@ export function ListingDetailClient({
       });
       if (res.status === 401) {
         setInstallState("idle");
+        setPrepSecondsLeft(0);
         router.push(`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`);
         return;
       }
@@ -141,15 +177,21 @@ export function ListingDetailClient({
         const data = await res.json();
         if (data.listing) setListing(data.listing);
       }
+      if (installSponsorSlot) {
+        fetch("/api/ads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: installSponsorSlot.id, event: "impression" }),
+        }).catch(() => {});
+      }
       trackClientEvent({
         eventType: "install",
         path: `/items/${listing.slug}`,
         slug: listing.slug,
       });
-      await new Promise((r) => setTimeout(r, 400));
-      setInstallState("installed");
     } catch {
       setInstallState("idle");
+      setPrepSecondsLeft(0);
     }
   };
 
@@ -255,6 +297,23 @@ export function ListingDetailClient({
               <p className="text-sm font-medium text-emerald-400">
                 {listing.authorName} · {listing.category}
               </p>
+
+              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+                {verifiedCreatorHandle ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-medium text-emerald-300">
+                    <BadgeCheck className="h-3 w-3" />
+                    Verified Creator (@{verifiedCreatorHandle}) · {creatorSharePct}% Rev
+                    Share
+                  </span>
+                ) : (
+                  <Link
+                    href={`/creator?claim=${encodeURIComponent(listing.slug)}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900/70 px-2.5 py-0.5 text-slate-300 transition hover:border-emerald-500/40 hover:text-emerald-300"
+                  >
+                    Are you the creator? Claim {creatorSharePct}% share →
+                  </Link>
+                )}
+              </div>
 
               <p className="max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">
                 {listing.tagline}
@@ -430,7 +489,7 @@ export function ListingDetailClient({
               ) : installState === "installing" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Installing...</span>
+                  <span>Preparing ({prepSecondsLeft}s)...</span>
                 </>
               ) : installState === "installed" ? (
                 <>
@@ -451,6 +510,75 @@ export function ListingDetailClient({
             </p>
           )}
         </div>
+
+        {/* Play-Store-Style 5s Security Check & Direct Sponsor Prep Panel */}
+        {user && installState === "installing" && (
+          <div className="mt-6 space-y-4 rounded-2xl border border-indigo-500/30 bg-[#0d1320] p-5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-2 font-semibold text-emerald-300">
+                <ShieldCheck className="h-4 w-4 animate-pulse" />
+                <span>
+                  Verifying Trust Grade {listing.trustGrade} &amp; preparing bundle…
+                </span>
+              </span>
+              <span className="font-mono font-bold text-white">
+                {prepSecondsLeft}s
+              </span>
+            </div>
+
+            <div className="h-2 overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-1000"
+                style={{
+                  width: `${Math.min(100, Math.max(10, ((5 - prepSecondsLeft) / 5) * 100))}%`,
+                }}
+              />
+            </div>
+
+            {installSponsorSlot && (
+              <div className="rounded-xl border border-indigo-500/25 bg-[#111827] p-4">
+                <div className="mb-2 flex items-center justify-between text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-2.5 py-0.5 font-semibold uppercase tracking-wide text-indigo-300">
+                    <Megaphone className="h-3 w-3" />
+                    {installSponsorSlot.sponsorBadge || "Direct Sponsor"}
+                  </span>
+                  <span className="text-slate-400">
+                    Supports free access &amp; {creatorSharePct}% Creator Share
+                  </span>
+                </div>
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <h4 className="text-sm font-semibold text-white">
+                      {installSponsorSlot.sponsorTitle}
+                    </h4>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      {installSponsorSlot.sponsorTagline}
+                    </p>
+                  </div>
+                  <a
+                    href={installSponsorSlot.sponsorUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      fetch("/api/ads", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          id: installSponsorSlot.id,
+                          event: "click",
+                        }),
+                      }).catch(() => {});
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400"
+                  >
+                    <span>{installSponsorSlot.sponsorCta}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Revealed On-Platform Install & Setup Panel after clicking Install */}
         {user && installState === "installed" && (
@@ -662,6 +790,9 @@ export function ListingDetailClient({
           </div>
         </div>
       </section>
+
+      {/* Policy-Safe Detail Display Ad Slot (generous spacing below compatibility) */}
+      {detailAdSlot && <AdSlotCard slot={detailAdSlot} />}
 
       {/* Data Safety & Verification */}
       <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#111622] p-6">

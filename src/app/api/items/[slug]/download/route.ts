@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getListingBySlug, incrementInstallCount, recordTrafficEvent } from "@/lib/db";
 import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
+import {
+  getCustomListingBySlugPersistent,
+  recordQualifiedInstallCredit,
+  saveCustomListingPersistent,
+} from "@/lib/monetization";
 
 export async function GET(
   req: NextRequest,
@@ -25,18 +30,35 @@ export async function GET(
   const { searchParams } = new URL(req.url);
   const track = searchParams.get("track") !== "0";
 
-  const { listing } = getListingBySlug(slug);
+  const localRes = getListingBySlug(slug);
+  let listing = localRes.listing;
+  let isCustom = false;
+  if (!listing) {
+    listing = await getCustomListingBySlugPersistent(slug);
+    isCustom = Boolean(listing);
+  }
   if (!listing) {
     return NextResponse.json({ error: "Extension not found" }, { status: 404 });
   }
 
   if (track) {
     incrementInstallCount(slug);
+    if (isCustom) {
+      await saveCustomListingPersistent({
+        ...listing,
+        installCount: listing.installCount + 1,
+      });
+    }
     recordTrafficEvent({
       eventType: "download",
       path: `/items/${slug}`,
       slug,
       referrer: "Direct",
+    });
+    await recordQualifiedInstallCredit({
+      slug: listing.slug,
+      listingName: listing.name,
+      actorEmail: user.email,
     });
   }
 

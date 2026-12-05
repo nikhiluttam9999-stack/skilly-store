@@ -6,6 +6,11 @@ import {
   incrementInstallCount,
   updateListingFlags,
 } from "@/lib/db";
+import {
+  getCustomListingBySlugPersistent,
+  recordQualifiedInstallCredit,
+  saveCustomListingPersistent,
+} from "@/lib/monetization";
 
 export async function GET(
   _req: NextRequest,
@@ -13,10 +18,14 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const data = getListingBySlug(slug);
-  if (!data.listing) {
+  if (data.listing) {
+    return NextResponse.json(data);
+  }
+  const custom = await getCustomListingBySlugPersistent(slug);
+  if (!custom) {
     return NextResponse.json({ error: "Listing not found" }, { status: 404 });
   }
-  return NextResponse.json(data);
+  return NextResponse.json({ listing: custom, reviews: [] });
 }
 
 export async function PATCH(
@@ -37,11 +46,23 @@ export async function PATCH(
         { status: 401 }
       );
     }
-    const updated = incrementInstallCount(slug);
+    let updated = incrementInstallCount(slug);
+    if (!updated) {
+      const custom = await getCustomListingBySlugPersistent(slug);
+      if (custom) {
+        updated = { ...custom, installCount: custom.installCount + 1 };
+        await saveCustomListingPersistent(updated);
+      }
+    }
     if (!updated) {
       return NextResponse.json({ error: "Listing not found" }, { status: 404 });
     }
-    return NextResponse.json({ listing: updated });
+    const credit = await recordQualifiedInstallCredit({
+      slug: updated.slug,
+      listingName: updated.name,
+      actorEmail: user.email,
+    });
+    return NextResponse.json({ listing: updated, creatorCredited: credit.credited });
   }
 
   const user = await getSessionUser();

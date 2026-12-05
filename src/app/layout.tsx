@@ -46,11 +46,14 @@ export default function RootLayout({
               <Link href="/" className="hover:text-slate-300">
                 Store
               </Link>
-              <Link href="/company" className="hover:text-slate-300">
-                LUPIX AI
+              <Link href="/creator" className="hover:text-slate-300">
+                Creator Studio (70% Share)
               </Link>
               <Link href="/submit" className="hover:text-slate-300">
                 Become a Creator
+              </Link>
+              <Link href="/company" className="hover:text-slate-300">
+                LUPIX AI
               </Link>
             </div>
           </div>

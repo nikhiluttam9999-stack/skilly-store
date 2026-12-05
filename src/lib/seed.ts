@@ -486,6 +486,22 @@ Protect your local machine and repos when running autonomous coding agents.
       monthlyPriceUsd: 250,
       estimatedCpmUsd: 12,
     },
+    {
+      id: "slot-install-sponsor",
+      name: "5s Package Prep Sponsor",
+      placement: "install",
+      mode: "sponsor",
+      sponsorTitle: "LUPIX AI — Hands-On AI & Agent Engineering Cohort",
+      sponsorTagline:
+        "Master LLMs, MCP Servers, RAG & Cyber Security with live industry projects & mentorship (Direct Sponsor Slot — replaceable from Admin Dashboard).",
+      sponsorCta: "Explore LUPIX AI",
+      sponsorUrl: "https://nikhiluttam.github.io/LUPIX-AI/",
+      sponsorBadge: "Direct Sponsor",
+      impressions: 0,
+      clicks: 0,
+      monthlyPriceUsd: 0,
+      estimatedCpmUsd: 6,
+    },
   ],
   orders: [
     {

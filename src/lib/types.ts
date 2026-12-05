@@ -64,7 +64,7 @@ export interface Review {
 export interface AdSlot {
   id: string;
   name: string;
-  placement: "feed" | "sidebar" | "detail";
+  placement: "feed" | "sidebar" | "detail" | "install";
   mode: "adsense" | "sponsor";
   sponsorTitle: string;
   sponsorTagline: string;
@@ -75,6 +75,56 @@ export interface AdSlot {
   clicks: number;
   monthlyPriceUsd: number;
   estimatedCpmUsd: number;
+}
+
+export interface MonetizationConfig {
+  creatorSharePct: number;
+  sponsorEcpmUsd: number;
+  minPayoutUsd: number;
+}
+
+export interface CreatorClaim {
+  slug: string;
+  listingName: string;
+  ownerEmail: string;
+  ownerHandle: string;
+  githubUrl: string;
+  status: "verified" | "pending" | "rejected";
+  verificationMethod: "submit" | "github_token" | "admin";
+  createdAt: string;
+  verifiedAt?: string;
+}
+
+export interface CreatorPayoutProfile {
+  email: string;
+  handle: string;
+  payoutMethod: "upi" | "paypal";
+  payoutDestination: string;
+  updatedAt: string;
+}
+
+export interface CreatorLedgerEntry {
+  slug: string;
+  listingName: string;
+  ownerEmail: string;
+  qualifiedInstalls: number;
+  sponsorViews: number;
+  grossPoolUsd: number;
+  creatorShareUsd: number;
+  platformShareUsd: number;
+  lastCreditedAt: string;
+}
+
+export interface CreatorPayoutRequest {
+  id: string;
+  ownerEmail: string;
+  ownerHandle: string;
+  amountUsd: number;
+  payoutMethod: "upi" | "paypal";
+  payoutDestination: string;
+  status: "pending" | "paid";
+  requestedAt: string;
+  paidAt?: string;
 }
 
 export interface OrderRecord {

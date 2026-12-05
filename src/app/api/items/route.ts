@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { createListing, getAllListings } from "@/lib/db";
 import { scanSecurityContent } from "@/lib/github";
+import {
+  listCustomListingsPersistent,
+  registerSubmitClaim,
+  saveCustomListingPersistent,
+} from "@/lib/monetization";
 import { AgentTarget, ItemType, PricingModel } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
@@ -12,7 +17,10 @@ export async function GET(req: NextRequest) {
   const pricing = searchParams.get("pricing") || "all";
   const sort = searchParams.get("sort") || "popular";
 
-  let items = getAllListings();
+  const base = getAllListings();
+  const custom = await listCustomListingsPersistent();
+  const seen = new Set(base.map((b) => b.slug));
+  let items = [...custom.filter((c) => !seen.has(c.slug)), ...base];
 
   if (type !== "all") {
     items = items.filter((l) => l.itemType === type);
@@ -154,6 +162,15 @@ export async function POST(req: NextRequest) {
         "Claude Code": `npx skills add ${body.authorHandle || "repo"}/${slug} --agent claude-code`,
         Cursor: `npx skills add ${body.authorHandle || "repo"}/${slug} --agent cursor`,
       },
+    });
+
+    await saveCustomListingPersistent(created);
+    await registerSubmitClaim({
+      slug: created.slug,
+      listingName: created.name,
+      ownerEmail: user.email,
+      ownerHandle: created.authorHandle || user.handle,
+      githubUrl: created.githubUrl,
     });
 
     return NextResponse.json({ item: created }, { status: 201 });

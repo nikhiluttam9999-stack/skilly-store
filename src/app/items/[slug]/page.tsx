@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getListingBySlug, getSuggestedListings } from "@/lib/db";
 import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
+import {
+  getClaimBySlug,
+  getCustomListingBySlugPersistent,
+  getMonetizationConfig,
+  getPersistentAdSlots,
+} from "@/lib/monetization";
 import type { ItemType, Listing } from "@/lib/types";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
@@ -47,7 +53,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { listing } = getListingBySlug(slug);
+  const local = getListingBySlug(slug);
+  const listing = local.listing || (await getCustomListingBySlugPersistent(slug));
 
   if (!listing) {
     return {
@@ -101,7 +108,9 @@ export default async function ListingDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { listing, reviews } = getListingBySlug(slug);
+  const local = getListingBySlug(slug);
+  const listing = local.listing || (await getCustomListingBySlugPersistent(slug));
+  const reviews = local.reviews;
   if (!listing) {
     notFound();
   }
@@ -121,6 +130,16 @@ export default async function ListingDetailPage({
     }
   }
 
+  const [adSlots, claim, monetizationConfig] = await Promise.all([
+    getPersistentAdSlots(),
+    getClaimBySlug(listing.slug),
+    getMonetizationConfig(),
+  ]);
+  const installSponsorSlot =
+    adSlots.find((s) => s.placement === "install") ||
+    adSlots.find((s) => s.mode === "sponsor") ||
+    null;
+  const detailAdSlot = adSlots.find((s) => s.placement === "detail") || null;
   const suggestedListings = getSuggestedListings(listing, 6);
 
   return (
@@ -128,6 +147,12 @@ export default async function ListingDetailPage({
       initialListing={hydratedListing}
       initialReviews={reviews}
       suggestedListings={suggestedListings}
+      installSponsorSlot={installSponsorSlot}
+      detailAdSlot={detailAdSlot}
+      verifiedCreatorHandle={
+        claim && claim.status === "verified" ? claim.ownerHandle : null
+      }
+      creatorSharePct={monetizationConfig.creatorSharePct}
     />
   );
 }

@@ -16,7 +16,8 @@ import {
   getDeviceCompatibility,
   ViewerDevice,
 } from "@/lib/compatibility";
-import { AgentTarget, ItemType, ListingSummary } from "@/lib/types";
+import { AdSlot, AgentTarget, ItemType, ListingSummary } from "@/lib/types";
+import { AdSlotCard } from "./AdSlotCard";
 import { ListingCard } from "./ListingCard";
 import { trackClientEvent } from "./TrafficTracker";
 
@@ -43,9 +44,11 @@ const PAGE_SIZE = 24;
 export function StorefrontClient({
   initialListings,
   initialCategory = "all",
+  adSlots = [],
 }: {
   initialListings: ListingSummary[];
   initialCategory?: string;
+  adSlots?: AdSlot[];
 }) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<"all" | ItemType>("all");
@@ -423,6 +426,19 @@ export function StorefrontClient({
           </>
         )}
       </section>
+
+      {/* Policy-Safe Sponsored & AdSense Cards (spaced away from install buttons) */}
+      {adSlots.filter((s) => s.placement === "feed" || s.placement === "sidebar")
+        .length > 0 && (
+        <section className="grid gap-4 md:grid-cols-2">
+          {adSlots
+            .filter((s) => s.placement === "feed" || s.placement === "sidebar")
+            .slice(0, 2)
+            .map((slot) => (
+              <AdSlotCard key={slot.id} slot={slot} />
+            ))}
+        </section>
+      )}
 
       {/* Non-intrusive Google AdSense Footer Banner (only renders when configured) */}
       {adsenseClient && (

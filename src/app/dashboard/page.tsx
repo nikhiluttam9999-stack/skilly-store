@@ -20,7 +20,11 @@ import {
 } from "lucide-react";
 import {
   AdSlot,
+  CreatorClaim,
+  CreatorLedgerEntry,
+  CreatorPayoutRequest,
   Listing,
+  MonetizationConfig,
   OrderRecord,
   PublicUser,
   SyncMeta,
@@ -35,6 +39,10 @@ interface Snapshot {
   syncMeta: SyncMeta;
   users: PublicUser[];
   externalUserStoreConfigured: boolean;
+  monetizationConfig?: MonetizationConfig;
+  creatorClaims?: CreatorClaim[];
+  creatorLedger?: CreatorLedgerEntry[];
+  payoutRequests?: CreatorPayoutRequest[];
   metrics: {
     totalListings: number;
     totalInstalls: number;
@@ -52,6 +60,10 @@ export default function DashboardPage() {
   const [authError, setAuthError] = useState<"unauthorized" | "forbidden" | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [sharePctInput, setSharePctInput] = useState(70);
+  const [ecpmInput, setEcpmInput] = useState(4);
+  const [minPayoutInput, setMinPayoutInput] = useState(10);
+  const [monetizationMsg, setMonetizationMsg] = useState<string | null>(null);
 
   const handleManualSync = async () => {
     setSyncing(true);
@@ -88,7 +100,13 @@ export default function DashboardPage() {
         return;
       }
       if (res.ok) {
-        setData(await res.json());
+        const json = (await res.json()) as Snapshot;
+        setData(json);
+        if (json.monetizationConfig) {
+          setSharePctInput(json.monetizationConfig.creatorSharePct);
+          setEcpmInput(json.monetizationConfig.sponsorEcpmUsd);
+          setMinPayoutInput(json.monetizationConfig.minPayoutUsd);
+        }
       }
     } finally {
       setLoading(false);
@@ -100,11 +118,49 @@ export default function DashboardPage() {
   }, []);
 
   const toggleSlotMode = async (slot: AdSlot) => {
+    if (slot.placement === "install") return;
     const nextMode = slot.mode === "adsense" ? "sponsor" : "adsense";
     const res = await fetch("/api/ads", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: slot.id, mode: nextMode }),
+    });
+    if (res.ok) loadSnapshot();
+  };
+
+  const handleSaveMonetizationConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMonetizationMsg(null);
+    const res = await fetch("/api/dashboard", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "update-config",
+        creatorSharePct: Number(sharePctInput),
+        sponsorEcpmUsd: Number(ecpmInput),
+        minPayoutUsd: Number(minPayoutInput),
+      }),
+    });
+    if (res.ok) {
+      setMonetizationMsg("Creator share & eCPM settings updated.");
+      await loadSnapshot();
+    }
+  };
+
+  const handleReviewClaim = async (slug: string, decision: "verified" | "rejected") => {
+    const res = await fetch("/api/dashboard", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "review-claim", slug, decision }),
+    });
+    if (res.ok) loadSnapshot();
+  };
+
+  const handleMarkPayoutPaid = async (id: string) => {
+    const res = await fetch("/api/dashboard", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "mark-paid", id }),
     });
     if (res.ok) loadSnapshot();
   };
@@ -175,6 +231,9 @@ export default function DashboardPage() {
     syncMeta,
     users = [],
     externalUserStoreConfigured = false,
+    creatorClaims = [],
+    creatorLedger = [],
+    payoutRequests = [],
   } = data;
   const maxDailyViews = Math.max(
     1,
@@ -577,14 +636,178 @@ export default function DashboardPage() {
 
                 <button
                   type="button"
+                  disabled={slot.placement === "install"}
                   onClick={() => toggleSlotMode(slot)}
-                  className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800/80 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800/80 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Switch to {slot.mode === "adsense" ? "Direct Sponsor" : "Google AdSense"}
+                  {slot.placement === "install"
+                    ? "Direct Sponsor Only (AdSense Policy Safe)"
+                    : `Switch to ${slot.mode === "adsense" ? "Direct Sponsor" : "Google AdSense"}`}
                 </button>
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Creator Revenue Share Config, Claims & Payouts */}
+      <section className="space-y-6 rounded-2xl border border-slate-800 bg-[#111622] p-6">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-base font-semibold text-white">
+              Creator Revenue Share Program &amp; Payout Queue
+            </h2>
+            <p className="text-xs text-slate-400">
+              Verified creators earn their configured % on deduplicated sponsored installs.
+              Ledger pool earned so far: $
+              {creatorLedger
+                .reduce((s, r) => s + r.creatorShareUsd, 0)
+                .toFixed(4)}{" "}
+              creator / $
+              {creatorLedger
+                .reduce((s, r) => s + r.platformShareUsd, 0)
+                .toFixed(4)}{" "}
+              platform.
+            </p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleSaveMonetizationConfig}
+          className="grid gap-3 rounded-xl border border-slate-800 bg-[#0b0f18] p-4 sm:grid-cols-4 sm:items-end"
+        >
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-400">
+              Creator Share (%)
+            </label>
+            <input
+              type="number"
+              min={10}
+              max={90}
+              value={sharePctInput}
+              onChange={(e) => setSharePctInput(Number(e.target.value))}
+              className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-400">
+              Sponsor Pool eCPM ($/1K)
+            </label>
+            <input
+              type="number"
+              step="0.5"
+              min={0.5}
+              max={100}
+              value={ecpmInput}
+              onChange={(e) => setEcpmInput(Number(e.target.value))}
+              className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-slate-400">
+              Min Payout ($)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={500}
+              value={minPayoutInput}
+              onChange={(e) => setMinPayoutInput(Number(e.target.value))}
+              className="w-full rounded-lg border border-slate-700 bg-[#090c14] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+          >
+            Save Split Settings
+          </button>
+        </form>
+
+        {monetizationMsg && (
+          <p className="text-xs text-emerald-300">{monetizationMsg}</p>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Extension Ownership Claims ({creatorClaims.length})
+            </h3>
+            {creatorClaims.length === 0 ? (
+              <p className="text-xs text-slate-500">No creator claims yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {creatorClaims.slice(0, 10).map((c) => (
+                  <div
+                    key={c.slug}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#0b0f18] px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-white">{c.listingName}</p>
+                      <p className="truncate text-[11px] text-slate-400">
+                        @{c.ownerHandle} · {c.ownerEmail} · {c.status}
+                      </p>
+                    </div>
+                    {c.status === "pending" && (
+                      <div className="flex shrink-0 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleReviewClaim(c.slug, "verified")}
+                          className="rounded-md bg-emerald-500/20 px-2.5 py-1 font-medium text-emerald-300 hover:bg-emerald-500/30"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleReviewClaim(c.slug, "rejected")}
+                          className="rounded-md bg-rose-500/15 px-2.5 py-1 font-medium text-rose-300 hover:bg-rose-500/25"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Creator Payout Requests ({payoutRequests.length})
+            </h3>
+            {payoutRequests.length === 0 ? (
+              <p className="text-xs text-slate-500">No payout requests yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {payoutRequests.slice(0, 10).map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#0b0f18] px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-white">
+                        ${p.amountUsd.toFixed(2)} → {p.payoutMethod.toUpperCase()}:{" "}
+                        {p.payoutDestination}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-400">
+                        @{p.ownerHandle} ({p.ownerEmail}) · {p.status}
+                      </p>
+                    </div>
+                    {p.status === "pending" && (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkPayoutPaid(p.id)}
+                        className="shrink-0 rounded-md bg-emerald-500 px-2.5 py-1 font-semibold text-slate-950 hover:bg-emerald-400"
+                      >
+                        Mark Paid
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

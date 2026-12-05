@@ -52,6 +52,17 @@ export function Navbar() {
             100% Free Launch Access
           </span>
 
+          <Link
+            href="/creator"
+            className={`hidden rounded-xl border px-3 py-1.5 font-medium transition sm:inline-block ${
+              pathname === "/creator"
+                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
+                : "border-slate-800 bg-[#111622] text-slate-300 hover:border-slate-700 hover:text-white"
+            }`}
+          >
+            Creator Studio
+          </Link>
+
           {user ? (
             <div className="flex items-center gap-2">
               <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#111622] px-3 py-1.5 text-slate-200">
