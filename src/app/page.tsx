@@ -41,7 +41,9 @@ export async function generateMetadata({
   }
 
   return {
-    title: "Skilly Store — Verified AI Skills, MCP Servers, Plugins & Artifacts",
+    title: {
+      absolute: "Skilly Store — Verified AI Skills, MCP Servers, Plugins & Artifacts",
+    },
     description: `Browse ${stats.total.toLocaleString()}+ security-checked AI agent extensions (${stats.skills} Skills, ${stats.mcps} MCPs, ${stats.plugins} Plugins, ${stats.artifacts} Artifacts) across ${stats.categories} categories by LUPIX AI.`,
     alternates: { canonical: `${SITE_URL}/` },
   };

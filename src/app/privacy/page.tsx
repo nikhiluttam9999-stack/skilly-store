@@ -6,14 +6,14 @@ const SITE_URL = (
 ).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Skilly Store",
+  title: "Privacy Policy",
   description:
     "How Skilly Store and LUPIX AI handle 6-digit email OTP sign-in, session and credential vault cookies, Upstash Redis storage, Vercel Web Analytics, Google AdSense, and Direct Sponsors.",
   alternates: {
     canonical: `${SITE_URL}/privacy`,
   },
   openGraph: {
-    title: "Privacy Policy | Skilly Store",
+    title: "Privacy Policy",
     description:
       "Privacy practices for Skilly Store by LUPIX AI, including authentication cookies, analytics, storage, and advertising disclosures.",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Privacy Policy | Skilly Store",
+    title: "Privacy Policy",
     description:
       "Privacy practices for Skilly Store by LUPIX AI, including authentication cookies, analytics, storage, and advertising disclosures.",
   },

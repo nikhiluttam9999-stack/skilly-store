@@ -72,7 +72,7 @@ export async function generateMetadata({
   const url = `${SITE_URL}/items/${encodeURIComponent(listing.slug)}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     keywords: [
       listing.name,

@@ -6,14 +6,14 @@ const SITE_URL = (
 ).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Skilly Store",
+  title: "Terms of Service",
   description:
     "Terms of Service for Skilly Store by LUPIX AI, covering free and claimed open-source listings, Trust Grade disclaimers, and Creator Studio 70/30 revenue-share and $10 minimum payout terms.",
   alternates: {
     canonical: `${SITE_URL}/terms`,
   },
   openGraph: {
-    title: "Terms of Service | Skilly Store",
+    title: "Terms of Service",
     description:
       "Terms governing open-source listings, Trust Grade safety disclaimers, and Creator Studio 70/30 revenue sharing on Skilly Store.",
     type: "website",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Terms of Service | Skilly Store",
+    title: "Terms of Service",
     description:
       "Terms governing open-source listings, Trust Grade safety disclaimers, and Creator Studio 70/30 revenue sharing on Skilly Store.",
   },
