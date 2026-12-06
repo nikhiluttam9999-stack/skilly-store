@@ -3,7 +3,7 @@ import { getDeviceCompatibility } from "@/lib/compatibility";
 import { getCatalogStats, getListingSummaries } from "@/lib/db";
 import { SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function GET() {
   const stats = getCatalogStats();

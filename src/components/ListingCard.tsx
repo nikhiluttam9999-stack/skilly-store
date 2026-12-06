@@ -48,7 +48,7 @@ export function ListingCard({ item }: { item: ListingSummary }) {
   return (
     <Link
       href={`/items/${item.slug}`}
-      className="group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#111622] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-[#141a29] hover:shadow-xl hover:shadow-emerald-950/20"
+      className="group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#111622] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-[#141a29] hover:shadow-xl hover:shadow-emerald-950/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
     >
       <div className="min-w-0">
         <div className="mb-3 flex items-start justify-between gap-2.5">
@@ -133,13 +133,13 @@ export function ListingCard({ item }: { item: ListingSummary }) {
       <div className="flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs text-slate-400">
         <div className="flex items-center gap-3">
           {item.ratingCount > 0 ? (
-            <span className="inline-flex items-center gap-1 text-amber-300">
+            <span className="inline-flex items-center gap-1 tabular-nums text-amber-300">
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
               <span className="font-medium text-slate-200">{item.ratingAvg.toFixed(1)}</span>
               <span className="text-slate-500">({item.ratingCount})</span>
             </span>
           ) : item.githubStars > 0 ? (
-            <span className="inline-flex items-center gap-1 text-amber-300" title="Verified repository stars">
+            <span className="inline-flex items-center gap-1 tabular-nums text-amber-300" title="Verified repository stars">
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
               <span className="font-medium text-slate-200">
                 {item.githubStars >= 1000
@@ -153,7 +153,7 @@ export function ListingCard({ item }: { item: ListingSummary }) {
               <span className="font-medium text-slate-300">Verified</span>
             </span>
           )}
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 tabular-nums">
             <Download className="h-3.5 w-3.5 text-slate-400" />
             {item.installCount.toLocaleString()}
           </span>

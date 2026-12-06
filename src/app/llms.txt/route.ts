@@ -4,7 +4,7 @@ import { getCatalogStats, getListingSummaries } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
 import { SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function GET() {
   const stats = getCatalogStats();
@@ -49,6 +49,7 @@ export async function GET() {
     `- [Publish an Extension](${SITE_URL}/submit): Auto-import any public GitHub repository into Skilly Store`,
     `- [LUPIX AI Company Profile](${SITE_URL}/company): Organization background, leadership, and AI/Cyber Security training`,
     `- [Full Catalog Feed (Top 100 Listings)](${SITE_URL}/llms-full.txt): Extended machine-readable directory index`,
+    `- [Agent Skills Discovery Index v0.2.0](${SITE_URL}/.well-known/skills/index.json): Open /.well-known/skills index compatible with \`npx skills add ${SITE_URL}\``,
     `- [XML Sitemap](${SITE_URL}/sitemap.xml): Complete list of category and extension URLs`,
     "",
     "## Technical Guides",

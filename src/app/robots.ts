@@ -13,6 +13,8 @@ const PUBLIC_ALLOW = [
   "/terms",
   "/llms.txt",
   "/llms-full.txt",
+  "/.well-known/skills/*",
+  "/.well-known/agent-skills/*",
 ];
 
 const PRIVATE_DISALLOW = ["/dashboard", "/api/"];

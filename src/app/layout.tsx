@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
@@ -16,6 +16,11 @@ import {
   serializeJsonLd,
   SITE_URL,
 } from "@/lib/seo";
+
+export const viewport: Viewport = {
+  themeColor: "#090b10",
+  colorScheme: "dark",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const stats = getCatalogStats();
@@ -130,11 +135,21 @@ export default function RootLayout({
           />
         ) : null}
 
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-slate-950"
+        >
+          Skip to main content
+        </a>
+
         <Navbar />
         <TrafficTracker />
         <Analytics />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8"
+        >
           {children}
         </main>
 
