@@ -153,6 +153,2731 @@
       "updatedAt": "2026-11-29T09:00:00Z"
     },
     {
+      "id": "lst-cat-akustikrausch-amigent",
+      "slug": "akustikrausch-amigent",
+      "name": "Amigent",
+      "tagline": "Complete remote control for a real Amiga, by AI or manually: an MCP server for AI agents and a remote desktop like TeamViewer, tuned for slo",
+      "description": "Complete remote control for a real Amiga, by AI or manually: an MCP server for AI agents and a remote desktop like TeamViewer, tuned for slow Amigas and slow networks. AmigaOS 2.04 and up, any CPU from the 68000, Windows, macOS and Linux.",
+      "itemType": "mcp",
+      "category": "Communication & Productivity",
+      "tags": [
+        "ai-agent",
+        "amiga",
+        "amiga-1200",
+        "amigaos",
+        "amigaos3"
+      ],
+      "authorName": "akustikrausch",
+      "authorHandle": "akustikrausch",
+      "githubUrl": "https://github.com/akustikrausch/amigent",
+      "githubStars": 23,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Amigent\n\nComplete remote control for a real Amiga, by AI or manually: an MCP server for AI agents and a remote desktop like TeamViewer, tuned for slow Amigas and slow networks. AmigaOS 2.04 and up, any CPU from the 68000, Windows, macOS and Linux.\n\n## Details\n- **Category:** Communication & Productivity\n- **Format:** MCP\n- **Publisher:** @akustikrausch\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install akustikrausch-amigent --agent antigravity",
+        "Claude Code": "npx skilly-store install akustikrausch-amigent --agent claude-code",
+        "Cursor": "npx skilly-store install akustikrausch-amigent --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-ziva-sh-ziva-agent-plugin-godot",
+      "slug": "ziva-sh-ziva-agent-plugin-godot",
+      "name": "Ziva Agent Plugin Godot",
+      "tagline": "AI agent plugin for Godot that builds features, fixes bugs, writes code and playtests in the editor, with parallel AI agents on Pro. Also a ",
+      "description": "AI agent plugin for Godot that builds features, fixes bugs, writes code and playtests in the editor, with parallel AI agents on Pro. Also a Godot MCP server for Claude Code, Cursor and Codex.",
+      "itemType": "mcp",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "gdextension",
+        "gdscript",
+        "godot",
+        "godot-addon",
+        "godot-mcp"
+      ],
+      "authorName": "ziva-sh",
+      "authorHandle": "ziva-sh",
+      "githubUrl": "https://github.com/ziva-sh/ziva-agent-plugin-godot",
+      "githubStars": 43,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Ziva Agent Plugin Godot\n\nAI agent plugin for Godot that builds features, fixes bugs, writes code and playtests in the editor, with parallel AI agents on Pro. Also a Godot MCP server for Claude Code, Cursor and Codex.\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** MCP\n- **Publisher:** @ziva-sh\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install ziva-sh-ziva-agent-plugin-godot --agent antigravity",
+        "Claude Code": "npx skilly-store install ziva-sh-ziva-agent-plugin-godot --agent claude-code",
+        "Cursor": "npx skilly-store install ziva-sh-ziva-agent-plugin-godot --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-hatchlight-hatchlight",
+      "slug": "hatchlight-hatchlight",
+      "name": "Hatchlight",
+      "tagline": "Make pictures and videos with many AI models side by side, on your own GPU or your own API keys. Desktop app, CLI, Docker server and MCP ser",
+      "description": "Make pictures and videos with many AI models side by side, on your own GPU or your own API keys. Desktop app, CLI, Docker server and MCP server. Open source, no account.",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "ai-image-generator",
+        "bun",
+        "comfyui-alternative",
+        "desktop-app",
+        "flux"
+      ],
+      "authorName": "hatchlight",
+      "authorHandle": "hatchlight",
+      "githubUrl": "https://github.com/hatchlight/hatchlight",
+      "githubStars": 22,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Hatchlight\n\nMake pictures and videos with many AI models side by side, on your own GPU or your own API keys. Desktop app, CLI, Docker server and MCP server. Open source, no account.\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @hatchlight\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install hatchlight-hatchlight --agent antigravity",
+        "Claude Code": "npx skilly-store install hatchlight-hatchlight --agent claude-code",
+        "Cursor": "npx skilly-store install hatchlight-hatchlight --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-thorstenbrach-tcagent",
+      "slug": "thorstenbrach-tcagent",
+      "name": "TcAgent",
+      "tagline": "MCP server and Visual Studio extension that let AI agents and CI pipelines code, build, test and deploy TwinCAT 3 projects",
+      "description": "MCP server and Visual Studio extension that let AI agents and CI pipelines code, build, test and deploy TwinCAT 3 projects",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "ai-agent",
+        "beckhoff",
+        "ci-cd",
+        "coding-agent",
+        "copilot"
+      ],
+      "authorName": "ThorstenBrach",
+      "authorHandle": "ThorstenBrach",
+      "githubUrl": "https://github.com/ThorstenBrach/TcAgent",
+      "githubStars": 22,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# TcAgent\n\nMCP server and Visual Studio extension that let AI agents and CI pipelines code, build, test and deploy TwinCAT 3 projects\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @ThorstenBrach\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install thorstenbrach-tcagent --agent antigravity",
+        "Claude Code": "npx skilly-store install thorstenbrach-tcagent --agent claude-code",
+        "Cursor": "npx skilly-store install thorstenbrach-tcagent --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-skyhook-io-radar",
+      "slug": "skyhook-io-radar",
+      "name": "Radar",
+      "tagline": "The missing open-source Kubernetes UI with a built-in MCP server for AI agents. See what's broken, why, and what changed. Issues, Topology, ",
+      "description": "The missing open-source Kubernetes UI with a built-in MCP server for AI agents. See what's broken, why, and what changed. Issues, Topology, event timeline, Helm, GitOps, live service traffic, and cluster audits - all in one Go binary.",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "ai-agents",
+        "argocd",
+        "cloud-native",
+        "fluxcd",
+        "gitops"
+      ],
+      "authorName": "skyhook-io",
+      "authorHandle": "skyhook-io",
+      "githubUrl": "https://github.com/skyhook-io/radar",
+      "githubStars": 4359,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": true,
+      "readmeMarkdown": "# Radar\n\nThe missing open-source Kubernetes UI with a built-in MCP server for AI agents. See what's broken, why, and what changed. Issues, Topology, event timeline, Helm, GitOps, live service traffic, and cluster audits - all in one Go binary.\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @skyhook-io\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install skyhook-io-radar --agent antigravity",
+        "Claude Code": "npx skilly-store install skyhook-io-radar --agent claude-code",
+        "Cursor": "npx skilly-store install skyhook-io-radar --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-salyys1-minecraftkit",
+      "slug": "salyys1-minecraftkit",
+      "name": "Minecraftkit",
+      "tagline": "Flagship 74-tool Minecraft MCP server, 18-42MB headless QA bots (auto-auth, inline PNG/GIF/TPS sparklines), off-screen 2FA Hosting/VPS/SFTP ",
+      "description": "Flagship 74-tool Minecraft MCP server, 18-42MB headless QA bots (auto-auth, inline PNG/GIF/TPS sparklines), off-screen 2FA Hosting/VPS/SFTP ops, Paper/Folia/Fabric bridges & 10-repo suite.",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "claude-code",
+        "cursor",
+        "fabric-mod",
+        "folia",
+        "mcp"
+      ],
+      "authorName": "SalyyS1",
+      "authorHandle": "SalyyS1",
+      "githubUrl": "https://github.com/SalyyS1/minecraftkit",
+      "githubStars": 12,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Minecraftkit\n\nFlagship 74-tool Minecraft MCP server, 18-42MB headless QA bots (auto-auth, inline PNG/GIF/TPS sparklines), off-screen 2FA Hosting/VPS/SFTP ops, Paper/Folia/Fabric bridges & 10-repo suite.\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @SalyyS1\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install salyys1-minecraftkit --agent antigravity",
+        "Claude Code": "npx skilly-store install salyys1-minecraftkit --agent claude-code",
+        "Cursor": "npx skilly-store install salyys1-minecraftkit --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-lektohq-lekto",
+      "slug": "lektohq-lekto",
+      "name": "Lekto",
+      "tagline": "Lekto reads your documents so you don't have to: self-hosted DMS with OCR, explainable classification, hybrid search and an MCP server for A",
+      "description": "Lekto reads your documents so you don't have to: self-hosted DMS with OCR, explainable classification, hybrid search and an MCP server for AI clients.",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "dms",
+        "docker",
+        "document-management",
+        "document-management-system",
+        "fastapi"
+      ],
+      "authorName": "lektohq",
+      "authorHandle": "lektohq",
+      "githubUrl": "https://github.com/lektohq/lekto",
+      "githubStars": 11,
+      "license": "GPL-3.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Lekto\n\nLekto reads your documents so you don't have to: self-hosted DMS with OCR, explainable classification, hybrid search and an MCP server for AI clients.\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @lektohq\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install lektohq-lekto --agent antigravity",
+        "Claude Code": "npx skilly-store install lektohq-lekto --agent claude-code",
+        "Cursor": "npx skilly-store install lektohq-lekto --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-scriptkittyos-beam-mcp",
+      "slug": "scriptkittyos-beam-mcp",
+      "name": "Beam Mcp",
+      "tagline": "MCP server core for the BEAM (Elixir): every request validated against declared schemas, stdio and Streamable HTTP, tested over post-quantum",
+      "description": "MCP server core for the BEAM (Elixir): every request validated against declared schemas, stdio and Streamable HTTP, tested over post-quantum TLS 1.3 (ML-KEM-1024, ML-DSA-87). Releases attested and signed with ML-DSA-87 and ECDSA P-384. Apache-2.0.",
+      "itemType": "mcp",
+      "category": "Security & Compliance",
+      "tags": [
+        "beam",
+        "elixir",
+        "erlang",
+        "fips-203",
+        "fips-204"
+      ],
+      "authorName": "ScriptKittyOS",
+      "authorHandle": "ScriptKittyOS",
+      "githubUrl": "https://github.com/ScriptKittyOS/beam_mcp",
+      "githubStars": 6,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Beam Mcp\n\nMCP server core for the BEAM (Elixir): every request validated against declared schemas, stdio and Streamable HTTP, tested over post-quantum TLS 1.3 (ML-KEM-1024, ML-DSA-87). Releases attested and signed with ML-DSA-87 and ECDSA P-384. Apache-2.0.\n\n## Details\n- **Category:** Security & Compliance\n- **Format:** MCP\n- **Publisher:** @ScriptKittyOS\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install scriptkittyos-beam-mcp --agent antigravity",
+        "Claude Code": "npx skilly-store install scriptkittyos-beam-mcp --agent claude-code",
+        "Cursor": "npx skilly-store install scriptkittyos-beam-mcp --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-goadesign-chorus",
+      "slug": "goadesign-chorus",
+      "name": "Chorus",
+      "tagline": "Run Claude Code, Codex, Gemini, Antigravity, and Cursor as one real-time coding team — shared #channels, cross-model review, live timeline U",
+      "description": "Run Claude Code, Codex, Gemini, Antigravity, and Cursor as one real-time coding team — shared #channels, cross-model review, live timeline UI, 0 idle tokens",
+      "itemType": "mcp",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "claude-code",
+        "codex",
+        "coding-agents"
+      ],
+      "authorName": "goadesign",
+      "authorHandle": "goadesign",
+      "githubUrl": "https://github.com/goadesign/chorus",
+      "githubStars": 12,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Chorus\n\nRun Claude Code, Codex, Gemini, Antigravity, and Cursor as one real-time coding team — shared #channels, cross-model review, live timeline UI, 0 idle tokens\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** MCP\n- **Publisher:** @goadesign\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install goadesign-chorus --agent antigravity",
+        "Claude Code": "npx skilly-store install goadesign-chorus --agent claude-code",
+        "Cursor": "npx skilly-store install goadesign-chorus --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-amanjozf-agent-arsenal",
+      "slug": "amanjozf-agent-arsenal",
+      "name": "Agent Arsenal",
+      "tagline": "Curated catalog of high-impact AI coding skills, agent prompt rules, UI design engines, browser automation, and token-saving playbooks.",
+      "description": "Curated catalog of high-impact AI coding skills, agent prompt rules, UI design engines, browser automation, and token-saving playbooks.",
+      "itemType": "mcp",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "antigravity",
+        "claude-code",
+        "coding-assistant"
+      ],
+      "authorName": "AmanJozf",
+      "authorHandle": "AmanJozf",
+      "githubUrl": "https://github.com/AmanJozf/agent-arsenal",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Agent Arsenal\n\nCurated catalog of high-impact AI coding skills, agent prompt rules, UI design engines, browser automation, and token-saving playbooks.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** MCP\n- **Publisher:** @AmanJozf\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install amanjozf-agent-arsenal --agent antigravity",
+        "Claude Code": "npx skilly-store install amanjozf-agent-arsenal --agent claude-code",
+        "Cursor": "npx skilly-store install amanjozf-agent-arsenal --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-fr0ster-mcp-abap-adt",
+      "slug": "fr0ster-mcp-abap-adt",
+      "name": "Mcp Abap Adt",
+      "tagline": "MCP server for SAP BTP ABAP Cloud and On-Premise ECC/S/4HANA ABAP ADT with full CRUD, JWT/XSUAA, and service-key auth.",
+      "description": "MCP server for SAP BTP ABAP Cloud and On-Premise ECC/S/4HANA ABAP ADT with full CRUD, JWT/XSUAA, and service-key auth.",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "abap",
+        "abap-cloud",
+        "adt",
+        "btp",
+        "crud"
+      ],
+      "authorName": "fr0ster",
+      "authorHandle": "fr0ster",
+      "githubUrl": "https://github.com/fr0ster/mcp-abap-adt",
+      "githubStars": 114,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Mcp Abap Adt\n\nMCP server for SAP BTP ABAP Cloud and On-Premise ECC/S/4HANA ABAP ADT with full CRUD, JWT/XSUAA, and service-key auth.\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @fr0ster\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install fr0ster-mcp-abap-adt --agent antigravity",
+        "Claude Code": "npx skilly-store install fr0ster-mcp-abap-adt --agent claude-code",
+        "Cursor": "npx skilly-store install fr0ster-mcp-abap-adt --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-nodemode-dev-formweb",
+      "slug": "nodemode-dev-formweb",
+      "name": "Formweb",
+      "tagline": "FormWeb - instead of Figma, Framer & Webflow: the visual website builder from the FormAI family of apps. A Rust engine, a CMS, design system",
+      "description": "FormWeb - instead of Figma, Framer & Webflow: the visual website builder from the FormAI family of apps. A Rust engine, a CMS, design systems, a vector editor & static export, driven from the editor or by agents over MCP. Runs locally, no account. Free & open-source under Apache-2.0.",
+      "itemType": "mcp",
+      "category": "Databases & SQL",
+      "tags": [
+        "agentic-ai",
+        "ai-assisted",
+        "cms",
+        "design-system",
+        "figma-alternative"
+      ],
+      "authorName": "nodemode-dev",
+      "authorHandle": "nodemode-dev",
+      "githubUrl": "https://github.com/nodemode-dev/formweb",
+      "githubStars": 5,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Formweb\n\nFormWeb - instead of Figma, Framer & Webflow: the visual website builder from the FormAI family of apps. A Rust engine, a CMS, design systems, a vector editor & static export, driven from the editor or by agents over MCP. Runs locally, no account. Free & open-source under Apache-2.0.\n\n## Details\n- **Category:** Databases & SQL\n- **Format:** MCP\n- **Publisher:** @nodemode-dev\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install nodemode-dev-formweb --agent antigravity",
+        "Claude Code": "npx skilly-store install nodemode-dev-formweb --agent claude-code",
+        "Cursor": "npx skilly-store install nodemode-dev-formweb --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-round-tower-m1k3",
+      "slug": "round-tower-m1k3",
+      "name": "M1K3",
+      "tagline": "Local, offline AI for your Machine. Punk intelligence — no data centers required.",
+      "description": "Local, offline AI for your Machine. Punk intelligence — no data centers required.",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "ai-agent",
+        "apple-intelligence",
+        "apple-silicon",
+        "gemma",
+        "knowledge-graph"
+      ],
+      "authorName": "Round-Tower",
+      "authorHandle": "Round-Tower",
+      "githubUrl": "https://github.com/Round-Tower/M1K3",
+      "githubStars": 7,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# M1K3\n\nLocal, offline AI for your Machine. Punk intelligence — no data centers required.\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @Round-Tower\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install round-tower-m1k3 --agent antigravity",
+        "Claude Code": "npx skilly-store install round-tower-m1k3 --agent claude-code",
+        "Cursor": "npx skilly-store install round-tower-m1k3 --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-xtermium-xtermium",
+      "slug": "xtermium-xtermium",
+      "name": "Xtermium",
+      "tagline": "Terminal and session manager for Windows, Linux and Mac: SSH, SFTP, RDP, VNC, telnet, serial, WinRM, BMC consoles and tunnels in tabs and sp",
+      "description": "Terminal and session manager for Windows, Linux and Mac: SSH, SFTP, RDP, VNC, telnet, serial, WinRM, BMC consoles and tunnels in tabs and split panes. Encrypted on disk, with an MCP server and CLI so AI agents run commands without seeing passwords. Rust, Apache-2.0.",
+      "itemType": "mcp",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "ai-agents",
+        "bmc",
+        "ikvm",
+        "mcp",
+        "mcp-server"
+      ],
+      "authorName": "xtermium",
+      "authorHandle": "xtermium",
+      "githubUrl": "https://github.com/xtermium/xtermium",
+      "githubStars": 19,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Xtermium\n\nTerminal and session manager for Windows, Linux and Mac: SSH, SFTP, RDP, VNC, telnet, serial, WinRM, BMC consoles and tunnels in tabs and split panes. Encrypted on disk, with an MCP server and CLI so AI agents run commands without seeing passwords. Rust, Apache-2.0.\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** MCP\n- **Publisher:** @xtermium\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install xtermium-xtermium --agent antigravity",
+        "Claude Code": "npx skilly-store install xtermium-xtermium --agent claude-code",
+        "Cursor": "npx skilly-store install xtermium-xtermium --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-aureliolo-gdharness",
+      "slug": "aureliolo-gdharness",
+      "name": "Gdharness",
+      "tagline": "A harness for driving a Godot 4 project from an agent: editor addons, a runtime bridge into the running game, an MCP server in front of them",
+      "description": "A harness for driving a Godot 4 project from an agent: editor addons, a runtime bridge into the running game, an MCP server in front of them, and a CLI that installs and diagnoses the Godot side.",
+      "itemType": "mcp",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "gamedev",
+        "gdscript",
+        "godot",
+        "godot-engine",
+        "godot4"
+      ],
+      "authorName": "Aureliolo",
+      "authorHandle": "Aureliolo",
+      "githubUrl": "https://github.com/Aureliolo/gdharness",
+      "githubStars": 107,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Gdharness\n\nA harness for driving a Godot 4 project from an agent: editor addons, a runtime bridge into the running game, an MCP server in front of them, and a CLI that installs and diagnoses the Godot side.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** MCP\n- **Publisher:** @Aureliolo\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install aureliolo-gdharness --agent antigravity",
+        "Claude Code": "npx skilly-store install aureliolo-gdharness --agent claude-code",
+        "Cursor": "npx skilly-store install aureliolo-gdharness --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-cyanheads-eur-lex-mcp-server",
+      "slug": "cyanheads-eur-lex-mcp-server",
+      "name": "Eur Lex Mcp Server",
+      "tagline": "Search EU legislation, CJEU case law, and treaties; traverse the CELLAR relationship graph; resolve EuroVoc concepts via MCP. STDIO or Strea",
+      "description": "Search EU legislation, CJEU case law, and treaties; traverse the CELLAR relationship graph; resolve EuroVoc concepts via MCP. STDIO or Streamable HTTP.",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "ai-agents",
+        "ai-tools",
+        "cyanheads",
+        "eu-law",
+        "eur-lex"
+      ],
+      "authorName": "cyanheads",
+      "authorHandle": "cyanheads",
+      "githubUrl": "https://github.com/cyanheads/eur-lex-mcp-server",
+      "githubStars": 14,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Eur Lex Mcp Server\n\nSearch EU legislation, CJEU case law, and treaties; traverse the CELLAR relationship graph; resolve EuroVoc concepts via MCP. STDIO or Streamable HTTP.\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @cyanheads\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install cyanheads-eur-lex-mcp-server --agent antigravity",
+        "Claude Code": "npx skilly-store install cyanheads-eur-lex-mcp-server --agent claude-code",
+        "Cursor": "npx skilly-store install cyanheads-eur-lex-mcp-server --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-goldziher-basemind",
+      "slug": "goldziher-basemind",
+      "name": "Basemind",
+      "tagline": "The context and communication layer for coding agents: a local index of your code, git history, documents and memory served over MCP and a C",
+      "description": "The context and communication layer for coding agents: a local index of your code, git history, documents and memory served over MCP and a CLI. Pure Rust, 300+ languages.",
+      "itemType": "mcp",
+      "category": "Databases & SQL",
+      "tags": [
+        "agent-context",
+        "ai-agents",
+        "claude",
+        "claude-code",
+        "cli"
+      ],
+      "authorName": "Goldziher",
+      "authorHandle": "Goldziher",
+      "githubUrl": "https://github.com/Goldziher/basemind",
+      "githubStars": 127,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Basemind\n\nThe context and communication layer for coding agents: a local index of your code, git history, documents and memory served over MCP and a CLI. Pure Rust, 300+ languages.\n\n## Details\n- **Category:** Databases & SQL\n- **Format:** MCP\n- **Publisher:** @Goldziher\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install goldziher-basemind --agent antigravity",
+        "Claude Code": "npx skilly-store install goldziher-basemind --agent claude-code",
+        "Cursor": "npx skilly-store install goldziher-basemind --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-outsystems-outsystems11-mcp",
+      "slug": "outsystems-outsystems11-mcp",
+      "name": "Outsystems11 Mcp",
+      "tagline": "Skills that let Claude Code, GitHub Copilot, Cursor, Kiro and other coding agents work with OutSystems 11 apps via the Service Studio MCP se",
+      "description": "Skills that let Claude Code, GitHub Copilot, Cursor, Kiro and other coding agents work with OutSystems 11 apps via the Service Studio MCP server.",
+      "itemType": "mcp",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "agentic-ai",
+        "ai-agent",
+        "ai-assistants",
+        "claude-code",
+        "claude-code-plugin"
+      ],
+      "authorName": "OutSystems",
+      "authorHandle": "OutSystems",
+      "githubUrl": "https://github.com/OutSystems/outsystems11-mcp",
+      "githubStars": 40,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Outsystems11 Mcp\n\nSkills that let Claude Code, GitHub Copilot, Cursor, Kiro and other coding agents work with OutSystems 11 apps via the Service Studio MCP server.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** MCP\n- **Publisher:** @OutSystems\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install outsystems-outsystems11-mcp --agent antigravity",
+        "Claude Code": "npx skilly-store install outsystems-outsystems11-mcp --agent claude-code",
+        "Cursor": "npx skilly-store install outsystems-outsystems11-mcp --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-nodemode-dev-formwav",
+      "slug": "nodemode-dev-formwav",
+      "name": "Formwav",
+      "tagline": "FormWav - instead of 13 different audio apps: the audio editor & music studio from the FormAI family of apps. Record, edit, repair, mix & ex",
+      "description": "FormWav - instead of 13 different audio apps: the audio editor & music studio from the FormAI family of apps. Record, edit, repair, mix & export multitrack audio; Claude Code works inside it over MCP. Runs locally, no account. Free & open-source under Apache-2.0.",
+      "itemType": "mcp",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "agentic-ai",
+        "ai-assisted",
+        "audacity-alternative",
+        "audio-editing",
+        "audio-editor"
+      ],
+      "authorName": "nodemode-dev",
+      "authorHandle": "nodemode-dev",
+      "githubUrl": "https://github.com/nodemode-dev/formwav",
+      "githubStars": 5,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Formwav\n\nFormWav - instead of 13 different audio apps: the audio editor & music studio from the FormAI family of apps. Record, edit, repair, mix & export multitrack audio; Claude Code works inside it over MCP. Runs locally, no account. Free & open-source under Apache-2.0.\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** MCP\n- **Publisher:** @nodemode-dev\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install nodemode-dev-formwav --agent antigravity",
+        "Claude Code": "npx skilly-store install nodemode-dev-formwav --agent claude-code",
+        "Cursor": "npx skilly-store install nodemode-dev-formwav --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-kumagallium-graphium",
+      "slug": "kumagallium-graphium",
+      "name": "Graphium",
+      "tagline": "Your memory, for every AI. A local-first notebook that Claude, ChatGPT and other MCP clients can read and write, with every line traceable t",
+      "description": "Your memory, for every AI. A local-first notebook that Claude, ChatGPT and other MCP clients can read and write, with every line traceable to its source (PROV-DM).",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "ai-memory",
+        "blocknote",
+        "knowledge-management",
+        "local-first",
+        "mcp"
+      ],
+      "authorName": "kumagallium",
+      "authorHandle": "kumagallium",
+      "githubUrl": "https://github.com/kumagallium/Graphium",
+      "githubStars": 9,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Graphium\n\nYour memory, for every AI. A local-first notebook that Claude, ChatGPT and other MCP clients can read and write, with every line traceable to its source (PROV-DM).\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @kumagallium\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install kumagallium-graphium --agent antigravity",
+        "Claude Code": "npx skilly-store install kumagallium-graphium --agent claude-code",
+        "Cursor": "npx skilly-store install kumagallium-graphium --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-evb0110-evb-viewer",
+      "slug": "evb0110-evb-viewer",
+      "name": "Evb Viewer",
+      "tagline": "Scanned-document workbench that AI agents can operate: clean, OCR, annotate PDF and DjVu, with a local MCP server. macOS, Windows, Linux, We",
+      "description": "Scanned-document workbench that AI agents can operate: clean, OCR, annotate PDF and DjVu, with a local MCP server. macOS, Windows, Linux, Web.",
+      "itemType": "mcp",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "ai-assistant",
+        "claude",
+        "codex",
+        "desktop-app",
+        "djvu"
+      ],
+      "authorName": "evb0110",
+      "authorHandle": "evb0110",
+      "githubUrl": "https://github.com/evb0110/evb-viewer",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Evb Viewer\n\nScanned-document workbench that AI agents can operate: clean, OCR, annotate PDF and DjVu, with a local MCP server. macOS, Windows, Linux, Web.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** MCP\n- **Publisher:** @evb0110\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install evb0110-evb-viewer --agent antigravity",
+        "Claude Code": "npx skilly-store install evb0110-evb-viewer --agent claude-code",
+        "Cursor": "npx skilly-store install evb0110-evb-viewer --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-renky1025-agent-skills",
+      "slug": "renky1025-agent-skills",
+      "name": "Agent Skills",
+      "tagline": "Production-grade Agent Skills library for Claude Code, Codex, Cursor & beyond —30+ standardized, contract-based skills spanning content crea",
+      "description": "Production-grade Agent Skills library for Claude Code, Codex, Cursor & beyond —30+ standardized, contract-based skills spanning content creation, multimedia engineering, code review & DevSecOps, cognitive learning, and knowledge-base management.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent",
+        "agent-skills",
+        "skill"
+      ],
+      "authorName": "renky1025",
+      "authorHandle": "renky1025",
+      "githubUrl": "https://github.com/renky1025/agent-skills",
+      "githubStars": 14,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Agent Skills\n\nProduction-grade Agent Skills library for Claude Code, Codex, Cursor & beyond —30+ standardized, contract-based skills spanning content creation, multimedia engineering, code review & DevSecOps, cognitive learning, and knowledge-base management.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @renky1025\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install renky1025-agent-skills --agent antigravity",
+        "Claude Code": "npx skilly-store install renky1025-agent-skills --agent claude-code",
+        "Cursor": "npx skilly-store install renky1025-agent-skills --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-cassiiopeia-projectops",
+      "slug": "cassiiopeia-projectops",
+      "name": "Projectops",
+      "tagline": "One install: issue → branch → release PR → deploy, with agent skills that drive each step. npx projectops",
+      "description": "One install: issue → branch → release PR → deploy, with agent skills that drive each step. npx projectops",
+      "itemType": "skill",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "agent-skills",
+        "ai-agent",
+        "automation",
+        "changelog",
+        "ci-cd"
+      ],
+      "authorName": "Cassiiopeia",
+      "authorHandle": "Cassiiopeia",
+      "githubUrl": "https://github.com/Cassiiopeia/projectops",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Projectops\n\nOne install: issue → branch → release PR → deploy, with agent skills that drive each step. npx projectops\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** SKILL\n- **Publisher:** @Cassiiopeia\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install cassiiopeia-projectops --agent antigravity",
+        "Claude Code": "npx skilly-store install cassiiopeia-projectops --agent claude-code",
+        "Cursor": "npx skilly-store install cassiiopeia-projectops --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-wennington123-omni-token-optimizer",
+      "slug": "wennington123-omni-token-optimizer",
+      "name": "Omni Token Optimizer",
+      "tagline": "Universal token-optimization suite for AI agents: 0-cost local hooks + behavioral skills (Caveman, Punisher, Ponytail + 6 empirical studies)",
+      "description": "Universal token-optimization suite for AI agents: 0-cost local hooks + behavioral skills (Caveman, Punisher, Ponytail + 6 empirical studies)",
+      "itemType": "skill",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "caveman",
+        "claude-code",
+        "context-window"
+      ],
+      "authorName": "Wennington123",
+      "authorHandle": "Wennington123",
+      "githubUrl": "https://github.com/Wennington123/omni-token-optimizer",
+      "githubStars": 18,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Omni Token Optimizer\n\nUniversal token-optimization suite for AI agents: 0-cost local hooks + behavioral skills (Caveman, Punisher, Ponytail + 6 empirical studies)\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** SKILL\n- **Publisher:** @Wennington123\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install wennington123-omni-token-optimizer --agent antigravity",
+        "Claude Code": "npx skilly-store install wennington123-omni-token-optimizer --agent claude-code",
+        "Cursor": "npx skilly-store install wennington123-omni-token-optimizer --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-litestar-org-litestar-skills",
+      "slug": "litestar-org-litestar-skills",
+      "name": "Litestar Skills",
+      "tagline": "Opinionated first-party agent skills, plugins, subagents, slash commands, and MCP servers for the Litestar framework ecosystem — publishable",
+      "description": "Opinionated first-party agent skills, plugins, subagents, slash commands, and MCP servers for the Litestar framework ecosystem — publishable to Claude Code, Gemini CLI, Codex CLI, Cursor, OpenCode, and VS Code/Copilot from a single repo.",
+      "itemType": "skill",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "advanced-alchemy",
+        "agent-skills",
+        "agentskills",
+        "ai-agents",
+        "claude-code-plugin"
+      ],
+      "authorName": "litestar-org",
+      "authorHandle": "litestar-org",
+      "githubUrl": "https://github.com/litestar-org/litestar-skills",
+      "githubStars": 19,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Litestar Skills\n\nOpinionated first-party agent skills, plugins, subagents, slash commands, and MCP servers for the Litestar framework ecosystem — publishable to Claude Code, Gemini CLI, Codex CLI, Cursor, OpenCode, and VS Code/Copilot from a single repo.\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** SKILL\n- **Publisher:** @litestar-org\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install litestar-org-litestar-skills --agent antigravity",
+        "Claude Code": "npx skilly-store install litestar-org-litestar-skills --agent claude-code",
+        "Cursor": "npx skilly-store install litestar-org-litestar-skills --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-jkheadley-instar",
+      "slug": "jkheadley-instar",
+      "name": "Instar",
+      "tagline": "Persistent Claude Code agents with scheduling, sessions, memory, and Telegram.",
+      "description": "Persistent Claude Code agents with scheduling, sessions, memory, and Telegram.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-framework",
+        "agent-identity",
+        "agent-infrastructure",
+        "agent-memory",
+        "agent-skills"
+      ],
+      "authorName": "JKHeadley",
+      "authorHandle": "JKHeadley",
+      "githubUrl": "https://github.com/JKHeadley/instar",
+      "githubStars": 86,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Instar\n\nPersistent Claude Code agents with scheduling, sessions, memory, and Telegram.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @JKHeadley\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install jkheadley-instar --agent antigravity",
+        "Claude Code": "npx skilly-store install jkheadley-instar --agent claude-code",
+        "Cursor": "npx skilly-store install jkheadley-instar --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-sergey-akhalkov-dsh-studio",
+      "slug": "sergey-akhalkov-dsh-studio",
+      "name": "Dsh Studio",
+      "tagline": "A portable DeepSeek Harness setup: sixteen plugins that make an agent work in small verified steps (second-model review, loop recovery, lazy",
+      "description": "A portable DeepSeek Harness setup: sixteen plugins that make an agent work in small verified steps (second-model review, loop recovery, lazy MCP, local memory), plus a one-command installer.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "agent-workflow",
+        "ai-agents",
+        "codex",
+        "coding-agent"
+      ],
+      "authorName": "sergey-akhalkov",
+      "authorHandle": "sergey-akhalkov",
+      "githubUrl": "https://github.com/sergey-akhalkov/dsh-studio",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Dsh Studio\n\nA portable DeepSeek Harness setup: sixteen plugins that make an agent work in small verified steps (second-model review, loop recovery, lazy MCP, local memory), plus a one-command installer.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @sergey-akhalkov\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install sergey-akhalkov-dsh-studio --agent antigravity",
+        "Claude Code": "npx skilly-store install sergey-akhalkov-dsh-studio --agent claude-code",
+        "Cursor": "npx skilly-store install sergey-akhalkov-dsh-studio --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-gabury1-newbie-job-hunt",
+      "slug": "gabury1-newbie-job-hunt",
+      "name": "Newbie Job Hunt",
+      "tagline": "껍질-미리깐 공고 — 개발 신입 · 주니어 채용 공고를 매일 아침 AI 가 읽기 좋게 정리해 배달합니다. 회사 요약(매출 · 인원 · 블라인드 요약)까지.",
+      "description": "껍질-미리깐 공고 — 개발 신입 · 주니어 채용 공고를 매일 아침 AI 가 읽기 좋게 정리해 배달합니다. 회사 요약(매출 · 인원 · 블라인드 요약)까지.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "ai-agent",
+        "claude-code",
+        "job-search",
+        "jobs"
+      ],
+      "authorName": "gabury1",
+      "authorHandle": "gabury1",
+      "githubUrl": "https://github.com/gabury1/newbie-job-hunt",
+      "githubStars": 11,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Newbie Job Hunt\n\n껍질-미리깐 공고 — 개발 신입 · 주니어 채용 공고를 매일 아침 AI 가 읽기 좋게 정리해 배달합니다. 회사 요약(매출 · 인원 · 블라인드 요약)까지.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @gabury1\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install gabury1-newbie-job-hunt --agent antigravity",
+        "Claude Code": "npx skilly-store install gabury1-newbie-job-hunt --agent claude-code",
+        "Cursor": "npx skilly-store install gabury1-newbie-job-hunt --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-skulitom-pixelbolt",
+      "slug": "skulitom-pixelbolt",
+      "name": "Pixelbolt",
+      "tagline": "Agent-first pixel art and animation toolkit. JSON recipes to PNG, APNG and sprite atlases via CLI, MCP server and local studio. Zero depende",
+      "description": "Agent-first pixel art and animation toolkit. JSON recipes to PNG, APNG and sprite atlases via CLI, MCP server and local studio. Zero dependencies. MIT.",
+      "itemType": "skill",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "claude-code",
+        "claude-skill",
+        "game-assets"
+      ],
+      "authorName": "skulitom",
+      "authorHandle": "skulitom",
+      "githubUrl": "https://github.com/skulitom/Pixelbolt",
+      "githubStars": 164,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Pixelbolt\n\nAgent-first pixel art and animation toolkit. JSON recipes to PNG, APNG and sprite atlases via CLI, MCP server and local studio. Zero dependencies. MIT.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** SKILL\n- **Publisher:** @skulitom\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install skulitom-pixelbolt --agent antigravity",
+        "Claude Code": "npx skilly-store install skulitom-pixelbolt --agent claude-code",
+        "Cursor": "npx skilly-store install skulitom-pixelbolt --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-artemnovitckii-claude-animation-skills",
+      "slug": "artemnovitckii-claude-animation-skills",
+      "name": "Claude Animation Skills",
+      "tagline": "Eleven Claude Code skills that make animations for reels, no footage needed: low-poly, Minecraft-style voxel, 3D cartoon explainer, Kurzgesa",
+      "description": "Eleven Claude Code skills that make animations for reels, no footage needed: low-poly, Minecraft-style voxel, 3D cartoon explainer, Kurzgesagt-style space, Dan Koe line art, stick figure, minimal line art, 3D map route, exploded view, line graph.",
+      "itemType": "skill",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "animation",
+        "claude-code",
+        "claude-skills",
+        "hyperframes",
+        "low-poly"
+      ],
+      "authorName": "artemnovitckii",
+      "authorHandle": "artemnovitckii",
+      "githubUrl": "https://github.com/artemnovitckii/claude-animation-skills",
+      "githubStars": 2036,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": true,
+      "readmeMarkdown": "# Claude Animation Skills\n\nEleven Claude Code skills that make animations for reels, no footage needed: low-poly, Minecraft-style voxel, 3D cartoon explainer, Kurzgesagt-style space, Dan Koe line art, stick figure, minimal line art, 3D map route, exploded view, line graph.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** SKILL\n- **Publisher:** @artemnovitckii\n- **Compatible Tools:** Antigravity, Claude Code, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install artemnovitckii-claude-animation-skills --agent antigravity",
+        "Claude Code": "npx skilly-store install artemnovitckii-claude-animation-skills --agent claude-code",
+        "Cursor": "npx skilly-store install artemnovitckii-claude-animation-skills --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-ananddtyagi-gif-creator-mcp-main-2477",
+      "slug": "ananddtyagi-gif-creator-mcp-main-2477",
+      "name": "Gif Creator Mcp",
+      "tagline": "Create GIFs from videos.",
+      "description": "Create GIFs from videos.",
+      "itemType": "mcp",
+      "category": "AI & Agents",
+      "tags": [
+        "mcp",
+        "agents"
+      ],
+      "authorName": "ananddtyagi",
+      "authorHandle": "ananddtyagi",
+      "githubUrl": "https://github.com/ananddtyagi/gif-creator-mcp/tree/main",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Gif Creator Mcp\n\nCreate GIFs from videos.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** MCP\n- **Publisher:** @ananddtyagi\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install ananddtyagi-gif-creator-mcp-main-2477 --agent antigravity",
+        "Claude Code": "npx skilly-store install ananddtyagi-gif-creator-mcp-main-2477 --agent claude-code",
+        "Cursor": "npx skilly-store install ananddtyagi-gif-creator-mcp-main-2477 --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.072Z",
+      "updatedAt": "2026-12-06T00:12:21.072Z"
+    },
+    {
+      "id": "lst-cat-ericandrechek-pacer",
+      "slug": "ericandrechek-pacer",
+      "name": "Pacer",
+      "tagline": "Native macOS app for tracking Claude Code usage — tokens, cost, rate-limit pacing, per-project breakdowns. SwiftUI + SwiftData.",
+      "description": "Native macOS app for tracking Claude Code usage — tokens, cost, rate-limit pacing, per-project breakdowns. SwiftUI + SwiftData.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "EricAndrechek",
+      "authorHandle": "EricAndrechek",
+      "githubUrl": "https://github.com/EricAndrechek/Pacer",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Pacer\n\nNative macOS app for tracking Claude Code usage — tokens, cost, rate-limit pacing, per-project breakdowns. SwiftUI + SwiftData.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @EricAndrechek\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install ericandrechek-pacer --agent antigravity",
+        "Claude Code": "npx skilly-store install ericandrechek-pacer --agent claude-code",
+        "Cursor": "npx skilly-store install ericandrechek-pacer --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-mag123c-toktrack",
+      "slug": "mag123c-toktrack",
+      "name": "toktrack",
+      "tagline": "Ultra-fast token & cost tracker for LLM Token Usage (e.g. Claude Code)",
+      "description": "Ultra-fast token & cost tracker for LLM Token Usage (e.g. Claude Code)",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "mag123c",
+      "authorHandle": "mag123c",
+      "githubUrl": "https://github.com/mag123c/toktrack",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# toktrack\n\nUltra-fast token & cost tracker for LLM Token Usage (e.g. Claude Code)\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @mag123c\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install mag123c-toktrack --agent antigravity",
+        "Claude Code": "npx skilly-store install mag123c-toktrack --agent claude-code",
+        "Cursor": "npx skilly-store install mag123c-toktrack --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-simple10-agents-observe",
+      "slug": "simple10-agents-observe",
+      "name": "agents-observe",
+      "tagline": "A real-time Claude Code observability dashboard installed as a plugin: it registers hooks across the full session lifecycle (tool calls, sub",
+      "description": "A real-time Claude Code observability dashboard installed as a plugin: it registers hooks across the full session lifecycle (tool calls, subagent start/stop, task and permission events) and streams them to a local React UI backed by a Dockerized SQLite server, with filtering, parent/subagent hierarchy, full session replay, and per-model token stats.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "simple10",
+      "authorHandle": "simple10",
+      "githubUrl": "https://github.com/simple10/agents-observe",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# agents-observe\n\nA real-time Claude Code observability dashboard installed as a plugin: it registers hooks across the full session lifecycle (tool calls, subagent start/stop, task and permission events) and streams them to a local React UI backed by a Dockerized SQLite server, with filtering, parent/subagent hierarchy, full session replay, and per-model token stats.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @simple10\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install simple10-agents-observe --agent antigravity",
+        "Claude Code": "npx skilly-store install simple10-agents-observe --agent claude-code",
+        "Cursor": "npx skilly-store install simple10-agents-observe --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-colemurray-claude-code-otel",
+      "slug": "colemurray-claude-code-otel",
+      "name": "Claude Code Observability Stack",
+      "tagline": "A Dockerized OpenTelemetry-to-Grafana observability stack for Claude Code that implements Anthropic's observability guidance, surfacing sess",
+      "description": "A Dockerized OpenTelemetry-to-Grafana observability stack for Claude Code that implements Anthropic's observability guidance, surfacing session activity, performance, token usage, and cost in prebuilt dashboards.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "ColeMurray",
+      "authorHandle": "ColeMurray",
+      "githubUrl": "https://github.com/ColeMurray/claude-code-otel",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Claude Code Observability Stack\n\nA Dockerized OpenTelemetry-to-Grafana observability stack for Claude Code that implements Anthropic's observability guidance, surfacing session activity, performance, token usage, and cost in prebuilt dashboards.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @ColeMurray\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install colemurray-claude-code-otel --agent antigravity",
+        "Claude Code": "npx skilly-store install colemurray-claude-code-otel --agent claude-code",
+        "Cursor": "npx skilly-store install colemurray-claude-code-otel --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-phiat-claude-esp",
+      "slug": "phiat-claude-esp",
+      "name": "claude-esp",
+      "tagline": "Go-based TUI that streams Claude Code hidden output (thinking, tool calls, subagents) to a separate terminal. Watch multiple sessions simult",
+      "description": "Go-based TUI that streams Claude Code hidden output (thinking, tool calls, subagents) to a separate terminal. Watch multiple sessions simultaneously, filter by content type, and track background tasks. Ideal for debugging or understanding what Claude is doing under the hood without interrupting your main session.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "phiat",
+      "authorHandle": "phiat",
+      "githubUrl": "https://github.com/phiat/claude-esp",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# claude-esp\n\nGo-based TUI that streams Claude Code hidden output (thinking, tool calls, subagents) to a separate terminal. Watch multiple sessions simultaneously, filter by content type, and track background tasks. Ideal for debugging or understanding what Claude is doing under the hood without interrupting your main session.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @phiat\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install phiat-claude-esp --agent antigravity",
+        "Claude Code": "npx skilly-store install phiat-claude-esp --agent claude-code",
+        "Cursor": "npx skilly-store install phiat-claude-esp --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-disler-claude-code-hooks-multi-agent-observability",
+      "slug": "disler-claude-code-hooks-multi-agent-observability",
+      "name": "Multi-Agent Observability",
+      "tagline": "A real-time dashboard that captures Claude Code hook events across concurrent agents — tracing every tool call, task handoff, and lifecycle ",
+      "description": "A real-time dashboard that captures Claude Code hook events across concurrent agents — tracing every tool call, task handoff, and lifecycle event through a Bun/SQLite/WebSocket/Vue stack, with session tracking and live filtering.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "disler",
+      "authorHandle": "disler",
+      "githubUrl": "https://github.com/disler/claude-code-hooks-multi-agent-observability",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Multi-Agent Observability\n\nA real-time dashboard that captures Claude Code hook events across concurrent agents — tracing every tool call, task handoff, and lifecycle event through a Bun/SQLite/WebSocket/Vue stack, with session tracking and live filtering.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @disler\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install disler-claude-code-hooks-multi-agent-observability --agent antigravity",
+        "Claude Code": "npx skilly-store install disler-claude-code-hooks-multi-agent-observability --agent claude-code",
+        "Cursor": "npx skilly-store install disler-claude-code-hooks-multi-agent-observability --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-continuum-ai-corp-orcareplay",
+      "slug": "continuum-ai-corp-orcareplay",
+      "name": "OrcaReplay",
+      "tagline": "Records a Claude Code run through a local proxy and replays it offline, reproducing it byte-for-byte with the network off, or forking it fro",
+      "description": "Records a Claude Code run through a local proxy and replays it offline, reproducing it byte-for-byte with the network off, or forking it from any checkpoint onto a different model. Capture happens below the harness, so shell exit codes, per-turn file changes and MCP calls land on the same timeline as the model traffic. (NB: Status: \"Early\")",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "Continuum-AI-Corp",
+      "authorHandle": "Continuum-AI-Corp",
+      "githubUrl": "https://github.com/Continuum-AI-Corp/OrcaReplay",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# OrcaReplay\n\nRecords a Claude Code run through a local proxy and replays it offline, reproducing it byte-for-byte with the network off, or forking it from any checkpoint onto a different model. Capture happens below the harness, so shell exit codes, per-turn file changes and MCP calls land on the same timeline as the model traffic. (NB: Status: \"Early\")\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @Continuum-AI-Corp\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install continuum-ai-corp-orcareplay --agent antigravity",
+        "Claude Code": "npx skilly-store install continuum-ai-corp-orcareplay --agent claude-code",
+        "Cursor": "npx skilly-store install continuum-ai-corp-orcareplay --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-1160054-claude-code-zsh-completion",
+      "slug": "1160054-claude-code-zsh-completion",
+      "name": "claude-code-zsh-completion",
+      "tagline": "Zsh completion for the Claude Code CLI. Dynamically completes sessions, MCP servers, agents, models and plugins from the user's configuratio",
+      "description": "Zsh completion for the Claude Code CLI. Dynamically completes sessions, MCP servers, agents, models and plugins from the user's configuration.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "1160054",
+      "authorHandle": "1160054",
+      "githubUrl": "https://github.com/1160054/claude-code-zsh-completion",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# claude-code-zsh-completion\n\nZsh completion for the Claude Code CLI. Dynamically completes sessions, MCP servers, agents, models and plugins from the user's configuration.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @1160054\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install 1160054-claude-code-zsh-completion --agent antigravity",
+        "Claude Code": "npx skilly-store install 1160054-claude-code-zsh-completion --agent claude-code",
+        "Cursor": "npx skilly-store install 1160054-claude-code-zsh-completion --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-larcane97-clausona",
+      "slug": "larcane97-clausona",
+      "name": "clausona",
+      "tagline": "A CLI and TUI for running several Claude Code accounts on one machine. Each account gets its own config directory through a shell hook, keep",
+      "description": "A CLI and TUI for running several Claude Code accounts on one machine. Each account gets its own config directory through a shell hook, keeping its own sign-in and history, while plugins, settings, skills, commands and agents are symlinked to one primary directory.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "larcane97",
+      "authorHandle": "larcane97",
+      "githubUrl": "https://github.com/larcane97/clausona",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# clausona\n\nA CLI and TUI for running several Claude Code accounts on one machine. Each account gets its own config directory through a shell hook, keeping its own sign-in and history, while plugins, settings, skills, commands and agents are symlinked to one primary directory.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @larcane97\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install larcane97-clausona --agent antigravity",
+        "Claude Code": "npx skilly-store install larcane97-clausona --agent claude-code",
+        "Cursor": "npx skilly-store install larcane97-clausona --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-disler-fixing-smartass-opus-5",
+      "slug": "disler-fixing-smartass-opus-5",
+      "name": "Fixing Opus 5",
+      "tagline": "A single appendable system prompt that retunes Opus 5's communication channel — cutting verbal tics, heading theater, and output-token bloat",
+      "description": "A single appendable system prompt that retunes Opus 5's communication channel — cutting verbal tics, heading theater, and output-token bloat — passed via `--append-system-prompt-file` with no build step or dependencies. Comes with a `just`-driven side-by-side compare loop so you can see the difference, and a set of diagrams breaking down the prompt's anatomy. Opinionated, unusually specific about what it is fixing and why, and a good worked example of system-prompt engineering as a discipline.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "disler",
+      "authorHandle": "disler",
+      "githubUrl": "https://github.com/disler/fixing-smartass-opus-5",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Fixing Opus 5\n\nA single appendable system prompt that retunes Opus 5's communication channel — cutting verbal tics, heading theater, and output-token bloat — passed via `--append-system-prompt-file` with no build step or dependencies. Comes with a `just`-driven side-by-side compare loop so you can see the difference, and a set of diagrams breaking down the prompt's anatomy. Opinionated, unusually specific about what it is fixing and why, and a good worked example of system-prompt engineering as a discipline.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @disler\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install disler-fixing-smartass-opus-5 --agent antigravity",
+        "Claude Code": "npx skilly-store install disler-fixing-smartass-opus-5 --agent claude-code",
+        "Cursor": "npx skilly-store install disler-fixing-smartass-opus-5 --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-dyoshikawa-rulesync",
+      "slug": "dyoshikawa-rulesync",
+      "name": "Rulesync",
+      "tagline": "A Node.js CLI tool that automatically generates configs (rules, ignore files, MCP servers, commands, and subagents) for various AI coding ag",
+      "description": "A Node.js CLI tool that automatically generates configs (rules, ignore files, MCP servers, commands, and subagents) for various AI coding agents. Rulesync can convert configs between Claude Code and other AI agents in both directions.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "dyoshikawa",
+      "authorHandle": "dyoshikawa",
+      "githubUrl": "https://github.com/dyoshikawa/rulesync",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Rulesync\n\nA Node.js CLI tool that automatically generates configs (rules, ignore files, MCP servers, commands, and subagents) for various AI coding agents. Rulesync can convert configs between Claude Code and other AI agents in both directions.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @dyoshikawa\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install dyoshikawa-rulesync --agent antigravity",
+        "Claude Code": "npx skilly-store install dyoshikawa-rulesync --agent claude-code",
+        "Cursor": "npx skilly-store install dyoshikawa-rulesync --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-piebald-ai-tweakcc",
+      "slug": "piebald-ai-tweakcc",
+      "name": "tweakcc",
+      "tagline": "Command-line tool to customize your Claude Code installation: themes, thinking verbs, spinners, and input-box styling, plus deeper tweaks li",
+      "description": "Command-line tool to customize your Claude Code installation: themes, thinking verbs, spinners, and input-box styling, plus deeper tweaks like custom toolsets, system-prompt edits, input pattern highlighters, and AGENTS.md support. Works against both native and npm installs.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "Piebald-AI",
+      "authorHandle": "Piebald-AI",
+      "githubUrl": "https://github.com/Piebald-AI/tweakcc",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# tweakcc\n\nCommand-line tool to customize your Claude Code installation: themes, thinking verbs, spinners, and input-box styling, plus deeper tweaks like custom toolsets, system-prompt edits, input pattern highlighters, and AGENTS.md support. Works against both native and npm installs.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @Piebald-AI\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install piebald-ai-tweakcc --agent antigravity",
+        "Claude Code": "npx skilly-store install piebald-ai-tweakcc --agent claude-code",
+        "Cursor": "npx skilly-store install piebald-ai-tweakcc --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-undeadlist-claude-code-agents",
+      "slug": "undeadlist-claude-code-agents",
+      "name": "Claude Code Agents",
+      "tagline": "UndeadList](https://github.com/undeadlist) - Comprehensive E2E development workflow with helpful Claude Code subagent prompts for solo devs.",
+      "description": "UndeadList](https://github.com/undeadlist) - Comprehensive E2E development workflow with helpful Claude Code subagent prompts for solo devs. Run multiple auditors in parallel, automate fix cycles with micro-checkpoint protocols, and do browser-based QA. Includes strict protocols to prevent AI going rogue.",
+      "itemType": "plugin",
+      "category": "Testing & QA",
+      "tags": [
+        "plugin",
+        "testing"
+      ],
+      "authorName": "undeadlist",
+      "authorHandle": "undeadlist",
+      "githubUrl": "https://github.com/undeadlist/claude-code-agents",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Claude Code Agents\n\nUndeadList](https://github.com/undeadlist) - Comprehensive E2E development workflow with helpful Claude Code subagent prompts for solo devs. Run multiple auditors in parallel, automate fix cycles with micro-checkpoint protocols, and do browser-based QA. Includes strict protocols to prevent AI going rogue.\n\n## Details\n- **Category:** Testing & QA\n- **Format:** PLUGIN\n- **Publisher:** @undeadlist\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install undeadlist-claude-code-agents --agent antigravity",
+        "Claude Code": "npx skilly-store install undeadlist-claude-code-agents --agent claude-code",
+        "Cursor": "npx skilly-store install undeadlist-claude-code-agents --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-nizos-tdd-guard",
+      "slug": "nizos-tdd-guard",
+      "name": "TDD Guard",
+      "tagline": "A hooks-driven system that monitors file operations in real-time and blocks changes that violate TDD principles.",
+      "description": "A hooks-driven system that monitors file operations in real-time and blocks changes that violate TDD principles.",
+      "itemType": "plugin",
+      "category": "Testing & QA",
+      "tags": [
+        "plugin",
+        "testing"
+      ],
+      "authorName": "nizos",
+      "authorHandle": "nizos",
+      "githubUrl": "https://github.com/nizos/tdd-guard",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# TDD Guard\n\nA hooks-driven system that monitors file operations in real-time and blocks changes that violate TDD principles.\n\n## Details\n- **Category:** Testing & QA\n- **Format:** PLUGIN\n- **Publisher:** @nizos\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install nizos-tdd-guard --agent antigravity",
+        "Claude Code": "npx skilly-store install nizos-tdd-guard --agent claude-code",
+        "Cursor": "npx skilly-store install nizos-tdd-guard --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-taiizor-agents-md-cookbook",
+      "slug": "taiizor-agents-md-cookbook",
+      "name": "agents-md-cookbook",
+      "tagline": "The tested, tool-agnostic AGENTS.md kit — verified templates, a CI linter, and migrators from .cursorrules/CLAUDE.md/Copilot/Windsurf/Cline/",
+      "description": "The tested, tool-agnostic AGENTS.md kit — verified templates, a CI linter, and migrators from .cursorrules/CLAUDE.md/Copilot/Windsurf/Cline/Aider.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "Taiizor",
+      "authorHandle": "Taiizor",
+      "githubUrl": "https://github.com/Taiizor/agents-md-cookbook",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# agents-md-cookbook\n\nThe tested, tool-agnostic AGENTS.md kit — verified templates, a CI linter, and migrators from .cursorrules/CLAUDE.md/Copilot/Windsurf/Cline/Aider.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @Taiizor\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install taiizor-agents-md-cookbook --agent antigravity",
+        "Claude Code": "npx skilly-store install taiizor-agents-md-cookbook --agent claude-code",
+        "Cursor": "npx skilly-store install taiizor-agents-md-cookbook --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-agent-sh-agnix",
+      "slug": "agent-sh-agnix",
+      "name": "agnix",
+      "tagline": "The linter and LSP for AI coding assistants — validates CLAUDE.md, AGENTS.md, SKILL.md, hooks, and MCP config, with autofixes and IDE plugin",
+      "description": "The linter and LSP for AI coding assistants — validates CLAUDE.md, AGENTS.md, SKILL.md, hooks, and MCP config, with autofixes and IDE plugins.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "agent-sh",
+      "authorHandle": "agent-sh",
+      "githubUrl": "https://github.com/agent-sh/agnix",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# agnix\n\nThe linter and LSP for AI coding assistants — validates CLAUDE.md, AGENTS.md, SKILL.md, hooks, and MCP config, with autofixes and IDE plugins.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @agent-sh\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install agent-sh-agnix --agent antigravity",
+        "Claude Code": "npx skilly-store install agent-sh-agnix --agent claude-code",
+        "Cursor": "npx skilly-store install agent-sh-agnix --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-mennanov-blockwatch",
+      "slug": "mennanov-blockwatch",
+      "name": "BlockWatch",
+      "tagline": "A language-agnostic linter (Rust) that keeps co-dependent code, docs, and config in sync, with a Claude Code plugin skill.",
+      "description": "A language-agnostic linter (Rust) that keeps co-dependent code, docs, and config in sync, with a Claude Code plugin skill.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "mennanov",
+      "authorHandle": "mennanov",
+      "githubUrl": "https://github.com/mennanov/blockwatch",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# BlockWatch\n\nA language-agnostic linter (Rust) that keeps co-dependent code, docs, and config in sync, with a Claude Code plugin skill.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @mennanov\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install mennanov-blockwatch --agent antigravity",
+        "Claude Code": "npx skilly-store install mennanov-blockwatch --agent claude-code",
+        "Cursor": "npx skilly-store install mennanov-blockwatch --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-ctxlint-ctxlint",
+      "slug": "ctxlint-ctxlint",
+      "name": "Ctxlint",
+      "tagline": "A CLI linter for AI agent context files that catches stale references, dead commands, and hardcoded secrets, with a modular tested rule set.",
+      "description": "A CLI linter for AI agent context files that catches stale references, dead commands, and hardcoded secrets, with a modular tested rule set.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "ctxlint",
+      "authorHandle": "ctxlint",
+      "githubUrl": "https://github.com/ctxlint/Ctxlint",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Ctxlint\n\nA CLI linter for AI agent context files that catches stale references, dead commands, and hardcoded secrets, with a modular tested rule set.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @ctxlint\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install ctxlint-ctxlint --agent antigravity",
+        "Claude Code": "npx skilly-store install ctxlint-ctxlint --agent claude-code",
+        "Cursor": "npx skilly-store install ctxlint-ctxlint --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-wei18-upkeep",
+      "slug": "wei18-upkeep",
+      "name": "Upkeep",
+      "tagline": "Upkeep — an AI audit crew for your repo. Catches docs/spec/asset drift with evidence; output-only. Claude Code plugin/skill + reusable CI wo",
+      "description": "Upkeep — an AI audit crew for your repo. Catches docs/spec/asset drift with evidence; output-only. Claude Code plugin/skill + reusable CI workflow.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "wei18",
+      "authorHandle": "wei18",
+      "githubUrl": "https://github.com/wei18/Upkeep",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Upkeep\n\nUpkeep — an AI audit crew for your repo. Catches docs/spec/asset drift with evidence; output-only. Claude Code plugin/skill + reusable CI workflow.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @wei18\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install wei18-upkeep --agent antigravity",
+        "Claude Code": "npx skilly-store install wei18-upkeep --agent claude-code",
+        "Cursor": "npx skilly-store install wei18-upkeep --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-maxritter-claude-codepro",
+      "slug": "maxritter-claude-codepro",
+      "name": "Claude CodePro",
+      "tagline": "Professional development environment for Claude Code with spec-driven workflow, TDD enforcement, cross-session memory, semantic search, qual",
+      "description": "Professional development environment for Claude Code with spec-driven workflow, TDD enforcement, cross-session memory, semantic search, quality hooks, and modular rules integration. A bit \"heavyweight\" but feature-packed and has wide coverage.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "maxritter",
+      "authorHandle": "maxritter",
+      "githubUrl": "https://github.com/maxritter/claude-codepro",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Claude CodePro\n\nProfessional development environment for Claude Code with spec-driven workflow, TDD enforcement, cross-session memory, semantic search, quality hooks, and modular rules integration. A bit \"heavyweight\" but feature-packed and has wide coverage.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @maxritter\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install maxritter-claude-codepro --agent antigravity",
+        "Claude Code": "npx skilly-store install maxritter-claude-codepro --agent claude-code",
+        "Cursor": "npx skilly-store install maxritter-claude-codepro --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-pchalasani-claude-code-tools",
+      "slug": "pchalasani-claude-code-tools",
+      "name": "claude-code-tools",
+      "tagline": "Well-crafted toolset for session continuity, featuring skills/commands to avoid compaction and recover context across sessions with cross-ag",
+      "description": "Well-crafted toolset for session continuity, featuring skills/commands to avoid compaction and recover context across sessions with cross-agent handoff between Claude Code and Codex CLI. Includes a fast Rust/Tantivy-powered full-text session search (TUI for humans, skill/CLI for agents), tmux-cli skill + command for interacting with scripts and CLI agents, and safety hooks to block dangerous commands.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "pchalasani",
+      "authorHandle": "pchalasani",
+      "githubUrl": "https://github.com/pchalasani/claude-code-tools",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# claude-code-tools\n\nWell-crafted toolset for session continuity, featuring skills/commands to avoid compaction and recover context across sessions with cross-agent handoff between Claude Code and Codex CLI. Includes a fast Rust/Tantivy-powered full-text session search (TUI for humans, skill/CLI for agents), tmux-cli skill + command for interacting with scripts and CLI agents, and safety hooks to block dangerous commands.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @pchalasani\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install pchalasani-claude-code-tools --agent antigravity",
+        "Claude Code": "npx skilly-store install pchalasani-claude-code-tools --agent claude-code",
+        "Cursor": "npx skilly-store install pchalasani-claude-code-tools --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-affaan-m-ecc",
+      "slug": "affaan-m-ecc",
+      "name": "Everything Claude Code (ECC)",
+      "tagline": "Top-notch, well-written resources covering \"just about everything\" from core engineering domains. What's nice about this \"everything-\" store",
+      "description": "Top-notch, well-written resources covering \"just about everything\" from core engineering domains. What's nice about this \"everything-\" store is most of the resources have significant standalone value and unlike some all-encompassing frameworks, although you can opt in to the author's own specific workflow patterns if you choose, the individual resources offer exemplary patterns in (just about) every Claude Code feature you can find (apologies to the Output Styles devotees).",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "affaan-m",
+      "authorHandle": "affaan-m",
+      "githubUrl": "https://github.com/affaan-m/ECC",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Everything Claude Code (ECC)\n\nTop-notch, well-written resources covering \"just about everything\" from core engineering domains. What's nice about this \"everything-\" store is most of the resources have significant standalone value and unlike some all-encompassing frameworks, although you can opt in to the author's own specific workflow patterns if you choose, the individual resources offer exemplary patterns in (just about) every Claude Code feature you can find (apologies to the Output Styles devotees).\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @affaan-m\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install affaan-m-ecc --agent antigravity",
+        "Claude Code": "npx skilly-store install affaan-m-ecc --agent claude-code",
+        "Cursor": "npx skilly-store install affaan-m-ecc --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-glittercowboy-taches-cc-resources",
+      "slug": "glittercowboy-taches-cc-resources",
+      "name": "TÂCHES Claude Code Resources",
+      "tagline": "A well-balanced, \"down-to-Earth\" set of sub agents, skills, and commands, that are well-organized, easy to read, and a healthy focus on \"met",
+      "description": "A well-balanced, \"down-to-Earth\" set of sub agents, skills, and commands, that are well-organized, easy to read, and a healthy focus on \"meta\"-skills/agents, like \"skill-auditor\", hook creation, etc. - the kind of things you can adapt to your workflow, and not the other way around.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "glittercowboy",
+      "authorHandle": "glittercowboy",
+      "githubUrl": "https://github.com/glittercowboy/taches-cc-resources",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# TÂCHES Claude Code Resources\n\nA well-balanced, \"down-to-Earth\" set of sub agents, skills, and commands, that are well-organized, easy to read, and a healthy focus on \"meta\"-skills/agents, like \"skill-auditor\", hook creation, etc. - the kind of things you can adapt to your workflow, and not the other way around.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @glittercowboy\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install glittercowboy-taches-cc-resources --agent antigravity",
+        "Claude Code": "npx skilly-store install glittercowboy-taches-cc-resources --agent claude-code",
+        "Cursor": "npx skilly-store install glittercowboy-taches-cc-resources --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
+      "id": "lst-cat-karanb192-awesome-claude-code-mods",
+      "slug": "karanb192-awesome-claude-code-mods",
+      "name": "Awesome Claude Code Mods",
+      "tagline": "A community list of Claude Code mods built with function hooks. Scans public GitHub repositories and shows what the validator reports each m",
+      "description": "A community list of Claude Code mods built with function hooks. Scans public GitHub repositories and shows what the validator reports each mod can read, write, run or send over the network.",
+      "itemType": "plugin",
+      "category": "AI & Agents",
+      "tags": [
+        "plugin",
+        "agents"
+      ],
+      "authorName": "karanb192",
+      "authorHandle": "karanb192",
+      "githubUrl": "https://github.com/karanb192/awesome-claude-code-mods",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Claude Code",
+        "Antigravity",
+        "Cursor"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Awesome Claude Code Mods\n\nA community list of Claude Code mods built with function hooks. Scans public GitHub repositories and shows what the validator reports each mod can read, write, run or send over the network.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** PLUGIN\n- **Publisher:** @karanb192\n- **Compatible Tools:** Claude Code, Antigravity, Cursor",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install karanb192-awesome-claude-code-mods --agent antigravity",
+        "Claude Code": "npx skilly-store install karanb192-awesome-claude-code-mods --agent claude-code",
+        "Cursor": "npx skilly-store install karanb192-awesome-claude-code-mods --agent cursor"
+      },
+      "createdAt": "2026-12-06T00:12:21.073Z",
+      "updatedAt": "2026-12-06T00:12:21.073Z"
+    },
+    {
       "id": "lst-cat-under-research-labs-continuum",
       "slug": "under-research-labs-continuum",
       "name": "CONTINUUM",
@@ -121335,9 +124060,9 @@
     }
   ],
   "syncMeta": {
-    "lastSyncedAt": "2026-12-05T15:44:01.547Z",
-    "lastSyncAdded": 150,
-    "lastSyncScanned": 2305,
+    "lastSyncedAt": "2026-12-06T00:12:21.073Z",
+    "lastSyncAdded": 55,
+    "lastSyncScanned": 2310,
     "lastSyncSource": "github-action"
   }
 }
