@@ -43,15 +43,23 @@ const PAGE_SIZE = 24;
 
 export function StorefrontClient({
   initialListings,
+  totalCatalogCount,
+  initialCategories,
   initialCategory = "all",
   initialQuery = "",
   adSlots = [],
 }: {
   initialListings: ListingSummary[];
+  totalCatalogCount?: number;
+  initialCategories?: string[];
   initialCategory?: string;
   initialQuery?: string;
   adSlots?: AdSlot[];
 }) {
+  const [listings, setListings] = useState<ListingSummary[]>(initialListings);
+  const [fullCatalogLoaded, setFullCatalogLoaded] = useState(
+    !totalCatalogCount || initialListings.length >= totalCatalogCount
+  );
   const [query, setQuery] = useState(initialQuery);
   const [selectedType, setSelectedType] = useState<"all" | ItemType>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
@@ -68,6 +76,34 @@ export function StorefrontClient({
   useEffect(() => {
     setDetectedDevice(detectViewerDevice());
   }, []);
+
+  useEffect(() => {
+    setListings(initialListings);
+  }, [initialListings]);
+
+  // Lazily hydrate full catalog after fast SSR paint so search & Load More cover all 2,524+ items
+  useEffect(() => {
+    if (fullCatalogLoaded) return;
+    let active = true;
+    const loadFullCatalog = async () => {
+      try {
+        const res = await fetch("/api/items?summary=1");
+        if (!res.ok) return;
+        const data = (await res.json()) as { items?: ListingSummary[] };
+        if (active && Array.isArray(data.items) && data.items.length > 0) {
+          setListings(data.items);
+          setFullCatalogLoaded(true);
+        }
+      } catch {
+        // Keep initial SSR listings on network failure
+      }
+    };
+    const timer = setTimeout(loadFullCatalog, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [fullCatalogLoaded]);
 
   // Sync selectedCategory & query when props change via client navigation
   useEffect(() => {
@@ -99,22 +135,25 @@ export function StorefrontClient({
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
   const categories = useMemo(() => {
+    if (selectedType === "all" && initialCategories && initialCategories.length > 0 && !fullCatalogLoaded) {
+      return initialCategories;
+    }
     const map = new Map<string, number>();
-    for (const item of initialListings) {
+    for (const item of listings) {
       if (selectedType !== "all" && item.itemType !== selectedType) continue;
       map.set(item.category, (map.get(item.category) || 0) + 1);
     }
     return [...map.entries()].sort((a, b) => b[1] - a[1]).map(([cat]) => cat);
-  }, [initialListings, selectedType]);
+  }, [listings, initialCategories, fullCatalogLoaded, selectedType]);
 
   const featured = useMemo(
-    () => initialListings.filter((l) => l.isFeatured).slice(0, 3),
-    [initialListings]
+    () => listings.filter((l) => l.isFeatured).slice(0, 3),
+    [listings]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = initialListings.filter((item) => {
+    const list = listings.filter((item) => {
       if (selectedType !== "all" && item.itemType !== selectedType) return false;
       if (selectedCategory !== "all" && item.category !== selectedCategory)
         return false;
@@ -151,7 +190,7 @@ export function StorefrontClient({
       return scoreB - scoreA;
     });
   }, [
-    initialListings,
+    listings,
     query,
     selectedType,
     selectedCategory,
@@ -175,7 +214,7 @@ export function StorefrontClient({
                 : `${selectedCategory} — AI Agent Extensions`}
             </h1>
             <p className="mt-1 text-xs text-slate-400">
-              {initialListings.length.toLocaleString()}+ security-checked extensions for
+              {(totalCatalogCount ?? listings.length).toLocaleString()}+ security-checked extensions for
               Antigravity, Claude Code, Cursor, Gemini CLI, Codex &amp; Windsurf — tagged
               for Mobile &amp; Laptop compatibility.
             </p>

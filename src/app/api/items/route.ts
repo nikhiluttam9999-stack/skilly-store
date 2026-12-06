@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
   const agent = searchParams.get("agent") || "all";
   const pricing = searchParams.get("pricing") || "all";
   const sort = searchParams.get("sort") || "popular";
+  const summaryOnly = searchParams.get("summary") === "1";
 
   const base = getAllListings();
   const custom = await listCustomListingsPersistent();
@@ -50,6 +51,25 @@ export async function GET(req: NextRequest) {
     items.sort((a, b) => b.githubStars - a.githubStars);
   } else if (sort === "newest") {
     items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  if (summaryOnly) {
+    const summaries = items.map(
+      ({ readmeMarkdown: _r, securityFlags: _s, installCommands: _i, ...summary }) => {
+        void _r;
+        void _s;
+        void _i;
+        return summary;
+      }
+    );
+    return NextResponse.json(
+      { items: summaries, total: summaries.length },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+        },
+      }
+    );
   }
 
   return NextResponse.json({ items, total: items.length });

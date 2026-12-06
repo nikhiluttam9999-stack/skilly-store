@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getCatalogStats, getListingSummaries } from "@/lib/db";
 import {
   getPersistentAdSlots,
   listCustomListingsPersistent,
 } from "@/lib/monetization";
-import { serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { NPM_PACKAGE_URL, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import { ListingSummary } from "@/lib/types";
 import { StorefrontClient } from "@/components/StorefrontClient";
 
@@ -75,6 +76,47 @@ export default async function HomePage({
 
   const listings = [...customSummaries, ...baseListings];
 
+  const categoryCountsMap = new Map<string, number>();
+  for (const item of listings) {
+    if (item.category) {
+      categoryCountsMap.set(item.category, (categoryCountsMap.get(item.category) || 0) + 1);
+    }
+  }
+  const initialCategories = [...categoryCountsMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name);
+
+  const reqCategory = params.category?.trim() || "all";
+  const reqQuery = params.q?.trim().toLowerCase() || "";
+
+  const recommended = [...listings]
+    .filter((item) => {
+      if (reqCategory !== "all" && item.category !== reqCategory) return false;
+      if (!reqQuery) return true;
+      return (
+        item.name.toLowerCase().includes(reqQuery) ||
+        item.tagline.toLowerCase().includes(reqQuery) ||
+        item.category.toLowerCase().includes(reqQuery) ||
+        item.authorHandle.toLowerCase().includes(reqQuery) ||
+        item.tags.some((t) => t.toLowerCase().includes(reqQuery))
+      );
+    })
+    .sort((a, b) => {
+      const scoreA = (a.isFeatured ? 1000000 : 0) + a.installCount * 2 + a.githubStars;
+      const scoreB = (b.isFeatured ? 1000000 : 0) + b.installCount * 2 + b.githubStars;
+      return scoreB - scoreA;
+    });
+
+  // Slim SSR slice keeps homepage HTML ~120 KB instead of 2.8 MB; client hydrates full catalog cleanly
+  const initialSliceMap = new Map<string, ListingSummary>();
+  for (const item of listings) {
+    if (item.isFeatured) initialSliceMap.set(item.slug, item);
+  }
+  for (const item of recommended.slice(0, 48)) {
+    initialSliceMap.set(item.slug, item);
+  }
+  const initialListings = [...initialSliceMap.values()];
+
   const topItems = [...listings]
     .sort((a, b) => b.githubStars - a.githubStars)
     .slice(0, 12);
@@ -137,11 +179,55 @@ export default async function HomePage({
         }}
       />
       <StorefrontClient
-        initialListings={listings}
+        initialListings={initialListings}
+        totalCatalogCount={listings.length}
+        initialCategories={initialCategories}
         initialCategory={params.category || "all"}
         initialQuery={params.q || ""}
         adSlots={adSlots}
       />
+
+      {/* Semantic Crawl & AI Discovery Index */}
+      <nav
+        aria-label="Skilly Store Directory Index"
+        className="mt-10 rounded-2xl border border-slate-800/70 bg-[#0c1018] p-5 text-xs text-slate-400"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-white">
+              About Skilly Store (skilly-store.vercel.app)
+            </h2>
+            <p className="mt-1 max-w-3xl leading-relaxed text-slate-400">
+              Skilly Store by LUPIX AI is an open developer directory and CLI (
+              <code className="text-emerald-300">npx skilly-store</code>) indexing{" "}
+              {listings.length.toLocaleString()}+ verified{" "}
+              <strong className="text-slate-200">SKILL.md</strong> workflows,{" "}
+              <strong className="text-slate-200">MCP servers</strong>, IDE plugins, and
+              coding rules for Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf.
+            </p>
+          </div>
+          <a
+            href={NPM_PACKAGE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 font-medium text-emerald-300 hover:bg-emerald-500/20"
+          >
+            Install CLI via npm →
+          </a>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {initialCategories.map((cat) => (
+            <Link
+              key={cat}
+              href={`/?category=${encodeURIComponent(cat)}`}
+              className="rounded-lg border border-slate-800 bg-[#111622] px-2.5 py-1 text-[11px] text-slate-300 hover:border-emerald-500/40 hover:text-emerald-300"
+            >
+              {cat} ({categoryCountsMap.get(cat) || 0})
+            </Link>
+          ))}
+        </div>
+      </nav>
     </>
   );
 }

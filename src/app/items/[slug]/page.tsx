@@ -9,7 +9,7 @@ import {
   getMonetizationConfig,
   getPersistentAdSlots,
 } from "@/lib/monetization";
-import { serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { NPM_PACKAGE_URL, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import type { ItemType, Listing } from "@/lib/types";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
@@ -91,11 +91,20 @@ export async function generateMetadata({
       type: "website",
       url,
       siteName: "Skilly Store",
+      images: [
+        {
+          url: `${SITE_URL}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
+      images: [`${SITE_URL}/opengraph-image`],
     },
   };
 }
@@ -152,6 +161,7 @@ export default async function ListingDetailPage({
     applicationCategory: `${hydratedListing.category} · ${typeLabel}`,
     operatingSystem: compat.platforms.join(", "),
     url: canonicalUrl,
+    installUrl: NPM_PACKAGE_URL,
     codeRepository: hydratedListing.githubUrl || undefined,
     license: hydratedListing.license,
     dateModified: hydratedListing.updatedAt,
