@@ -153,6 +153,1193 @@
       "updatedAt": "2026-11-29T09:00:00Z"
     },
     {
+      "id": "lst-cat-derrors-iphone-control",
+      "slug": "derrors-iphone-control",
+      "name": "Iphone Control",
+      "tagline": "Let AI agents control real iPhones & iPads over USB or Wi-Fi (macOS & Linux). Single Rust binary, MCP server + live viewer — no Xcode, no ja",
+      "description": "Let AI agents control real iPhones & iPads over USB or Wi-Fi (macOS & Linux). Single Rust binary, MCP server + live viewer — no Xcode, no jailbreak, no Apple ID on iOS 27+.",
+      "itemType": "mcp",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "ai-agent",
+        "automation",
+        "claude",
+        "claude-code",
+        "codex"
+      ],
+      "authorName": "Derrors",
+      "authorHandle": "Derrors",
+      "githubUrl": "https://github.com/Derrors/iphone-control",
+      "githubStars": 400,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Iphone Control\n\nLet AI agents control real iPhones & iPads over USB or Wi-Fi (macOS & Linux). Single Rust binary, MCP server + live viewer — no Xcode, no jailbreak, no Apple ID on iOS 27+.\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** MCP\n- **Publisher:** @Derrors\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install derrors-iphone-control --agent antigravity",
+        "Claude Code": "npx skilly-store install derrors-iphone-control --agent claude-code",
+        "Cursor": "npx skilly-store install derrors-iphone-control --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-lovedolove-veyra",
+      "slug": "lovedolove-veyra",
+      "name": "Veyra",
+      "tagline": "Persistent, evidence-backed engineering memory and hybrid retrieval for coding agents (Claude Code & DeepSeek Harness). Local SQLite, zero d",
+      "description": "Persistent, evidence-backed engineering memory and hybrid retrieval for coding agents (Claude Code & DeepSeek Harness). Local SQLite, zero daemon, zero API keys.",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "agent-memory",
+        "call-graph",
+        "causal-knowledge",
+        "claude-code",
+        "claude-code-plugin"
+      ],
+      "authorName": "LoveDoLove",
+      "authorHandle": "LoveDoLove",
+      "githubUrl": "https://github.com/LoveDoLove/Veyra",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Veyra\n\nPersistent, evidence-backed engineering memory and hybrid retrieval for coding agents (Claude Code & DeepSeek Harness). Local SQLite, zero daemon, zero API keys.\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @LoveDoLove\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install lovedolove-veyra --agent antigravity",
+        "Claude Code": "npx skilly-store install lovedolove-veyra --agent claude-code",
+        "Cursor": "npx skilly-store install lovedolove-veyra --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-emirmrkaljevic-iotaudit",
+      "slug": "emirmrkaljevic-iotaudit",
+      "name": "Iotaudit",
+      "tagline": "One command to audit your own smart-home devices: who they phone home to, plaintext vs TLS, open ports, A-F grade and a local HTML/PDF repor",
+      "description": "One command to audit your own smart-home devices: who they phone home to, plaintext vs TLS, open ports, A-F grade and a local HTML/PDF report. CLI + MCP server, no cloud.",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "cli",
+        "cybersecurity",
+        "gemini-cli-extension",
+        "home-assistant",
+        "homelab"
+      ],
+      "authorName": "emirmrkaljevic",
+      "authorHandle": "emirmrkaljevic",
+      "githubUrl": "https://github.com/emirmrkaljevic/iotaudit",
+      "githubStars": 16,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Iotaudit\n\nOne command to audit your own smart-home devices: who they phone home to, plaintext vs TLS, open ports, A-F grade and a local HTML/PDF report. CLI + MCP server, no cloud.\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @emirmrkaljevic\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install emirmrkaljevic-iotaudit --agent antigravity",
+        "Claude Code": "npx skilly-store install emirmrkaljevic-iotaudit --agent claude-code",
+        "Cursor": "npx skilly-store install emirmrkaljevic-iotaudit --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-plainfate-iotapanel",
+      "slug": "plainfate-iotapanel",
+      "name": "IotaPanel",
+      "tagline": "极简微内核 Linux 服务器面板：核心只做认证/反向代理/插件进程调度，功能全由独立进程插件提供（任意语言），按需冷启动、空闲自动退出、崩溃隔离。qq群:801389996",
+      "description": "极简微内核 Linux 服务器面板：核心只做认证/反向代理/插件进程调度，功能全由独立进程插件提供（任意语言），按需冷启动、空闲自动退出、崩溃隔离。qq群:801389996",
+      "itemType": "mcp",
+      "category": "Cloud & Infrastructure",
+      "tags": [
+        "devops",
+        "go",
+        "golang",
+        "linux",
+        "mcp-server"
+      ],
+      "authorName": "plainfate",
+      "authorHandle": "plainfate",
+      "githubUrl": "https://github.com/plainfate/IotaPanel",
+      "githubStars": 7,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# IotaPanel\n\n极简微内核 Linux 服务器面板：核心只做认证/反向代理/插件进程调度，功能全由独立进程插件提供（任意语言），按需冷启动、空闲自动退出、崩溃隔离。qq群:801389996\n\n## Details\n- **Category:** Cloud & Infrastructure\n- **Format:** MCP\n- **Publisher:** @plainfate\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install plainfate-iotapanel --agent antigravity",
+        "Claude Code": "npx skilly-store install plainfate-iotapanel --agent claude-code",
+        "Cursor": "npx skilly-store install plainfate-iotapanel --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-zordhalo-runs-on-dev",
+      "slug": "zordhalo-runs-on-dev",
+      "name": "Runs On.Dev",
+      "tagline": "Grab your own cool 'runs-on.dev' subdomain to use for free forever.",
+      "description": "Grab your own cool 'runs-on.dev' subdomain to use for free forever.",
+      "itemType": "mcp",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "cloudflare",
+        "dev",
+        "developer",
+        "dns",
+        "domains"
+      ],
+      "authorName": "zordhalo",
+      "authorHandle": "zordhalo",
+      "githubUrl": "https://github.com/zordhalo/runs-on.dev",
+      "githubStars": 591,
+      "license": "AGPL-3.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": true,
+      "readmeMarkdown": "# Runs On.Dev\n\nGrab your own cool 'runs-on.dev' subdomain to use for free forever.\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** MCP\n- **Publisher:** @zordhalo\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install zordhalo-runs-on-dev --agent antigravity",
+        "Claude Code": "npx skilly-store install zordhalo-runs-on-dev --agent claude-code",
+        "Cursor": "npx skilly-store install zordhalo-runs-on-dev --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-jeonghwanko-mimi-seed-sdk",
+      "slug": "jeonghwanko-mimi-seed-sdk",
+      "name": "Mimi Seed Sdk",
+      "tagline": "Release Doctor: check Expo, React Native and Unity release risks before connecting app stores. CLI + MCP for Claude Code and Codex.",
+      "description": "Release Doctor: check Expo, React Native and Unity release risks before connecting app stores. CLI + MCP for Claude Code and Codex.",
+      "itemType": "mcp",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "admob",
+        "app-release",
+        "app-store",
+        "claude",
+        "claude-code"
+      ],
+      "authorName": "jeonghwanko",
+      "authorHandle": "jeonghwanko",
+      "githubUrl": "https://github.com/jeonghwanko/mimi-seed-sdk",
+      "githubStars": 23,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Mimi Seed Sdk\n\nRelease Doctor: check Expo, React Native and Unity release risks before connecting app stores. CLI + MCP for Claude Code and Codex.\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** MCP\n- **Publisher:** @jeonghwanko\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install jeonghwanko-mimi-seed-sdk --agent antigravity",
+        "Claude Code": "npx skilly-store install jeonghwanko-mimi-seed-sdk --agent claude-code",
+        "Cursor": "npx skilly-store install jeonghwanko-mimi-seed-sdk --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-shaongitbd-doory",
+      "slug": "shaongitbd-doory",
+      "name": "Doory",
+      "tagline": "Open source canva alternative",
+      "description": "Open source canva alternative",
+      "itemType": "mcp",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "canva-alternative",
+        "collaborative-editing",
+        "design-editor",
+        "design-tool",
+        "django"
+      ],
+      "authorName": "shaongitbd",
+      "authorHandle": "shaongitbd",
+      "githubUrl": "https://github.com/shaongitbd/doory",
+      "githubStars": 3105,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": true,
+      "readmeMarkdown": "# Doory\n\nOpen source canva alternative\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** MCP\n- **Publisher:** @shaongitbd\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install shaongitbd-doory --agent antigravity",
+        "Claude Code": "npx skilly-store install shaongitbd-doory --agent claude-code",
+        "Cursor": "npx skilly-store install shaongitbd-doory --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-runxhq-runx",
+      "slug": "runxhq-runx",
+      "name": "Runx",
+      "tagline": "the governed runtime for agent skill workflows, off the leash but on the record",
+      "description": "the governed runtime for agent skill workflows, off the leash but on the record",
+      "itemType": "mcp",
+      "category": "Workflows & Automation",
+      "tags": [
+        "agent-orchestration",
+        "agent-runtime",
+        "agent-skills",
+        "agentic-ai",
+        "ai-agents"
+      ],
+      "authorName": "runxhq",
+      "authorHandle": "runxhq",
+      "githubUrl": "https://github.com/runxhq/runx",
+      "githubStars": 106,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Runx\n\nthe governed runtime for agent skill workflows, off the leash but on the record\n\n## Details\n- **Category:** Workflows & Automation\n- **Format:** MCP\n- **Publisher:** @runxhq\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install runxhq-runx --agent antigravity",
+        "Claude Code": "npx skilly-store install runxhq-runx --agent claude-code",
+        "Cursor": "npx skilly-store install runxhq-runx --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-bystrex-bystrex",
+      "slug": "bystrex-bystrex",
+      "name": "Bystrex",
+      "tagline": "CMS and online store in Rust, compatible with 1C-Bitrix",
+      "description": "CMS and online store in Rust, compatible with 1C-Bitrix",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "1c",
+        "1c-bitrix",
+        "1c-enterprise",
+        "ai-agents",
+        "bitrix"
+      ],
+      "authorName": "bystrex",
+      "authorHandle": "bystrex",
+      "githubUrl": "https://github.com/bystrex/bystrex",
+      "githubStars": 26,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Bystrex\n\nCMS and online store in Rust, compatible with 1C-Bitrix\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @bystrex\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install bystrex-bystrex --agent antigravity",
+        "Claude Code": "npx skilly-store install bystrex-bystrex --agent claude-code",
+        "Cursor": "npx skilly-store install bystrex-bystrex --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-gzchenhao-openhire",
+      "slug": "gzchenhao-openhire",
+      "name": "Openhire",
+      "tagline": "Companies screen you with AI. Screen them back. Let your AI assistant find jobs straight from employers' own ATS: is the job still open, is ",
+      "description": "Companies screen you with AI. Screen them back. Let your AI assistant find jobs straight from employers' own ATS: is the job still open, is the company real, did the posting you applied to close. Résumé stays on your machine. MCP server, MIT.",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "ai-agents",
+        "ashby",
+        "ats",
+        "autonomous-driving",
+        "claude"
+      ],
+      "authorName": "gzchenhao",
+      "authorHandle": "gzchenhao",
+      "githubUrl": "https://github.com/gzchenhao/openhire",
+      "githubStars": 18,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Openhire\n\nCompanies screen you with AI. Screen them back. Let your AI assistant find jobs straight from employers' own ATS: is the job still open, is the company real, did the posting you applied to close. Résumé stays on your machine. MCP server, MIT.\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @gzchenhao\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install gzchenhao-openhire --agent antigravity",
+        "Claude Code": "npx skilly-store install gzchenhao-openhire --agent claude-code",
+        "Cursor": "npx skilly-store install gzchenhao-openhire --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-jaketracey-opax",
+      "slug": "jaketracey-opax",
+      "name": "Opax",
+      "tagline": "The public record of Australian politics, searchable and citable: Hansard, votes, bills, political receipts, grants, contracts and declared ",
+      "description": "The public record of Australian politics, searchable and citable: Hansard, votes, bills, political receipts, grants, contracts and declared interests, each linked to its source. Independent and non-partisan. Website, iPhone app and a read-only MCP server.",
+      "itemType": "mcp",
+      "category": "Data & Analytics",
+      "tags": [
+        "australia",
+        "civic-tech",
+        "cloudflare-workers",
+        "government-data",
+        "hansard"
+      ],
+      "authorName": "jaketracey",
+      "authorHandle": "jaketracey",
+      "githubUrl": "https://github.com/jaketracey/opax",
+      "githubStars": 11,
+      "license": "AGPL-3.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Opax\n\nThe public record of Australian politics, searchable and citable: Hansard, votes, bills, political receipts, grants, contracts and declared interests, each linked to its source. Independent and non-partisan. Website, iPhone app and a read-only MCP server.\n\n## Details\n- **Category:** Data & Analytics\n- **Format:** MCP\n- **Publisher:** @jaketracey\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install jaketracey-opax --agent antigravity",
+        "Claude Code": "npx skilly-store install jaketracey-opax --agent claude-code",
+        "Cursor": "npx skilly-store install jaketracey-opax --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-gabyran-gotero",
+      "slug": "gabyran-gotero",
+      "name": "Gotero",
+      "tagline": "A native desktop reference manager in Go — own PDF renderer, offline OCR, local MCP, WebDAV/S3 sync, read-only Zotero import",
+      "description": "A native desktop reference manager in Go — own PDF renderer, offline OCR, local MCP, WebDAV/S3 sync, read-only Zotero import",
+      "itemType": "mcp",
+      "category": "Data & Analytics",
+      "tags": [
+        "academic",
+        "bibtex",
+        "citation-manager",
+        "desktop-app",
+        "golang"
+      ],
+      "authorName": "Gabyran",
+      "authorHandle": "Gabyran",
+      "githubUrl": "https://github.com/Gabyran/Gotero",
+      "githubStars": 14,
+      "license": "AGPL-3.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Gotero\n\nA native desktop reference manager in Go — own PDF renderer, offline OCR, local MCP, WebDAV/S3 sync, read-only Zotero import\n\n## Details\n- **Category:** Data & Analytics\n- **Format:** MCP\n- **Publisher:** @Gabyran\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install gabyran-gotero --agent antigravity",
+        "Claude Code": "npx skilly-store install gabyran-gotero --agent claude-code",
+        "Cursor": "npx skilly-store install gabyran-gotero --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-wmentor-go-magnetar",
+      "slug": "wmentor-go-magnetar",
+      "name": "Go Magnetar",
+      "tagline": "An AI smart shell (agent) with integrated tools, skills and an optional knowledge base. Chat with any OpenAI-compatible LLM, use built-in in",
+      "description": "An AI smart shell (agent) with integrated tools, skills and an optional knowledge base. Chat with any OpenAI-compatible LLM, use built-in integrations (web search, Confluence, JIRA, GitHub, GitLab and more), index documents and web pages into a local vector database (RAG), and get answers grounded in your own content. MCP server mode is available.",
+      "itemType": "mcp",
+      "category": "Databases & SQL",
+      "tags": [
+        "ai-agent",
+        "ai-assistant",
+        "ai-harness",
+        "ai-tools",
+        "cli"
+      ],
+      "authorName": "wmentor",
+      "authorHandle": "wmentor",
+      "githubUrl": "https://github.com/wmentor/go-magnetar",
+      "githubStars": 31,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Go Magnetar\n\nAn AI smart shell (agent) with integrated tools, skills and an optional knowledge base. Chat with any OpenAI-compatible LLM, use built-in integrations (web search, Confluence, JIRA, GitHub, GitLab and more), index documents and web pages into a local vector database (RAG), and get answers grounded in your own content. MCP server mode is available.\n\n## Details\n- **Category:** Databases & SQL\n- **Format:** MCP\n- **Publisher:** @wmentor\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install wmentor-go-magnetar --agent antigravity",
+        "Claude Code": "npx skilly-store install wmentor-go-magnetar --agent claude-code",
+        "Cursor": "npx skilly-store install wmentor-go-magnetar --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-yolow92-pagesift",
+      "slug": "yolow92-pagesift",
+      "name": "Pagesift",
+      "tagline": "Local-first web & document ingestion engine in Rust — adaptive standalone/server/Docker-swarm deployment, HTTP/browser capture, layout-aware",
+      "description": "Local-first web & document ingestion engine in Rust — adaptive standalone/server/Docker-swarm deployment, HTTP/browser capture, layout-aware PDF/Office/OCR parsing, persistent sync, verifiable data graphs, and evidence-grounded AI context.",
+      "itemType": "mcp",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "ai-agents",
+        "browser-automation",
+        "crawl4ai-alternative",
+        "data-extraction",
+        "document-parsing"
+      ],
+      "authorName": "YOLOW92",
+      "authorHandle": "YOLOW92",
+      "githubUrl": "https://github.com/YOLOW92/pagesift",
+      "githubStars": 322,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Pagesift\n\nLocal-first web & document ingestion engine in Rust — adaptive standalone/server/Docker-swarm deployment, HTTP/browser capture, layout-aware PDF/Office/OCR parsing, persistent sync, verifiable data graphs, and evidence-grounded AI context.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** MCP\n- **Publisher:** @YOLOW92\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install yolow92-pagesift --agent antigravity",
+        "Claude Code": "npx skilly-store install yolow92-pagesift --agent claude-code",
+        "Cursor": "npx skilly-store install yolow92-pagesift --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-krittof-synapsevault",
+      "slug": "krittof-synapsevault",
+      "name": "SynapseVault",
+      "tagline": "Local-first, zero-dependency Python 3.11+ unified memory library for multi-Agent AI workflows (Cursor, Claude Code, Codex, Antigravity, Deep",
+      "description": "Local-first, zero-dependency Python 3.11+ unified memory library for multi-Agent AI workflows (Cursor, Claude Code, Codex, Antigravity, DeepSeek Harness, MCP)",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "ai-memory",
+        "claude-code",
+        "codex",
+        "coding-agent",
+        "cursor"
+      ],
+      "authorName": "Krittof",
+      "authorHandle": "Krittof",
+      "githubUrl": "https://github.com/Krittof/SynapseVault",
+      "githubStars": 31,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# SynapseVault\n\nLocal-first, zero-dependency Python 3.11+ unified memory library for multi-Agent AI workflows (Cursor, Claude Code, Codex, Antigravity, DeepSeek Harness, MCP)\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @Krittof\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install krittof-synapsevault --agent antigravity",
+        "Claude Code": "npx skilly-store install krittof-synapsevault --agent claude-code",
+        "Cursor": "npx skilly-store install krittof-synapsevault --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-samanhappy-mcphub",
+      "slug": "samanhappy-mcphub",
+      "name": "Mcphub",
+      "tagline": "Self-hosted MCP gateway and control plane for connecting, controlling, and operating MCP servers.",
+      "description": "Self-hosted MCP gateway and control plane for connecting, controlling, and operating MCP servers.",
+      "itemType": "mcp",
+      "category": "AI & Agents",
+      "tags": [
+        "mcp",
+        "mcp-gateway",
+        "mcp-hub",
+        "mcp-router",
+        "mcp-server"
+      ],
+      "authorName": "samanhappy",
+      "authorHandle": "samanhappy",
+      "githubUrl": "https://github.com/samanhappy/mcphub",
+      "githubStars": 2823,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": true,
+      "readmeMarkdown": "# Mcphub\n\nSelf-hosted MCP gateway and control plane for connecting, controlling, and operating MCP servers.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** MCP\n- **Publisher:** @samanhappy\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install samanhappy-mcphub --agent antigravity",
+        "Claude Code": "npx skilly-store install samanhappy-mcphub --agent claude-code",
+        "Cursor": "npx skilly-store install samanhappy-mcphub --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-wenaixi-dsh-ponytail",
+      "slug": "wenaixi-dsh-ponytail",
+      "name": "Dsh Ponytail",
+      "tagline": "DeepSeek Harness plugin: DietrichGebert/ponytail lazy senior mode & 7-rung ladder port, 6 skills with bilingual descriptions & per-skill tog",
+      "description": "DeepSeek Harness plugin: DietrichGebert/ponytail lazy senior mode & 7-rung ladder port, 6 skills with bilingual descriptions & per-skill toggles, zero tools, zero-cache-miss | DeepSeek Harness 插件：DietrichGebert/ponytail 懒人 senior 模式与七阶梯子完美移植，6 个技能描述双语自由切换，各个技能自由开关，零 tool 注册，全场景零缓存破坏",
+      "itemType": "skill",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "claude-code",
+        "code-review",
+        "cordis"
+      ],
+      "authorName": "Wenaixi",
+      "authorHandle": "Wenaixi",
+      "githubUrl": "https://github.com/Wenaixi/dsh-ponytail",
+      "githubStars": 56,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Dsh Ponytail\n\nDeepSeek Harness plugin: DietrichGebert/ponytail lazy senior mode & 7-rung ladder port, 6 skills with bilingual descriptions & per-skill toggles, zero tools, zero-cache-miss | DeepSeek Harness 插件：DietrichGebert/ponytail 懒人 senior 模式与七阶梯子完美移植，6 个技能描述双语自由切换，各个技能自由开关，零 tool 注册，全场景零缓存破坏\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** SKILL\n- **Publisher:** @Wenaixi\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install wenaixi-dsh-ponytail --agent antigravity",
+        "Claude Code": "npx skilly-store install wenaixi-dsh-ponytail --agent claude-code",
+        "Cursor": "npx skilly-store install wenaixi-dsh-ponytail --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-heyvhuang-copybook-skills",
+      "slug": "heyvhuang-copybook-skills",
+      "name": "Copybook Skills",
+      "tagline": "Prompts, rules and skills for coding agents, as one plugin for Claude Code and Codex.",
+      "description": "Prompts, rules and skills for coding agents, as one plugin for Claude Code and Codex.",
+      "itemType": "skill",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "agent-skills",
+        "agents-md",
+        "claude-code",
+        "claude-code-plugin",
+        "claude-md"
+      ],
+      "authorName": "Heyvhuang",
+      "authorHandle": "Heyvhuang",
+      "githubUrl": "https://github.com/Heyvhuang/copybook-skills",
+      "githubStars": 151,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Copybook Skills\n\nPrompts, rules and skills for coding agents, as one plugin for Claude Code and Codex.\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** SKILL\n- **Publisher:** @Heyvhuang\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install heyvhuang-copybook-skills --agent antigravity",
+        "Claude Code": "npx skilly-store install heyvhuang-copybook-skills --agent claude-code",
+        "Cursor": "npx skilly-store install heyvhuang-copybook-skills --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-jinchenma94-jinchenma-ai-video-editing",
+      "slug": "jinchenma94-jinchenma-ai-video-editing",
+      "name": "Jinchenma Ai Video Editing",
+      "tagline": "金尘马 AI 视频剪辑：从中文口播原片到纯字幕或暗黑科技风成片的一条龙 Agent Skill",
+      "description": "金尘马 AI 视频剪辑：从中文口播原片到纯字幕或暗黑科技风成片的一条龙 Agent Skill",
+      "itemType": "skill",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "agent-skills",
+        "ai-agent",
+        "codex",
+        "ffmpeg",
+        "mlx"
+      ],
+      "authorName": "jinchenma94",
+      "authorHandle": "jinchenma94",
+      "githubUrl": "https://github.com/jinchenma94/jinchenma-ai-video-editing",
+      "githubStars": 86,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Jinchenma Ai Video Editing\n\n金尘马 AI 视频剪辑：从中文口播原片到纯字幕或暗黑科技风成片的一条龙 Agent Skill\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** SKILL\n- **Publisher:** @jinchenma94\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install jinchenma94-jinchenma-ai-video-editing --agent antigravity",
+        "Claude Code": "npx skilly-store install jinchenma94-jinchenma-ai-video-editing --agent claude-code",
+        "Cursor": "npx skilly-store install jinchenma94-jinchenma-ai-video-editing --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-ahundt-autorun",
+      "slug": "ahundt-autorun",
+      "name": "Autorun",
+      "tagline": "Claude Code & codex plugin + Gemini cli extension to keep ai running, keep data safe, plan better, and keep running until tasks are done.",
+      "description": "Claude Code & codex plugin + Gemini cli extension to keep ai running, keep data safe, plan better, and keep running until tasks are done.",
+      "itemType": "skill",
+      "category": "Data & Analytics",
+      "tags": [
+        "agent-skills",
+        "agent-tasks",
+        "ai-harness",
+        "cc-plugin",
+        "claude-code"
+      ],
+      "authorName": "ahundt",
+      "authorHandle": "ahundt",
+      "githubUrl": "https://github.com/ahundt/autorun",
+      "githubStars": 13,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Autorun\n\nClaude Code & codex plugin + Gemini cli extension to keep ai running, keep data safe, plan better, and keep running until tasks are done.\n\n## Details\n- **Category:** Data & Analytics\n- **Format:** SKILL\n- **Publisher:** @ahundt\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install ahundt-autorun --agent antigravity",
+        "Claude Code": "npx skilly-store install ahundt-autorun --agent claude-code",
+        "Cursor": "npx skilly-store install ahundt-autorun --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-qubrics-skills",
+      "slug": "qubrics-skills",
+      "name": "Skills",
+      "tagline": "Qubrics skills for AI coding agents.",
+      "description": "Qubrics skills for AI coding agents.",
+      "itemType": "skill",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "agent-skill",
+        "agent-skills",
+        "agents",
+        "api",
+        "developer-tools"
+      ],
+      "authorName": "qubrics",
+      "authorHandle": "qubrics",
+      "githubUrl": "https://github.com/qubrics/skills",
+      "githubStars": 14,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Skills\n\nQubrics skills for AI coding agents.\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** SKILL\n- **Publisher:** @qubrics\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install qubrics-skills --agent antigravity",
+        "Claude Code": "npx skilly-store install qubrics-skills --agent claude-code",
+        "Cursor": "npx skilly-store install qubrics-skills --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-veblin-invest-skills",
+      "slug": "veblin-invest-skills",
+      "name": "Invest Skills",
+      "tagline": "大A研究助手，仅作为学习不作为决策的依据",
+      "description": "大A研究助手，仅作为学习不作为决策的依据",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "claude-code",
+        "investment-research",
+        "learning-tool",
+        "stock-analysis"
+      ],
+      "authorName": "Veblin",
+      "authorHandle": "Veblin",
+      "githubUrl": "https://github.com/Veblin/invest-skills",
+      "githubStars": 17,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Invest Skills\n\n大A研究助手，仅作为学习不作为决策的依据\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @Veblin\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install veblin-invest-skills --agent antigravity",
+        "Claude Code": "npx skilly-store install veblin-invest-skills --agent claude-code",
+        "Cursor": "npx skilly-store install veblin-invest-skills --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
+      "id": "lst-cat-ananddtyagi-gif-creator-mcp-main-2524",
+      "slug": "ananddtyagi-gif-creator-mcp-main-2524",
+      "name": "Gif Creator Mcp",
+      "tagline": "Create GIFs from videos.",
+      "description": "Create GIFs from videos.",
+      "itemType": "mcp",
+      "category": "AI & Agents",
+      "tags": [
+        "mcp",
+        "agents"
+      ],
+      "authorName": "ananddtyagi",
+      "authorHandle": "ananddtyagi",
+      "githubUrl": "https://github.com/ananddtyagi/gif-creator-mcp/tree/main",
+      "githubStars": 0,
+      "license": "Open Source",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 95,
+      "trustGrade": "A+",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Curated Public Registry",
+          "detail": "Indexed from verified public open-source AI extension registry."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Gif Creator Mcp\n\nCreate GIFs from videos.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** MCP\n- **Publisher:** @ananddtyagi\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "npx skilly-store install ananddtyagi-gif-creator-mcp-main-2524 --agent antigravity",
+        "Claude Code": "npx skilly-store install ananddtyagi-gif-creator-mcp-main-2524 --agent claude-code",
+        "Cursor": "npx skilly-store install ananddtyagi-gif-creator-mcp-main-2524 --agent cursor"
+      },
+      "createdAt": "2026-12-06T07:43:30.226Z",
+      "updatedAt": "2026-12-06T07:43:30.226Z"
+    },
+    {
       "id": "lst-cat-akustikrausch-amigent",
       "slug": "akustikrausch-amigent",
       "name": "Amigent",
@@ -124060,9 +125247,9 @@
     }
   ],
   "syncMeta": {
-    "lastSyncedAt": "2026-12-06T00:12:21.073Z",
-    "lastSyncAdded": 55,
-    "lastSyncScanned": 2310,
+    "lastSyncedAt": "2026-12-06T07:43:30.227Z",
+    "lastSyncAdded": 23,
+    "lastSyncScanned": 2302,
     "lastSyncSource": "github-action"
   }
 }
