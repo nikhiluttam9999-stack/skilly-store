@@ -3,7 +3,7 @@ import { getListingSummaries } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
 import { SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 const BASE_URL = SITE_URL;
 
