@@ -1,3 +1,4 @@
+import { buildVerifiedInstallCommandsMap } from "./install-commands";
 import { AgentTarget, ItemType, SecurityFlag } from "./types";
 
 export interface GitHubImportPreview {
@@ -333,20 +334,13 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
   if (/gemini/i.test(combinedText)) compatibleAgents.push("Gemini CLI");
   if (/codex/i.test(combinedText)) compatibleAgents.push("Codex");
 
-  const repoSlug = toSlug(repo) || "extension";
-  const installCommands: Record<string, string> =
-    itemType === "mcp"
-      ? {
-          Antigravity: `git clone https://github.com/${owner}/${repo}.git`,
-          "Claude Code": `claude mcp add ${repoSlug} -- git clone https://github.com/${owner}/${repo}.git`,
-          Cursor: `npx -y ${repo}`,
-        }
-      : {
-          Antigravity: `git clone https://github.com/${owner}/${repo}.git ~/.gemini/config/skills/${repoSlug}`,
-          "Claude Code": `npx skills add ${owner}/${repo} --agent claude-code`,
-          Cursor: `npx skills add ${owner}/${repo} --agent cursor`,
-          "Gemini CLI": `npx skills add ${owner}/${repo} --agent gemini-cli`,
-        };
+  const slug = toSlug(`${owner}-${repo}`) || "custom-extension";
+  const installCommands = buildVerifiedInstallCommandsMap({
+    slug,
+    itemType,
+    githubUrl: repoData.html_url || `https://github.com/${owner}/${repo}`,
+    compatibleAgents,
+  });
 
   return {
     name: displayName,

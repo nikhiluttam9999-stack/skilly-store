@@ -1,0 +1,32 @@
+{
+  "name": "skilly-store",
+  "version": "0.1.0",
+  "description": "CLI to inspect and install verified AI agent skills, MCP configs, and coding rules from Skilly Store.",
+  "type": "module",
+  "bin": {
+    "skilly-store": "./bin/skilly-store.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "ai-agents",
+    "skills",
+    "mcp",
+    "claude-code",
+    "antigravity",
+    "cursor",
+    "skilly-store"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nikhiluttam9999-stack/skilly-store.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://skilly-store.vercel.app",
+  "license": "MIT"
+}

@@ -3,6 +3,10 @@ import { getSessionUser } from "@/lib/auth";
 import { getListingBySlug, incrementInstallCount, recordTrafficEvent } from "@/lib/db";
 import { fetchAuthenticDocsFromGitHubUrl } from "@/lib/github";
 import {
+  buildVerifiedInstallCommand,
+  extractRealNpxPackage,
+} from "@/lib/install-commands";
+import {
   getCustomListingBySlugPersistent,
   recordQualifiedInstallCredit,
   saveCustomListingPersistent,
@@ -76,19 +80,38 @@ export async function GET(
 
   let payload = "";
   if (listing.itemType === "mcp") {
+    const realNpxPkg = extractRealNpxPackage(listing.installCommands);
+    const setupCmd = buildVerifiedInstallCommand({
+      agent: listing.compatibleAgents[0] || "Antigravity",
+      slug: listing.slug,
+      itemType: listing.itemType,
+      githubUrl: listing.githubUrl,
+      existingCommands: listing.installCommands,
+    });
+
     payload = JSON.stringify(
       {
         name: listing.name,
         slug: listing.slug,
         version: "1.0.0",
         publisher: listing.authorHandle,
+        sourceRepository: listing.githubUrl,
         compatibleAgents: listing.compatibleAgents,
-        mcpServers: {
-          [listing.slug]: {
-            command: "npx",
-            args: ["-y", `@skilly-store/${listing.slug}`],
-          },
-        },
+        installCommand: setupCmd,
+        mcpServers: realNpxPkg
+          ? {
+              [listing.slug]: {
+                command: "npx",
+                args: ["-y", realNpxPkg],
+              },
+            }
+          : {
+              [listing.slug]: {
+                command: "git",
+                args: ["clone", "--depth", "1", listing.githubUrl],
+                note: "Clone the verified GitHub repository above and follow its README to configure runtime command and environment variables.",
+              },
+            },
       },
       null,
       2
@@ -102,6 +125,13 @@ export async function GET(
       );
       if (remoteDocs) docs = remoteDocs;
     }
+    const terminalInstall = buildVerifiedInstallCommand({
+      agent: "Claude Code",
+      slug: listing.slug,
+      itemType: listing.itemType,
+      githubUrl: listing.githubUrl,
+      existingCommands: listing.installCommands,
+    });
     payload = `---
 name: ${safeFileSlug}
 title: "${escapeYamlStr(listing.name)}"
@@ -109,7 +139,11 @@ description: "${escapeYamlStr(listing.tagline)}"
 type: ${listing.itemType}
 publisher: ${listing.authorHandle}
 license: ${listing.license}
+repository: "${escapeYamlStr(listing.githubUrl)}"
 ---
+
+> **Verified Source:** ${listing.githubUrl}
+> **Local CLI Install:** \`${terminalInstall}\`
 
 ${docs}
 `;

@@ -64,6 +64,55 @@ function toSlug(input) {
     .slice(0, 64);
 }
 
+function buildInstallCommands(slug, itemType, githubUrl, agents) {
+  const cleanUrl = (githubUrl || "").trim().split(/[?#]/)[0];
+  const blob = cleanUrl.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i);
+  const tree = cleanUrl.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)(?:\/(.*))?$/i);
+  const root = cleanUrl.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+?)(?:\.git|\/.*)?$/i);
+  const target = blob ? { owner: blob[1], repo: blob[2], branch: blob[3], subPath: blob[4], kind: "blob" }
+    : tree ? { owner: tree[1], repo: tree[2], branch: tree[3], subPath: tree[4], kind: "tree" }
+    : root ? { owner: root[1], repo: root[2], kind: "repo" } : null;
+  if (!target) {
+    return { Antigravity: `curl -fsSL "https://skilly-store.vercel.app/api/items/${slug}/download" -o "${slug}.md"` };
+  }
+  const { owner, repo, branch = "main", subPath, kind } = target;
+  const repoSlug = repo.toLowerCase().replace(/[^a-z0-9._-]+/g, "-") || slug;
+  const cloneUrl = `https://github.com/${owner}/${repo}.git`;
+  const cmds = {};
+  for (const agent of agents) {
+    const a = agent.toLowerCase();
+    if (kind === "blob" && subPath) {
+      const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${subPath}`;
+      const fileName = subPath.split("/").pop() || `${repoSlug}.md`;
+      if (itemType === "skill") {
+        cmds[agent] = a.includes("antigravity")
+          ? `mkdir -p ~/.gemini/config/skills/${repoSlug} && curl -fsSL "${rawUrl}" -o ~/.gemini/config/skills/${repoSlug}/SKILL.md`
+          : `npx skills add ${owner}/${repo} --agent ${a.replace(/\s+/g, "-")}`;
+      } else {
+        const dir = a.includes("cursor") ? ".cursor/rules" : a.includes("antigravity") ? ".gemini/rules" : a.includes("windsurf") ? ".windsurf/rules" : ".claude/rules";
+        cmds[agent] = `mkdir -p ${dir} && curl -fsSL "${rawUrl}" -o "${dir}/${fileName}"`;
+      }
+    } else if (itemType === "mcp") {
+      cmds[agent] = `git clone --depth 1 ${cloneUrl} ~/.mcp-servers/${repoSlug}`;
+    } else if (itemType === "plugin") {
+      cmds[agent] = a.includes("antigravity")
+        ? `git clone --depth 1 ${cloneUrl} ~/.gemini/config/skills/${repoSlug}`
+        : a.includes("claude")
+          ? `git clone --depth 1 ${cloneUrl} ~/.claude/plugins/${repoSlug}`
+          : `git clone --depth 1 ${cloneUrl} .cursor/plugins/${repoSlug}`;
+    } else if (itemType === "artifact") {
+      cmds[agent] = a.includes("cursor")
+        ? `git clone --depth 1 ${cloneUrl} .cursor/rules/${repoSlug}`
+        : `git clone --depth 1 ${cloneUrl} ~/.gemini/config/skills/${repoSlug}`;
+    } else {
+      cmds[agent] = a.includes("antigravity")
+        ? `git clone --depth 1 ${cloneUrl} ~/.gemini/config/skills/${repoSlug}`
+        : `npx skills add ${owner}/${repo} --agent ${a.replace(/\s+/g, "-")}`;
+    }
+  }
+  return cmds;
+}
+
 function extractHeadingText(line) {
   const cleaned = cleanText(line.replace(/^#{1,4}\s+/, ""));
   return cleaned;
@@ -403,11 +452,7 @@ async function main() {
       readmeMarkdown:
         cand.readmeMarkdown ||
         `# ${cand.name}\n\n${cand.description}\n\n## Details\n- **Category:** ${cand.category}\n- **Format:** ${cand.itemType.toUpperCase()}\n- **Publisher:** @${cand.authorHandle}\n- **Compatible Tools:** ${cand.compatibleAgents.join(", ")}`,
-      installCommands: {
-        Antigravity: `npx skilly-store install ${slug} --agent antigravity`,
-        "Claude Code": `npx skilly-store install ${slug} --agent claude-code`,
-        Cursor: `npx skilly-store install ${slug} --agent cursor`,
-      },
+      installCommands: buildInstallCommands(slug, cand.itemType, cand.githubUrl, cand.compatibleAgents),
       createdAt: now,
       updatedAt: now,
     };

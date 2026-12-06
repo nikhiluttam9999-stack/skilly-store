@@ -163,9 +163,9 @@ Turn product changelogs, scripts, or markdown docs into narrated 60fps MP4 launc
 - 14 camera motion & parallax presets
 - Memory-safe parallel render script for Windows & macOS`,
       installCommands: {
-        Antigravity: "npx skilly-store install studioforge/cinematic-video-remotion-pack --target antigravity",
-        "Claude Code": "npx skilly-store install studioforge/cinematic-video-remotion-pack --target claude",
-        Cursor: "npx skilly-store install studioforge/cinematic-video-remotion-pack --target cursor",
+        Antigravity: "git clone --depth 1 https://github.com/remotion-dev/skills.git ~/.gemini/config/skills/remotion-skills",
+        "Claude Code": "npx skills add remotion-dev/skills --agent claude-code",
+        Cursor: "npx skills add remotion-dev/skills --agent cursor",
       },
       createdAt: "2026-11-01T11:30:00Z",
       updatedAt: "2026-11-29T09:00:00Z",
@@ -211,7 +211,7 @@ Generate architectural scenes, interactive product teardowns, and WebGL heroes f
 - Physically-based atmosphere, soft shadows, and bloom post-processing
 - Responsive mobile quality-tier fallback`,
       installCommands: {
-        Antigravity: "npx skilly-store install open3d/threejs-procedural-3d-studio --target antigravity",
+        Antigravity: "git clone --depth 1 https://github.com/mrdoob/three.js.git ~/.gemini/config/skills/threejs-studio",
         "Claude Code": "npx skills add open3d/threejs-studio --agent claude-code",
         Cursor: "npx skills add open3d/threejs-studio --agent cursor",
       },
@@ -311,7 +311,7 @@ Structured \`SKILL.md\` pack for creators and marketing teams.
 2. **Channel Audit:** Packaging consistency and audience persona alignment.
 3. **Competitor Gap Analysis:** Outlier video breakdown.`,
       installCommands: {
-        Antigravity: "npx skilly-store install creatorstack/youtube-seo-growth-auditor --target antigravity",
+        Antigravity: "git clone --depth 1 https://github.com/creatorstack/youtube-seo-skill.git ~/.gemini/config/skills/youtube-seo-skill",
         "Claude Code": "npx skills add creatorstack/youtube-seo-skill --agent claude-code",
         "Gemini CLI": "npx skills add creatorstack/youtube-seo-skill --agent gemini-cli",
       },
@@ -359,8 +359,8 @@ Stop rebuilding billing webhooks and auth middleware from scratch.
 - \`multi-tenant-rls.sql\` schema blueprint
 - \`launch-qa-workflow.md\` pre-flight checklist`,
       installCommands: {
-        Antigravity: "npx skilly-store install indieship/production-saas-launch-blueprint --target antigravity",
-        Cursor: "npx skilly-store install indieship/production-saas-launch-blueprint --target cursor",
+        Antigravity: "git clone --depth 1 https://github.com/indieship/saas-launch-artifacts.git ~/.gemini/config/skills/saas-launch-artifacts",
+        Cursor: "git clone --depth 1 https://github.com/indieship/saas-launch-artifacts.git .cursor/rules/saas-launch-artifacts",
       },
       createdAt: "2026-11-12T10:15:00Z",
       updatedAt: "2026-11-24T09:30:00Z",
@@ -406,7 +406,7 @@ Protect your local machine and repos when running autonomous coding agents.
 - Flags \`curl | bash\` and recursive deletes outside project root
 - Logs every blocked action for review`,
       installCommands: {
-        Antigravity: "npx skilly-store install shieldai/agent-security-guardrails-plugin --target antigravity",
+        Antigravity: "git clone --depth 1 https://github.com/shieldai/agent-guardrails.git ~/.gemini/config/skills/agent-guardrails",
         "Claude Code": "npx skills add shieldai/agent-guardrails --agent claude-code",
         Cursor: "npx skills add shieldai/agent-guardrails --agent cursor",
       },

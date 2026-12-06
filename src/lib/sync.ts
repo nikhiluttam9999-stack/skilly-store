@@ -1,5 +1,6 @@
 import { mergeSyncedListings } from "./db";
 import { scanSecurityContent } from "./github";
+import { buildVerifiedInstallCommandsMap } from "./install-commands";
 import { AgentTarget, ItemType, Listing, SyncMeta } from "./types";
 
 function normalizeCategory(rawText: string, itemType: ItemType): string {
@@ -57,10 +58,63 @@ interface GitHubRepoItem {
   name: string;
   description: string | null;
   html_url: string;
+  default_branch?: string;
   stargazers_count: number;
   topics?: string[];
   owner?: { login?: string };
   license?: { spdx_id?: string };
+}
+
+async function rawExists(
+  owner: string,
+  repo: string,
+  branch: string,
+  filePath: string
+): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${filePath}`,
+      { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(3500) }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function isGenuineExtensionRepo(
+  r: GitHubRepoItem,
+  itemType: ItemType
+): Promise<boolean> {
+  const [owner, repo] = r.full_name.split("/");
+  if (!owner || !repo) return false;
+  const branch = r.default_branch || "main";
+  const text = `${r.name} ${r.description || ""} ${(r.topics || []).join(" ")}`.toLowerCase();
+
+  // Reject generic consumer full-stack web apps unless they have an explicit extension manifest
+  const looksLikeExtensionText =
+    itemType === "mcp"
+      ? /\bmcp\b|model context protocol|mcp server/.test(text)
+      : itemType === "plugin"
+        ? /claude-code|plugin|hook|skills|agent/.test(text)
+        : /skill|skills|cursorrules|agent/.test(text);
+
+  const probeFiles =
+    itemType === "mcp"
+      ? ["mcp.json", ".mcp.json", "package.json", "pyproject.toml"]
+      : itemType === "plugin"
+        ? ["plugin.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "SKILL.md"]
+        : itemType === "artifact"
+          ? [".cursorrules", ".cursor/rules", "SKILL.md"]
+          : ["SKILL.md", ".claude-plugin/marketplace.json", "skills/README.md", "package.json"];
+
+  const checks = await Promise.all(
+    probeFiles.map((f) => rawExists(owner, repo, branch, f))
+  );
+  if (checks.some(Boolean)) {
+    return looksLikeExtensionText || checks[0] || checks[1];
+  }
+  return false;
 }
 
 async function searchGitHubRepos(
@@ -71,7 +125,7 @@ async function searchGitHubRepos(
 ): Promise<Listing[]> {
   const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(
     query
-  )}&sort=${sort}&order=desc&per_page=50`;
+  )}&sort=${sort}&order=desc&per_page=30`;
 
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
@@ -90,13 +144,20 @@ async function searchGitHubRepos(
 
   const data = (await res.json()) as { items?: GitHubRepoItem[] };
   const now = new Date().toISOString();
+  const candidates = (data.items || []).filter(
+    (r) => r.description && r.description.length >= 20 && (r.stargazers_count || 0) >= 5
+  );
+
+  const verifiedFlags = await Promise.all(
+    candidates.map((r) => isGenuineExtensionRepo(r, itemType))
+  );
+
   const results: Listing[] = [];
+  for (let i = 0; i < candidates.length; i++) {
+    if (!verifiedFlags[i]) continue;
+    const r = candidates[i];
 
-  for (const r of data.items || []) {
-    if (!r.description || r.description.length < 20) continue;
-    if ((r.stargazers_count || 0) < 5) continue;
-
-    const desc = cleanDescription(r.description);
+    const desc = cleanDescription(r.description || "");
     if (desc.length < 20) continue;
 
     const owner = r.owner?.login || r.full_name.split("/")[0] || "community";
@@ -137,11 +198,12 @@ async function searchGitHubRepos(
       isFeatured: false,
       isVerified: (r.stargazers_count || 0) >= 500,
       readmeMarkdown: `# ${displayName}\n\n${desc}\n\n## Details\n- **Category:** ${category}\n- **Format:** ${itemType.toUpperCase()}\n- **Publisher:** @${owner}\n- **Compatible Tools:** ${compatibleAgents.join(", ")}`,
-      installCommands: {
-        Antigravity: `npx skilly-store install ${slug} --agent antigravity`,
-        "Claude Code": `npx skilly-store install ${slug} --agent claude-code`,
-        Cursor: `npx skilly-store install ${slug} --agent cursor`,
-      },
+      installCommands: buildVerifiedInstallCommandsMap({
+        slug,
+        itemType,
+        githubUrl: r.html_url,
+        compatibleAgents,
+      }),
       createdAt: now,
       updatedAt: now,
     });
