@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { createListing, getAllListings } from "@/lib/db";
-import { scanSecurityContent } from "@/lib/github";
+import { parseGitHubSlug } from "@/lib/github";
+import { buildVerifiedInstallCommandsMap } from "@/lib/install-commands";
 import {
   listCustomListingsPersistent,
   registerSubmitClaim,
   saveCustomListingPersistent,
 } from "@/lib/monetization";
+import { scanExtensionContent } from "@/lib/security-scanner";
+import { isListingBlockedPersistent, listBlockedKeys } from "@/lib/store-redis-ext";
 import { AgentTarget, ItemType, PricingModel } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
@@ -19,9 +22,21 @@ export async function GET(req: NextRequest) {
   const summaryOnly = searchParams.get("summary") === "1";
 
   const base = getAllListings();
-  const custom = await listCustomListingsPersistent();
+  const [custom, blocked] = await Promise.all([
+    listCustomListingsPersistent(),
+    listBlockedKeys(),
+  ]);
   const seen = new Set(base.map((b) => b.slug));
-  let items = [...custom.filter((c) => !seen.has(c.slug)), ...base];
+  let items = [...custom.filter((c) => !seen.has(c.slug)), ...base].filter((l) => {
+    if (blocked.has(`slug:${l.slug.toLowerCase()}`)) return false;
+    if (
+      l.githubUrl &&
+      blocked.has(`repo:${l.githubUrl.trim().toLowerCase().replace(/\/+$/, "")}`)
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   if (type !== "all") {
     items = items.filter((l) => l.itemType === type);
@@ -108,25 +123,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const scan = scanSecurityContent(
-      `${body.readmeMarkdown || ""}\n${body.description || ""}`
-    );
-    const clientTrustScore =
-      typeof body.trustScore === "number" && Number.isFinite(body.trustScore)
-        ? body.trustScore
-        : null;
-    const useClientScan =
-      clientTrustScore !== null &&
-      clientTrustScore <= scan.trustScore &&
-      Array.isArray(body.securityFlags) &&
-      (body.trustGrade === "A+" ||
-        body.trustGrade === "A" ||
-        body.trustGrade === "B" ||
-        body.trustGrade === "C");
-
-    const pricingModel: PricingModel = body.pricingModel || "free";
-    const priceUsd =
-      pricingModel === "free" ? 0 : Math.max(1, Number(body.priceUsd || 9));
+    const parsedGh = parseGitHubSlug(String(body.githubUrl));
+    if (!parsedGh) {
+      return NextResponse.json(
+        {
+          error:
+            "A valid public GitHub repository URL is required (https://github.com/owner/repo).",
+        },
+        { status: 400 }
+      );
+    }
+    const cleanGithubUrl = `https://github.com/${parsedGh.owner}/${parsedGh.repo}`;
 
     const itemType: ItemType = VALID_ITEM_TYPES.has(body.itemType)
       ? (body.itemType as ItemType)
@@ -139,49 +146,74 @@ export async function POST(req: NextRequest) {
       .slice(0, 64);
     const slug = rawSlug || "custom-extension";
 
+    if (await isListingBlockedPersistent(slug, cleanGithubUrl)) {
+      return NextResponse.json(
+        { error: "This repository has opted out or been removed via takedown." },
+        { status: 403 }
+      );
+    }
+
+    const readmeText = String(
+      body.readmeMarkdown || `# ${body.name}\n\n${body.description || ""}`
+    );
+    const scan = scanExtensionContent({
+      files: [{ path: itemType === "skill" ? "SKILL.md" : "README.md", content: readmeText }],
+      metadataText: String(body.description || ""),
+      auditDepth: readmeText.length >= 200 ? "manifest-scan" : "metadata-only",
+    });
+
+    const pricingModel: PricingModel = "free";
+    const priceUsd = 0;
+
     const validAgents = Array.isArray(body.compatibleAgents)
       ? body.compatibleAgents.filter((a: unknown): a is AgentTarget =>
           typeof a === "string" && VALID_AGENTS.has(a as AgentTarget)
         )
       : [];
+    const compatibleAgents: AgentTarget[] =
+      validAgents.length > 0
+        ? validAgents
+        : ["Antigravity", "Claude Code", "Cursor"];
+
+    const verifiedCommands = buildVerifiedInstallCommandsMap({
+      slug,
+      itemType,
+      githubUrl: cleanGithubUrl,
+      compatibleAgents,
+    });
 
     const created = createListing({
       slug,
-      name: String(body.name).trim(),
+      name: String(body.name).trim().slice(0, 80),
       tagline: String(body.tagline || body.description || "").slice(0, 120),
-      description: String(body.description || body.tagline || ""),
+      description: String(body.description || body.tagline || "").slice(0, 2000),
       itemType,
-      category: String(body.category || "Workflows & Productivity"),
+      category: String(body.category || "Workflows & Productivity").slice(0, 64),
       tags: Array.isArray(body.tags)
-        ? body.tags.map((t: unknown) => String(t).trim()).filter(Boolean)
+        ? body.tags.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 8)
         : String(body.tags || "ai,agent")
             .split(",")
             .map((s) => s.trim())
-            .filter(Boolean),
-      authorName: String(body.authorName || body.authorHandle || "Community Creator"),
-      authorHandle: String(body.authorHandle || "creator"),
-      githubUrl: String(body.githubUrl).trim(),
-      githubStars: Math.max(0, Number(body.githubStars) || 0),
-      license: String(body.license || "MIT"),
-      compatibleAgents:
-        validAgents.length > 0
-          ? validAgents
-          : ["Antigravity", "Claude Code", "Cursor"],
+            .filter(Boolean)
+            .slice(0, 8),
+      authorName: String(body.authorName || parsedGh.owner || "Community Creator").slice(0, 80),
+      authorHandle: parsedGh.owner,
+      githubUrl: cleanGithubUrl,
+      githubStars: 0,
+      license:
+        typeof body.license === "string" && body.license.trim()
+          ? body.license.trim().slice(0, 64)
+          : "Unspecified — Check Repository",
+      compatibleAgents,
       pricingModel,
       priceUsd,
-      trustScore: useClientScan ? clientTrustScore : scan.trustScore,
-      trustGrade: useClientScan ? body.trustGrade : scan.trustGrade,
-      securityFlags: useClientScan ? body.securityFlags : scan.securityFlags,
+      trustScore: scan.trustScore,
+      trustGrade: scan.trustGrade,
+      securityFlags: scan.securityFlags,
       isFeatured: false,
       isVerified: false,
-      readmeMarkdown: String(
-        body.readmeMarkdown || `# ${body.name}\n\n${body.description || ""}`
-      ),
-      installCommands: body.installCommands || {
-        Antigravity: `git clone ${body.githubUrl}`,
-        "Claude Code": `npx skills add ${body.authorHandle || "repo"}/${slug} --agent claude-code`,
-        Cursor: `npx skills add ${body.authorHandle || "repo"}/${slug} --agent cursor`,
-      },
+      readmeMarkdown: readmeText.slice(0, 24000),
+      installCommands: verifiedCommands,
     });
 
     await saveCustomListingPersistent(created);

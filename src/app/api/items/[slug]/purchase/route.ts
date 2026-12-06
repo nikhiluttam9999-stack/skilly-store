@@ -1,15 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
-import { recordPurchase } from "@/lib/db";
+import { NextResponse } from "next/server";
 
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ slug: string }> }
-) {
-  const { slug } = await context.params;
-  const body = await req.json().catch(() => ({}));
-  const result = recordPurchase(slug, String(body.email || "dev@agentstore.local"));
-  if (!result) {
-    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
-  }
-  return NextResponse.json(result, { status: 201 });
+export async function POST() {
+  return NextResponse.json(
+    {
+      error:
+        "Direct paid checkout is disabled pending Merchant-of-Record (Stripe Connect / Polar) onboarding. All listed extensions are currently free.",
+    },
+    { status: 403 }
+  );
 }

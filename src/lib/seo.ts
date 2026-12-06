@@ -8,6 +8,14 @@ export const GITHUB_REPO_URL = "https://github.com/nikhiluttam9999-stack/skilly-
 export const NPM_PACKAGE_URL = "https://www.npmjs.com/package/skilly-store";
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@vidbuddy";
 
+export function slugifySegment(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 /**
  * Safely serializes JSON-LD so embedded `<` characters can never break out of
  * a `<script type="application/ld+json">` tag.
@@ -19,42 +27,24 @@ export function serializeJsonLd(data: unknown): string {
 export function buildOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": ["Organization", "EducationalOrganization"],
-    name: "LUPIX AI",
-    alternateName: ["Skilly Store", "skilly-store"],
+    "@type": "Organization",
+    name: "Skilly Store",
+    alternateName: ["skilly-store", "Skilly Store Registry"],
     url: SITE_URL,
     logo: `${SITE_URL}/icon`,
-    email: "info.lupixai@gmail.com",
-    telephone: "+91-7985175413",
     foundingDate: "2026",
-    disambiguatingDescription:
-      "LUPIX AI operates Skilly Store (skilly-store.vercel.app), an open-source directory and npm CLI for AI coding agent skills, MCP servers, and IDE plugins—unrelated to local home-service apps.",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Kanpur",
-      addressRegion: "Uttar Pradesh",
-      addressCountry: "IN",
+    description:
+      "Cross-agent security scanner, discovery registry, and CLI (npx skilly-store) for AI coding agent skills (SKILL.md), MCP servers, plugins, and team allowlists.",
+    parentOrganization: {
+      "@type": "Organization",
+      name: "LUPIX AI",
+      url: LUPIX_WEBSITE_URL,
     },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 26.4499,
-      longitude: 80.3319,
-    },
-    areaServed: [
-      { "@type": "City", name: "Kanpur" },
-      { "@type": "State", name: "Uttar Pradesh" },
-      { "@type": "Country", name: "India" },
-      { "@type": "Place", name: "Worldwide" },
-    ],
-    founder: [
-      { "@type": "Person", name: "Er. Nikhil Uttam", jobTitle: "Founder & Lead Instructor" },
-      { "@type": "Person", name: "Er. Tarun Srivastava", jobTitle: "Co-Founder & AI Engineer" },
-    ],
     sameAs: [
-      LUPIX_WEBSITE_URL,
-      LUPIX_LINKEDIN_URL,
       GITHUB_REPO_URL,
       NPM_PACKAGE_URL,
+      LUPIX_WEBSITE_URL,
+      LUPIX_LINKEDIN_URL,
       YOUTUBE_CHANNEL_URL,
       `${SITE_URL}/company`,
     ],
@@ -66,16 +56,16 @@ export function buildWebSiteJsonLd(totalCount = 2524) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Skilly Store",
-    alternateName: ["skilly-store", "Skilly Store by LUPIX AI", "skilly-store.vercel.app"],
+    alternateName: ["skilly-store", "skilly-store.vercel.app"],
     url: SITE_URL,
     inLanguage: "en",
-    description: `Security-checked marketplace and CLI (npx skilly-store) indexing ${totalCount.toLocaleString()}+ AI coding agent skills (SKILL.md), MCP servers, IDE plugins, and coding rules.`,
+    description: `Agent-agnostic security registry and CLI (npx skilly-store) indexing ${totalCount.toLocaleString()}+ AI coding agent skills (SKILL.md), MCP servers, IDE plugins, and team policies.`,
     publisher: {
       "@type": "Organization",
-      name: "LUPIX AI",
-      url: LUPIX_WEBSITE_URL,
+      name: "Skilly Store",
+      url: SITE_URL,
     },
-    sameAs: [GITHUB_REPO_URL, NPM_PACKAGE_URL, LUPIX_WEBSITE_URL],
+    sameAs: [GITHUB_REPO_URL, NPM_PACKAGE_URL],
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -92,21 +82,19 @@ export function buildSoftwareCatalogJsonLd(totalCount = 2524) {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Skilly Store",
-    alternateName: "skilly-store CLI & Web Directory",
+    alternateName: "skilly-store CLI & Agent Registry",
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Windows, macOS, Linux, Web, Android, iOS",
-    softwareVersion: "0.1.0",
+    softwareVersion: "0.1.2",
     url: SITE_URL,
     downloadUrl: NPM_PACKAGE_URL,
     installUrl: NPM_PACKAGE_URL,
     codeRepository: GITHUB_REPO_URL,
-    description: `Browse and install ${totalCount.toLocaleString()}+ static-scanned AI agent skills (SKILL.md), MCP servers, and coding artifacts for Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf via skilly-store.vercel.app or npx skilly-store.`,
-    disambiguatingDescription:
-      "Developer software marketplace and npm CLI package (skilly-store) for AI coding agents by LUPIX AI. Not a local services marketplace or skills-store.",
+    description: `Browse, security-scan, and install ${totalCount.toLocaleString()}+ AI coding agent skills (SKILL.md), MCP servers, and coding rules across Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf via npx skilly-store.`,
     author: {
       "@type": "Organization",
-      name: "LUPIX AI",
-      url: LUPIX_WEBSITE_URL,
+      name: "Skilly Store",
+      url: SITE_URL,
     },
     offers: {
       "@type": "Offer",

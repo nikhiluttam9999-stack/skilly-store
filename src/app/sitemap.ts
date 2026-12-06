@@ -1,11 +1,19 @@
 import type { MetadataRoute } from "next";
-import { getListingSummaries } from "@/lib/db";
+import { getAllListings } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, slugifySegment } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 const BASE_URL = SITE_URL;
+const AGENT_SLUGS = [
+  "antigravity",
+  "claude-code",
+  "cursor",
+  "gemini-cli",
+  "codex",
+  "windsurf",
+];
 
 function parseDate(value?: string): Date {
   if (!value) return new Date();
@@ -14,64 +22,30 @@ function parseDate(value?: string): Date {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const listings = getListingSummaries();
+  const listings = getAllListings();
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${BASE_URL}/`,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${BASE_URL}/guides`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${BASE_URL}/company`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
+    { url: `${BASE_URL}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${BASE_URL}/teams`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${BASE_URL}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${BASE_URL}/company`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     ...GUIDES.map((g) => ({
       url: `${BASE_URL}/guides/${encodeURIComponent(g.slug)}`,
       lastModified: parseDate(g.updatedAt || g.publishedAt),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     })),
-    {
-      url: `${BASE_URL}/creator`,
+    ...AGENT_SLUGS.map((a) => ({
+      url: `${BASE_URL}/agent/${a}`,
       lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/submit`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/login`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${BASE_URL}/privacy`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
-    {
-      url: `${BASE_URL}/terms`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
+    { url: `${BASE_URL}/creator`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${BASE_URL}/submit`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${BASE_URL}/privacy`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${BASE_URL}/terms`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
   ];
 
   const categoryLastMod = new Map<string, Date>();
@@ -85,18 +59,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  const categoryRoutes: MetadataRoute.Sitemap = Array.from(
-    categoryLastMod.entries()
-  )
+  const categoryRoutes: MetadataRoute.Sitemap = Array.from(categoryLastMod.entries())
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([category, lastModified]) => ({
-      url: `${BASE_URL}/?category=${encodeURIComponent(category)}`,
+      url: `${BASE_URL}/category/${slugifySegment(category)}`,
       lastModified,
       changeFrequency: "daily",
       priority: 0.85,
     }));
 
-  const listingRoutes: MetadataRoute.Sitemap = listings.map((item) => ({
+  // Index only substantive pages in sitemap.xml to prevent thin-content penalties
+  const richListings = listings.filter(
+    (item) =>
+      item.isFeatured ||
+      item.githubStars >= 500 ||
+      (item.readmeMarkdown || "").length >= 600
+  );
+
+  const listingRoutes: MetadataRoute.Sitemap = richListings.map((item) => ({
     url: `${BASE_URL}/items/${encodeURIComponent(item.slug)}`,
     lastModified: parseDate(item.updatedAt || item.createdAt),
     changeFrequency: "weekly",

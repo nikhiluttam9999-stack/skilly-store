@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { getClientIp, getSessionUser } from "@/lib/auth";
 import {
   getPersistentAdSlots,
   trackPersistentAdEvent,
   updatePersistentAdSlot,
 } from "@/lib/monetization";
+import { checkAuthRateLimit } from "@/lib/user-store";
 
 export async function GET() {
   const slots = await getPersistentAdSlots();
@@ -16,7 +17,21 @@ export async function POST(req: NextRequest) {
   if (!body || !body.id || (body.event !== "impression" && body.event !== "click")) {
     return NextResponse.json({ error: "Invalid ad event" }, { status: 400 });
   }
-  const slot = await trackPersistentAdEvent(String(body.id), body.event);
+
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("host");
+  if (origin && host && !origin.includes(host)) {
+    return NextResponse.json({ error: "Cross-origin ad event rejected" }, { status: 403 });
+  }
+
+  const ip = getClientIp(req);
+  const slotId = String(body.id).slice(0, 64);
+  const limit = await checkAuthRateLimit(`ad:${ip}:${slotId}:${body.event}`, 6, 300);
+  if (!limit.allowed) {
+    return NextResponse.json({ ok: true, throttled: true });
+  }
+
+  const slot = await trackPersistentAdEvent(slotId, body.event);
   if (!slot) {
     return NextResponse.json({ error: "Slot not found" }, { status: 404 });
   }

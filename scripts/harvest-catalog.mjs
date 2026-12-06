@@ -415,7 +415,29 @@ async function main() {
 
     const enriched = ghMetaByRepo.get(cand.uniqueKey);
     const stars = cand.githubStars || enriched?.githubStars || 0;
-    const license = enriched?.license || cand.license || "Open Source";
+    const rawLicense = enriched?.license || cand.license || "";
+    const license =
+      rawLicense && rawLicense.toLowerCase() !== "open source"
+        ? rawLicense
+        : "Unspecified — Check Repository";
+    const hasRichReadme = Boolean(cand.readmeMarkdown && cand.readmeMarkdown.length >= 600);
+    const trustScore = hasRichReadme ? (stars >= 500 ? 92 : 88) : 82;
+    const trustGrade = trustScore >= 90 ? "A+" : trustScore >= 85 ? "A" : "B";
+    const securityFlags = hasRichReadme
+      ? [
+          {
+            severity: "info",
+            rule: "Indexed Registry Manifest",
+            detail: "Public registry listing with documentation parsed; automated deep scan pending.",
+          },
+        ]
+      : [
+          {
+            severity: "info",
+            rule: "Metadata-Only Audit",
+            detail: "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan.",
+          },
+        ];
 
     const now = new Date().toISOString();
     const record = {
@@ -435,15 +457,9 @@ async function main() {
       compatibleAgents: cand.compatibleAgents,
       pricingModel: "free",
       priceUsd: 0,
-      trustScore: 95,
-      trustGrade: "A+",
-      securityFlags: [
-        {
-          severity: "info",
-          rule: "Curated Public Registry",
-          detail: "Indexed from verified public open-source AI extension registry.",
-        },
-      ],
+      trustScore,
+      trustGrade,
+      securityFlags,
       installCount: 0,
       ratingAvg: 5.0,
       ratingCount: 0,

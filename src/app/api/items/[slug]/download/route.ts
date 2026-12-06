@@ -11,6 +11,10 @@ import {
   recordQualifiedInstallCredit,
   saveCustomListingPersistent,
 } from "@/lib/monetization";
+import {
+  incrementPersistentInstallCount,
+  isListingBlockedPersistent,
+} from "@/lib/store-redis-ext";
 
 export async function GET(
   req: NextRequest,
@@ -18,19 +22,6 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const user = await getSessionUser();
-  if (!user) {
-    const accept = req.headers.get("accept") || "";
-    if (accept.includes("text/html")) {
-      return NextResponse.redirect(
-        new URL(`/login?next=${encodeURIComponent(`/items/${slug}`)}`, req.url)
-      );
-    }
-    return NextResponse.json(
-      { error: "Sign in required to download extensions." },
-      { status: 401 }
-    );
-  }
-
   const { searchParams } = new URL(req.url);
   const track = searchParams.get("track") !== "0";
 
@@ -41,12 +32,13 @@ export async function GET(
     listing = await getCustomListingBySlugPersistent(slug);
     isCustom = Boolean(listing);
   }
-  if (!listing) {
+  if (!listing || (await isListingBlockedPersistent(slug, listing.githubUrl))) {
     return NextResponse.json({ error: "Extension not found" }, { status: 404 });
   }
 
   if (track) {
     incrementInstallCount(slug);
+    await incrementPersistentInstallCount(slug);
     if (isCustom) {
       await saveCustomListingPersistent({
         ...listing,
@@ -59,11 +51,13 @@ export async function GET(
       slug,
       referrer: "Direct",
     });
-    await recordQualifiedInstallCredit({
-      slug: listing.slug,
-      listingName: listing.name,
-      actorEmail: user.email,
-    });
+    if (user) {
+      await recordQualifiedInstallCredit({
+        slug: listing.slug,
+        listingName: listing.name,
+        actorEmail: user.email,
+      });
+    }
   }
 
   const safeFileSlug = listing.slug.replace(/[^a-zA-Z0-9._-]/g, "-") || "extension";

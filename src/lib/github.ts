@@ -1,4 +1,5 @@
 import { buildVerifiedInstallCommandsMap } from "./install-commands";
+import { scanExtensionContent } from "./security-scanner";
 import { AgentTarget, ItemType, SecurityFlag } from "./types";
 
 export interface GitHubImportPreview {
@@ -68,78 +69,23 @@ export function parseGitHubSlug(input: string): { owner: string; repo: string } 
   return null;
 }
 
-export function scanSecurityContent(text: string): {
+export function scanSecurityContent(
+  text: string,
+  auditDepth: "deep-scan" | "manifest-scan" | "metadata-only" = "manifest-scan"
+): {
   trustScore: number;
   trustGrade: "A+" | "A" | "B" | "C";
   securityFlags: SecurityFlag[];
 } {
-  const flags: SecurityFlag[] = [];
-  let score = 98;
-
-  const rules: Array<{
-    regex: RegExp;
-    severity: "info" | "warn" | "high";
-    penalty: number;
-    rule: string;
-    detail: string;
-  }> = [
-    {
-      regex: /curl\s+[^|\n]*\|\s*(ba)?sh|wget\s+[^|\n]*\|\s*(ba)?sh/i,
-      severity: "high",
-      penalty: 22,
-      rule: "Remote Pipe-to-Shell Installer",
-      detail: "Contains curl/wget piped directly into a shell. Review script before running.",
-    },
-    {
-      regex: /rm\s+-rf\s+[\/~]/i,
-      severity: "high",
-      penalty: 20,
-      rule: "Broad Recursive Delete",
-      detail: "Detected `rm -rf` targeting root or home paths.",
-    },
-    {
-      regex: /\beval\s*\(|new\s+Function\s*\(/i,
-      severity: "warn",
-      penalty: 10,
-      rule: "Dynamic Code Evaluation",
-      detail: "Uses dynamic code evaluation (`eval` or `Function`).",
-    },
-    {
-      regex: /child_process|subprocess\.(run|Popen)|execSync\(/i,
-      severity: "warn",
-      penalty: 6,
-      rule: "Local Shell Execution",
-      detail: "Invokes local OS shell subprocesses; verify command arguments.",
-    },
-    {
-      regex: /process\.env|os\.environ|\.env\b/i,
-      severity: "info",
-      penalty: 2,
-      rule: "Environment Variable Access",
-      detail: "References environment variables (standard for API keys / tokens).",
-    },
-  ];
-
-  for (const r of rules) {
-    if (r.regex.test(text)) {
-      flags.push({ severity: r.severity, rule: r.rule, detail: r.detail });
-      score -= r.penalty;
-    }
-  }
-
-  if (flags.length === 0) {
-    flags.push({
-      severity: "info",
-      rule: "Clean Static Scan",
-      detail: "No risky shell pipes, dynamic evals, or destructive filesystem commands detected.",
-    });
-  }
-
-  const clamped = Math.max(40, Math.min(100, score));
-  const trustGrade =
-    clamped >= 95 ? "A+" : clamped >= 85 ? "A" : clamped >= 70 ? "B" : "C";
-
-  return { trustScore: clamped, trustGrade, securityFlags: flags };
+  const res = scanExtensionContent({
+    files: text ? [{ path: "SKILL.md", content: text }] : [],
+    auditDepth,
+  });
+  return {
+    trustScore: res.trustScore,
+    trustGrade: res.trustGrade,
+    securityFlags: res.securityFlags,
+  };
 }
 
 function parseFrontmatter(md: string): Record<string, string> {
@@ -287,12 +233,15 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
   const repoData = await repoRes.json();
   const branch = repoData.default_branch || "main";
 
-  const [readme, skillMd, pluginJson, mcpJson, dotMcpJson] = await Promise.all([
+  const [readme, skillMd, pluginJson, mcpJson, dotMcpJson, packageJson, pyprojectToml, dockerfile] = await Promise.all([
     fetchRawFile(owner, repo, branch, "README.md"),
     fetchRawFile(owner, repo, branch, "SKILL.md"),
     fetchRawFile(owner, repo, branch, "plugin.json"),
     fetchRawFile(owner, repo, branch, "mcp.json"),
     fetchRawFile(owner, repo, branch, ".mcp.json"),
+    fetchRawFile(owner, repo, branch, "package.json"),
+    fetchRawFile(owner, repo, branch, "pyproject.toml"),
+    fetchRawFile(owner, repo, branch, "Dockerfile"),
   ]);
 
   const detectedFiles: string[] = [];
@@ -301,6 +250,9 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
   if (pluginJson) detectedFiles.push("plugin.json");
   if (mcpJson) detectedFiles.push("mcp.json");
   if (dotMcpJson) detectedFiles.push(".mcp.json");
+  if (packageJson) detectedFiles.push("package.json");
+  if (pyprojectToml) detectedFiles.push("pyproject.toml");
+  if (dockerfile) detectedFiles.push("Dockerfile");
 
   let itemType: ItemType = "artifact";
   if (pluginJson) itemType = "plugin";
@@ -318,14 +270,22 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
     (skillMeta.description || repoData.description || "").trim() ||
     `Open-source ${itemType} imported from ${owner}/${repo}.`;
 
-  const combinedText = [
-    readme || "",
-    skillMd || "",
-    pluginJson || "",
-    mcpJson || "",
-    dotMcpJson || "",
-  ].join("\n");
-  const scan = scanSecurityContent(combinedText);
+  const scannedFiles = [
+    ...(readme ? [{ path: "README.md", content: readme }] : []),
+    ...(skillMd ? [{ path: "SKILL.md", content: skillMd }] : []),
+    ...(pluginJson ? [{ path: "plugin.json", content: pluginJson }] : []),
+    ...(mcpJson ? [{ path: "mcp.json", content: mcpJson }] : []),
+    ...(dotMcpJson ? [{ path: ".mcp.json", content: dotMcpJson }] : []),
+    ...(packageJson ? [{ path: "package.json", content: packageJson }] : []),
+    ...(pyprojectToml ? [{ path: "pyproject.toml", content: pyprojectToml }] : []),
+    ...(dockerfile ? [{ path: "Dockerfile", content: dockerfile }] : []),
+  ];
+  const combinedText = scannedFiles.map((f) => f.content).join("\n");
+  const scan = scanExtensionContent({
+    files: scannedFiles,
+    metadataText: description,
+    auditDepth: scannedFiles.length >= 2 ? "deep-scan" : "manifest-scan",
+  });
 
   const topics: string[] = Array.isArray(repoData.topics) ? repoData.topics.slice(0, 5) : [];
   const tags = topics.length > 0 ? topics : [itemType, "github", "open-source"];
@@ -359,7 +319,10 @@ export async function importFromGitHubUrl(inputUrl: string): Promise<GitHubImpor
     authorHandle: owner,
     githubUrl: repoData.html_url || `https://github.com/${owner}/${repo}`,
     githubStars: repoData.stargazers_count || 0,
-    license: repoData.license?.spdx_id || "MIT",
+    license:
+      repoData.license?.spdx_id && repoData.license.spdx_id !== "NOASSERTION"
+        ? repoData.license.spdx_id
+        : "Unspecified — Check Repository",
     compatibleAgents,
     trustScore: scan.trustScore,
     trustGrade: scan.trustGrade,

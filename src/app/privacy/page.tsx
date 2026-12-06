@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccountControlsClient } from "@/components/AccountControlsClient";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://skilly-store.vercel.app"
@@ -234,7 +235,7 @@ export default function PrivacyPolicyPage() {
 
         <section className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
           <h2 className="text-lg font-semibold text-white">
-            7. Your Choices, Retention &amp; Contact
+            7. Your Choices, DPDP Grievance Officer &amp; Self-Serve Deletion
           </h2>
           <p className="mt-2 text-slate-300">
             You can sign out at any time to clear{" "}
@@ -249,8 +250,7 @@ export default function PrivacyPolicyPage() {
             <code className="rounded bg-slate-900 px-1.5 py-0.5 text-xs text-slate-200">
               skilly_sid
             </code>
-            . To request access, correction, or deletion of your account or
-            payout records, contact LUPIX AI at{" "}
+            . Cross-border infrastructure operates on Vercel &amp; Upstash Redis (US/EU/global edge). Under India&apos;s DPDP Act 2023 and EU GDPR, our Grievance Officer (Er. Nikhil Uttam, Kanpur, India) responds within 72 hours at{" "}
             <a
               href="mailto:info.lupixai@gmail.com"
               className="text-emerald-400 hover:underline"
@@ -259,6 +259,7 @@ export default function PrivacyPolicyPage() {
             </a>
             .
           </p>
+          <AccountControlsClient />
         </section>
       </div>
     </div>

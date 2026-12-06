@@ -56,12 +56,14 @@ export async function POST(req: NextRequest) {
     const challengeToken = createOtpChallengeToken(email, purpose, code);
     const delivery = await sendVerificationCodeEmail(email, code, purpose);
 
+    const allowPreview = !delivery.delivered && process.env.VERCEL !== "1";
+
     return NextResponse.json({
       sent: true,
       provider: delivery.provider,
       delivered: delivery.delivered,
       challengeToken,
-      ...(delivery.delivered ? {} : { previewCode: code }),
+      ...(allowPreview ? { previewCode: code } : {}),
     });
   } catch (err) {
     const message =

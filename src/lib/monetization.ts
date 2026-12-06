@@ -335,16 +335,20 @@ export async function registerSubmitClaim(input: {
   githubUrl: string;
 }): Promise<CreatorClaim> {
   const now = new Date().toISOString();
+  const autoVerified = await checkGithubVerificationToken(
+    input.githubUrl,
+    input.ownerHandle || input.ownerEmail.split("@")[0]
+  );
   const claim: CreatorClaim = {
     slug: input.slug,
     listingName: input.listingName,
     ownerEmail: input.ownerEmail.trim().toLowerCase(),
     ownerHandle: input.ownerHandle,
     githubUrl: input.githubUrl,
-    status: "verified",
-    verificationMethod: "submit",
+    status: autoVerified ? "verified" : "pending",
+    verificationMethod: autoVerified ? "github_token" : "admin",
     createdAt: now,
-    verifiedAt: now,
+    ...(autoVerified ? { verifiedAt: now } : {}),
   };
   memFallback.claims.set(claim.slug, claim);
   await setRedisHashField(KEY_CLAIMS, claim.slug, claim);
@@ -455,6 +459,17 @@ export async function listLedgerEntries(): Promise<CreatorLedgerEntry[]> {
  * Credits a verified creator's 70/30 revenue-share ledger once per user+listing
  * per 24h when an authenticated install or download completes with a sponsor view.
  */
+function canonicalizeEmailForDedup(rawEmail: string): string {
+  const [localPart, domainPart] = rawEmail.trim().toLowerCase().split("@");
+  if (!localPart || !domainPart) return "";
+  const baseLocal = localPart.split("+")[0];
+  const normalizedLocal =
+    domainPart === "gmail.com" || domainPart === "googlemail.com"
+      ? baseLocal.replace(/\./g, "")
+      : baseLocal;
+  return `${normalizedLocal}@${domainPart}`;
+}
+
 export async function recordQualifiedInstallCredit(input: {
   slug: string;
   listingName: string;
@@ -465,9 +480,18 @@ export async function recordQualifiedInstallCredit(input: {
     return { credited: false };
   }
 
-  const cleanActor = input.actorEmail.trim().toLowerCase();
-  // Prevent creators from crediting themselves
-  if (!cleanActor || cleanActor === claim.ownerEmail) {
+  const cleanActor = canonicalizeEmailForDedup(input.actorEmail);
+  const cleanOwner = canonicalizeEmailForDedup(claim.ownerEmail);
+  if (!cleanActor || cleanActor === cleanOwner) {
+    return { credited: false };
+  }
+
+  // Only accrue USD share when a real paid external sponsor pool is active
+  const activeSlots = await getPersistentAdSlots();
+  const hasFundedPool = activeSlots.some(
+    (s) => s.mode === "sponsor" && (s.monthlyPriceUsd || 0) > 0 && s.sponsorUrl !== "/dashboard"
+  );
+  if (!hasFundedPool) {
     return { credited: false };
   }
 

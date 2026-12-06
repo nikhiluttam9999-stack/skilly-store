@@ -41,10 +41,15 @@ export async function checkAuthRateLimit(
     if (typeof count === "number") {
       if (count === 1) {
         await redisCommand(["EXPIRE", key, windowSec]);
-      }
-      if (count > maxAttempts) {
-        const ttl = (await redisCommand<number>(["TTL", key])) || windowSec;
-        return { allowed: false, retryAfterSec: Math.max(1, ttl) };
+      } else if (count > maxAttempts) {
+        const ttl = await redisCommand<number>(["TTL", key]);
+        if (typeof ttl === "number" && ttl < 0) {
+          await redisCommand(["EXPIRE", key, windowSec]);
+        }
+        return {
+          allowed: false,
+          retryAfterSec: Math.max(1, typeof ttl === "number" && ttl > 0 ? ttl : windowSec),
+        };
       }
       return { allowed: true, retryAfterSec: 0 };
     }
@@ -71,6 +76,15 @@ export async function clearAuthRateLimit(bucketKey: string): Promise<void> {
   memRateLimits.delete(key);
   if (isRedisConfigured()) {
     await redisCommand(["DEL", key]);
+  }
+}
+
+export async function deleteUserAccount(email: string): Promise<void> {
+  const clean = email.trim().toLowerCase();
+  if (!clean) return;
+  if (isRedisConfigured()) {
+    await redisCommand(["HDEL", REDIS_USERS_ENC_KEY, hmacEmailIndex(clean)]);
+    await redisCommand(["HDEL", REDIS_USERS_LEGACY_KEY, clean]);
   }
 }
 

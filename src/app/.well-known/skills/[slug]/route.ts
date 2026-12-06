@@ -11,7 +11,7 @@ export async function GET(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const found = findSkillListingForWellKnownParam(slug);
+  const found = await findSkillListingForWellKnownParam(slug);
   if (!found) {
     return NextResponse.json({ error: "Skill not found" }, { status: 404 });
   }

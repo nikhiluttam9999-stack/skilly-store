@@ -3,6 +3,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import { Navbar } from "@/components/Navbar";
 import { TrafficTracker } from "@/components/TrafficTracker";
 import { getCatalogStats } from "@/lib/db";
@@ -33,14 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
       default: "Skilly Store — Verified AI Skills, MCP Servers, Plugins & CLI",
       template: "%s | Skilly Store",
     },
-    description: `Browse and install ${totalStr}+ security-verified AI agent skills (SKILL.md), MCP servers, plugins, and coding artifacts for Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf via skilly-store.vercel.app or npx skilly-store—by LUPIX AI.`,
+    description: `Browse, security-scan, and install ${totalStr}+ AI agent skills (SKILL.md), MCP servers, plugins, and coding artifacts for Antigravity, Claude Code, Cursor, Gemini CLI, Codex, and Windsurf via npx skilly-store.`,
     keywords: [
       "Skilly Store",
       "skilly-store",
       "skilly-store.vercel.app",
       "npx skilly-store",
       "skilly-store npm",
-      "LUPIX AI",
       "AI agent skills",
       "SKILL.md marketplace",
       "MCP server directory",
@@ -49,17 +49,15 @@ export async function generateMetadata(): Promise<Metadata> {
       "Cursor rules",
       "Antigravity skills",
       "Gemini CLI tools",
-      "Mobile AI skills",
+      "AI agent security scanner",
     ],
-    authors: [{ name: "LUPIX AI", url: LUPIX_WEBSITE_URL }],
-    creator: "LUPIX AI",
-    publisher: "LUPIX AI",
+    authors: [{ name: "Skilly Store", url: SITE_URL }],
+    creator: "Skilly Store",
+    publisher: "Skilly Store",
     alternates: {
       canonical: "/",
       languages: {
         en: "/",
-        "en-IN": "/",
-        "en-US": "/",
         "x-default": "/",
       },
     },
@@ -77,7 +75,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       title: "Skilly Store — Verified AI Skills, MCP Servers, Plugins & CLI",
-      description: `Discover ${totalStr}+ trust-graded AI coding agent extensions with Mobile & Laptop compatibility checks and official npm CLI (npx skilly-store), synced from GitHub every 6 hours.`,
+      description: `Discover ${totalStr}+ security-scanned AI coding agent extensions with Mobile & Laptop compatibility checks and npm CLI (npx skilly-store).`,
       type: "website",
       url: SITE_URL,
       siteName: "Skilly Store",
@@ -93,15 +91,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: "Skilly Store (skilly-store) — App Store & CLI for AI Coding Agents",
-      description: `${totalStr}+ verified Skills, MCP Servers, Plugins & Artifacts with Trust Grades and npx skilly-store CLI support.`,
+      title: "Skilly Store (skilly-store) — Registry & Security CLI for AI Agents",
+      description: `${totalStr}+ Skills, MCP Servers, Plugins & Artifacts with security scanning and npx skilly-store CLI support.`,
       images: [`${SITE_URL}/opengraph-image`],
-    },
-    other: {
-      "geo.region": "IN-UP",
-      "geo.placename": "Kanpur, Uttar Pradesh, India",
-      "geo.position": "26.4499;80.3319",
-      ICBM: "26.4499, 80.3319",
     },
   };
 }
@@ -153,26 +145,31 @@ export default function RootLayout({
           {children}
         </main>
 
+        <ConsentBanner />
+
         <footer className="border-t border-slate-800/80 bg-[#07090d] py-6 text-xs text-slate-500">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
             <span>
-              © {new Date().getFullYear()} Skilly Store (skilly-store.vercel.app) by LUPIX AI · Kanpur, India.
+              © {new Date().getFullYear()} Skilly Store (skilly-store.vercel.app) · Open AI Agent Registry &amp; Security CLI.
             </span>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/" className="hover:text-slate-300">
                 Store
               </Link>
+              <Link href="/teams" className="hover:text-slate-300">
+                Skilly Teams
+              </Link>
               <Link href="/guides" className="hover:text-slate-300">
                 Guides
               </Link>
               <Link href="/creator" className="hover:text-slate-300">
-                Creator Studio (70% Share)
+                Creator Studio
               </Link>
               <Link href="/submit" className="hover:text-slate-300">
-                Become a Creator
+                Publish Extension
               </Link>
               <Link href="/company" className="hover:text-slate-300">
-                LUPIX AI
+                About
               </Link>
               <a
                 href={NPM_PACKAGE_URL}

@@ -1,7 +1,7 @@
 {
   "name": "skilly-store",
-  "version": "0.1.1",
-  "description": "CLI to inspect and install verified AI agent skills, MCP configs, and coding rules from Skilly Store.",
+  "version": "0.1.2",
+  "description": "CLI to security-scan, verify org allowlists, and install AI agent skills, MCP configs, and coding rules from Skilly Store.",
   "type": "module",
   "bin": {
     "skilly-store": "bin/skilly-store.mjs"
@@ -17,6 +17,7 @@
     "ai-agents",
     "skills",
     "mcp",
+    "security",
     "claude-code",
     "antigravity",
     "cursor",

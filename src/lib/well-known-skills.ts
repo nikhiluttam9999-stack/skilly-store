@@ -1,7 +1,9 @@
 import crypto from "crypto";
 import { getAllListings } from "./db";
 import { buildVerifiedInstallCommand } from "./install-commands";
+import { listCustomListingsPersistent } from "./monetization";
 import { SITE_URL } from "./seo";
+import { listBlockedKeys } from "./store-redis-ext";
 import { Listing } from "./types";
 
 const WELL_KNOWN_SCHEMA = "https://schemas.agentskills.io/discovery/0.2.0/schema.json";
@@ -63,8 +65,21 @@ ${listing.readmeMarkdown || listing.description}
 `;
 }
 
-export function buildDiscoveryIndex(prefix = "/.well-known/skills") {
-  const all = getAllListings().filter((l) => l.itemType === "skill");
+export async function buildDiscoveryIndex(prefix = "/.well-known/skills") {
+  const local = getAllListings();
+  const custom = await listCustomListingsPersistent();
+  const seen = new Set(local.map((l) => l.slug));
+  const merged = [...custom.filter((c) => !seen.has(c.slug)), ...local];
+  const blocked = await listBlockedKeys();
+
+  const all = merged.filter((l) => {
+    if (l.itemType !== "skill") return false;
+    if (blocked.has(`slug:${l.slug.toLowerCase()}`)) return false;
+    if (l.githubUrl && blocked.has(`repo:${l.githubUrl.trim().toLowerCase().replace(/\/+$/, "")}`)) {
+      return false;
+    }
+    return true;
+  });
   const sorted = [...all].sort(
     (a, b) =>
       (b.isFeatured ? 1000000 : 0) +
@@ -114,12 +129,25 @@ export function buildDiscoveryIndex(prefix = "/.well-known/skills") {
   };
 }
 
-export function findSkillListingForWellKnownParam(rawParam: string): {
+export async function findSkillListingForWellKnownParam(rawParam: string): Promise<{
   listing: Listing;
   normalizedName: string;
-} | null {
+} | null> {
   const cleanName = rawParam.replace(/\.md$/i, "");
-  const allSkills = getAllListings().filter((l) => l.itemType === "skill");
+  const local = getAllListings();
+  const custom = await listCustomListingsPersistent();
+  const seen = new Set(local.map((l) => l.slug));
+  const merged = [...custom.filter((c) => !seen.has(c.slug)), ...local];
+  const blocked = await listBlockedKeys();
+
+  const allSkills = merged.filter((l) => {
+    if (l.itemType !== "skill") return false;
+    if (blocked.has(`slug:${l.slug.toLowerCase()}`)) return false;
+    if (l.githubUrl && blocked.has(`repo:${l.githubUrl.trim().toLowerCase().replace(/\/+$/, "")}`)) {
+      return false;
+    }
+    return true;
+  });
   const exact = allSkills.find(
     (l) => l.slug === cleanName || normalizeSkillName(l.slug) === cleanName
   );

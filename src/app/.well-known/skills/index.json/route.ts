@@ -4,7 +4,7 @@ import { buildDiscoveryIndex } from "@/lib/well-known-skills";
 export const revalidate = 3600;
 
 export async function GET() {
-  const payload = buildDiscoveryIndex("/.well-known/skills");
+  const payload = await buildDiscoveryIndex("/.well-known/skills");
   return NextResponse.json(payload, {
     status: 200,
     headers: {

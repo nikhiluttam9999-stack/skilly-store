@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowUpRight,
   BadgeCheck,
   Check,
   CheckCircle2,
@@ -18,8 +17,6 @@ import {
   FileCode2,
   Laptop,
   Loader2,
-  Lock,
-  Megaphone,
   Package,
   Plug,
   Share2,
@@ -86,15 +83,15 @@ export function ListingDetailClient({
   const [installState, setInstallState] = useState<"idle" | "installing" | "installed">(
     "idle"
   );
-  const [prepSecondsLeft, setPrepSecondsLeft] = useState(0);
   const [activeAgent, setActiveAgent] = useState<string>(
     listing.compatibleAgents[0] || "Antigravity"
   );
   const [copied, setCopied] = useState(false);
+  const [copiedBadge, setCopiedBadge] = useState(false);
   const [copiedShareUrl, setCopiedShareUrl] = useState(false);
   const [copiedMobilePrompt, setCopiedMobilePrompt] = useState(false);
   const [viewerDevice, setViewerDevice] = useState<ViewerDevice>("laptop");
-  const [showDocs, setShowDocs] = useState(false);
+  const [showDocs, setShowDocs] = useState(true);
 
   const [reviewerName, setReviewerName] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
@@ -111,29 +108,17 @@ export function ListingDetailClient({
     if (prevSlugRef.current !== initialListing.slug) {
       prevSlugRef.current = initialListing.slug;
       setInstallState("idle");
-      setPrepSecondsLeft(0);
       setInstallError(null);
       setActiveAgent(initialListing.compatibleAgents[0] || "Antigravity");
       setCopied(false);
+      setCopiedBadge(false);
       setCopiedShareUrl(false);
       setCopiedMobilePrompt(false);
-      setShowDocs(false);
+      setShowDocs(true);
       setReviewComment("");
       setReviewError(null);
     }
   }, [initialListing, initialReviews]);
-
-  useEffect(() => {
-    if (installState !== "installing") return;
-    if (prepSecondsLeft <= 0) {
-      setInstallState("installed");
-      return;
-    }
-    const timer = setTimeout(() => {
-      setPrepSecondsLeft((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [installState, prepSecondsLeft]);
 
   useEffect(() => {
     const loadMe = () => {
@@ -167,13 +152,7 @@ export function ListingDetailClient({
   });
 
   const handleInstallClick = async () => {
-    if (!user) {
-      router.push(`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`);
-      return;
-    }
-
     setInstallError(null);
-    setPrepSecondsLeft(5);
     setInstallState("installing");
     try {
       const res = await fetch(`/api/items/${listing.slug}`, {
@@ -181,28 +160,15 @@ export function ListingDetailClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "install" }),
       });
-      if (res.status === 401) {
-        setInstallState("idle");
-        setPrepSecondsLeft(0);
-        router.push(`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`);
-        return;
-      }
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         setInstallState("idle");
-        setPrepSecondsLeft(0);
-        setInstallError(err.error || "Could not start install. Please try again.");
+        setInstallError(err.error || "Could not record install. Command below is ready to use.");
         return;
       }
       const data = await res.json().catch(() => ({}));
       if (data.listing) setListing(data.listing);
-      if (installSponsorSlot) {
-        fetch("/api/ads", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: installSponsorSlot.id, event: "impression" }),
-        }).catch(() => {});
-      }
+      setInstallState("installed");
       trackClientEvent({
         eventType: "install",
         path: `/items/${listing.slug}`,
@@ -210,8 +176,18 @@ export function ListingDetailClient({
       });
     } catch {
       setInstallState("idle");
-      setPrepSecondsLeft(0);
-      setInstallError("Network error while starting install.");
+      setInstallError("Network error while recording install; you can still copy the command below.");
+    }
+  };
+
+  const badgeMarkdown = `[![Skilly Store](https://skilly-store.vercel.app/api/badge/${listing.slug})](https://skilly-store.vercel.app/items/${listing.slug})`;
+  const handleCopyBadge = async () => {
+    try {
+      await navigator.clipboard.writeText(badgeMarkdown);
+      setCopiedBadge(true);
+      setTimeout(() => setCopiedBadge(false), 1800);
+    } catch {
+      // Ignore clipboard errors
     }
   };
 
@@ -476,142 +452,45 @@ export function ListingDetailClient({
           )}
         </div>
 
-        {/* Primary Play Store Install CTA (Requires Sign-In) */}
-        <div className="mt-6 space-y-2">
-          {authLoaded && !user ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`}
-                className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
-              >
-                <Lock className="h-4 w-4" />
-                <span>Sign in to Install</span>
-              </Link>
-              <Link
-                href={`/login?mode=signup&next=${encodeURIComponent(`/items/${listing.slug}`)}`}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
-              >
-                Create Free Account
-              </Link>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleInstallClick}
-              disabled={!authLoaded || installState === "installing"}
-              className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-70"
-            >
-              {!authLoaded ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Loading...</span>
-                </>
-              ) : installState === "installing" ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Preparing ({prepSecondsLeft}s)...</span>
-                </>
-              ) : installState === "installed" ? (
-                <>
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>Installed</span>
-                </>
-              ) : (
-                <>
-                  <Download className="h-4 w-4" />
-                  <span>Install</span>
-                </>
-              )}
-            </button>
-          )}
-          {authLoaded && !user && (
-            <p className="text-xs text-slate-400">
-              Sign in or create a free Skilly Store profile to install and download extensions.
-            </p>
-          )}
+        {/* Zero-Friction Install CTA + Always-Visible Terminal & Chat Panel */}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleInstallClick}
+            disabled={installState === "installing"}
+            className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-70"
+          >
+            {installState === "installing" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Recording install...</span>
+              </>
+            ) : installState === "installed" ? (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Installed &amp; Verified</span>
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                <span>Install (Free · No Login)</span>
+              </>
+            )}
+          </button>
+          <a
+            href={`/api/items/${listing.slug}/download`}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:text-white"
+          >
+            <Download className="h-4 w-4 text-emerald-400" />
+            <span>Download Package File</span>
+          </a>
           {installError && (
-            <p className="text-xs text-rose-300">{installError}</p>
+            <p className="w-full text-xs text-rose-300">{installError}</p>
           )}
         </div>
 
-        {/* Play-Store-Style 5s Security Check & Direct Sponsor Prep Panel */}
-        {user && installState === "installing" && (
-          <div className="mt-6 space-y-4 rounded-2xl border border-indigo-500/30 bg-[#0d1320] p-5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-2 font-semibold text-emerald-300">
-                <ShieldCheck className="h-4 w-4 animate-pulse" />
-                <span>
-                  Verifying Trust Grade {listing.trustGrade} &amp; preparing bundle…
-                </span>
-              </span>
-              <span className="font-mono font-bold text-white">
-                {prepSecondsLeft}s
-              </span>
-            </div>
-
-            <div className="h-2 overflow-hidden rounded-full bg-slate-800">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-1000"
-                style={{
-                  width: `${Math.min(100, Math.max(10, ((5 - prepSecondsLeft) / 5) * 100))}%`,
-                }}
-              />
-            </div>
-
-            {installSponsorSlot && (
-              <div className="rounded-xl border border-indigo-500/25 bg-[#111827] p-4">
-                <div className="mb-2 flex items-center justify-between text-[11px]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-2.5 py-0.5 font-semibold uppercase tracking-wide text-indigo-300">
-                    <Megaphone className="h-3 w-3" />
-                    {installSponsorSlot.sponsorBadge || "Direct Sponsor"}
-                  </span>
-                  <span className="text-slate-400">
-                    Supports free access &amp; {creatorSharePct}% Creator Share
-                  </span>
-                </div>
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div>
-                    <h4 className="text-sm font-semibold text-white">
-                      {installSponsorSlot.sponsorTitle}
-                    </h4>
-                    <p className="mt-0.5 text-xs text-slate-300">
-                      {installSponsorSlot.sponsorTagline}
-                    </p>
-                  </div>
-                  <a
-                    href={
-                      /^https?:\/\//i.test(installSponsorSlot.sponsorUrl) ||
-                      (installSponsorSlot.sponsorUrl.startsWith("/") &&
-                        !installSponsorSlot.sponsorUrl.startsWith("//"))
-                        ? installSponsorSlot.sponsorUrl
-                        : "/"
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => {
-                      fetch("/api/ads", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          id: installSponsorSlot.id,
-                          event: "click",
-                        }),
-                      }).catch(() => {});
-                    }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400"
-                  >
-                    <span>{installSponsorSlot.sponsorCta}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Revealed On-Platform Install & Setup Panel after clicking Install */}
-        {user && installState === "installed" && (
-          <div className="mt-6 space-y-3 rounded-2xl border border-emerald-500/30 bg-[#0b1218] p-5">
+        {/* Always-Visible On-Platform Install & Setup Panel */}
+        <div className="mt-6 space-y-3 rounded-2xl border border-emerald-500/30 bg-[#0b1218] p-5">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
                 <Terminal className="h-4 w-4" />
@@ -646,6 +525,23 @@ export function ListingDetailClient({
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span>
+                Skilly CLI (SHA-verified pre-scan):{" "}
+                <code className="text-emerald-300">
+                  npx skilly-store install {listing.slug} --agent {activeAgent.toLowerCase().replace(/\s+/g, "-")}
+                </code>
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyBadge}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-sky-300 hover:border-sky-500/40 hover:text-sky-200"
+              >
+                {copiedBadge ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                <span>{copiedBadge ? "README Badge Copied" : "Copy README Badge"}</span>
               </button>
             </div>
 
@@ -706,8 +602,7 @@ export function ListingDetailClient({
                 </div>
               </div>
             </div>
-          </div>
-        )}
+        </div>
       </section>
 
       {/* Suggested Similar Extensions by Category (Right After Install) */}
@@ -884,6 +779,15 @@ export function ListingDetailClient({
             </div>
           ))}
         </div>
+        <div className="flex items-center justify-between border-t border-slate-800/70 pt-3 text-[11px] text-slate-400">
+          <span>Are you the repository maintainer or found a security issue?</span>
+          <Link
+            href={`/terms?slug=${encodeURIComponent(listing.slug)}#takedown`}
+            className="font-medium text-rose-300 hover:text-rose-200"
+          >
+            Request Takedown / Opt-Out →
+          </Link>
+        </div>
       </section>
 
       {/* Documentation & Features Guide (Minimized / Collapsible) */}
@@ -925,6 +829,17 @@ export function ListingDetailClient({
           </div>
         </div>
 
+        {authLoaded && !user ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0b0f18] p-4 text-xs text-slate-300">
+            <span>Sign in to post a verified developer review.</span>
+            <Link
+              href={`/login?next=${encodeURIComponent(`/items/${listing.slug}`)}`}
+              className="rounded-lg bg-slate-800 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-slate-700"
+            >
+              Sign In to Review
+            </Link>
+          </div>
+        ) : (
         <form
           onSubmit={handleReviewSubmit}
           className="space-y-3 rounded-xl border border-slate-800 bg-[#0b0f18] p-4"
@@ -969,6 +884,7 @@ export function ListingDetailClient({
             {reviewBusy ? "Posting..." : "Submit Review"}
           </button>
         </form>
+        )}
 
         <div className="space-y-3">
           {reviews.length === 0 ? (

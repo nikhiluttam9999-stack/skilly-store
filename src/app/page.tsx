@@ -5,7 +5,7 @@ import {
   getPersistentAdSlots,
   listCustomListingsPersistent,
 } from "@/lib/monetization";
-import { NPM_PACKAGE_URL, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { NPM_PACKAGE_URL, serializeJsonLd, SITE_URL, slugifySegment } from "@/lib/seo";
 import { ListingSummary } from "@/lib/types";
 import { StorefrontClient } from "@/components/StorefrontClient";
 
@@ -220,12 +220,34 @@ export default async function HomePage({
           {initialCategories.map((cat) => (
             <Link
               key={cat}
-              href={`/?category=${encodeURIComponent(cat)}`}
+              href={`/category/${slugifySegment(cat)}`}
               className="rounded-lg border border-slate-800 bg-[#111622] px-2.5 py-1 text-[11px] text-slate-300 hover:border-emerald-500/40 hover:text-emerald-300"
             >
               {cat} ({categoryCountsMap.get(cat) || 0})
             </Link>
           ))}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+          <span className="font-semibold text-slate-300">By AI Tool:</span>
+          {[
+            ["antigravity", "Antigravity"],
+            ["claude-code", "Claude Code"],
+            ["cursor", "Cursor"],
+            ["gemini-cli", "Gemini CLI"],
+            ["codex", "Codex"],
+            ["windsurf", "Windsurf"],
+          ].map(([slug, label]) => (
+            <Link
+              key={slug}
+              href={`/agent/${slug}`}
+              className="hover:text-emerald-300 hover:underline"
+            >
+              {label}
+            </Link>
+          ))}
+          <Link href="/teams" className="ml-auto font-semibold text-indigo-300 hover:text-indigo-200">
+            Skilly Teams Enterprise Registry →
+          </Link>
         </div>
       </nav>
     </>

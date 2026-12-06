@@ -1,6 +1,7 @@
 import { mergeSyncedListings } from "./db";
-import { scanSecurityContent } from "./github";
 import { buildVerifiedInstallCommandsMap } from "./install-commands";
+import { scanExtensionContent } from "./security-scanner";
+import { isListingBlockedPersistent } from "./store-redis-ext";
 import { AgentTarget, ItemType, Listing, SyncMeta } from "./types";
 
 function normalizeCategory(rawText: string, itemType: ItemType): string {
@@ -82,16 +83,34 @@ async function rawExists(
   }
 }
 
-async function isGenuineExtensionRepo(
+async function fetchRawOptional(
+  owner: string,
+  repo: string,
+  branch: string,
+  filePath: string
+): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${filePath}`,
+      { cache: "no-store", signal: AbortSignal.timeout(3500) }
+    );
+    if (!res.ok) return null;
+    const text = await res.text();
+    return text.slice(0, 24000);
+  } catch {
+    return null;
+  }
+}
+
+async function inspectExtensionRepo(
   r: GitHubRepoItem,
   itemType: ItemType
-): Promise<boolean> {
+): Promise<{ valid: boolean; readmeMarkdown?: string; scannedFiles: Array<{ path: string; content: string }> }> {
   const [owner, repo] = r.full_name.split("/");
-  if (!owner || !repo) return false;
+  if (!owner || !repo) return { valid: false, scannedFiles: [] };
   const branch = r.default_branch || "main";
   const text = `${r.name} ${r.description || ""} ${(r.topics || []).join(" ")}`.toLowerCase();
 
-  // Reject generic consumer full-stack web apps unless they have an explicit extension manifest
   const looksLikeExtensionText =
     itemType === "mcp"
       ? /\bmcp\b|model context protocol|mcp server/.test(text)
@@ -111,10 +130,25 @@ async function isGenuineExtensionRepo(
   const checks = await Promise.all(
     probeFiles.map((f) => rawExists(owner, repo, branch, f))
   );
-  if (checks.some(Boolean)) {
-    return looksLikeExtensionText || checks[0] || checks[1];
-  }
-  return false;
+  const valid = Boolean(checks.some(Boolean) && (looksLikeExtensionText || checks[0] || checks[1]));
+  if (!valid) return { valid: false, scannedFiles: [] };
+
+  const docTarget = itemType === "skill" ? "SKILL.md" : "README.md";
+  const [primaryDoc, fallbackReadme, pkgJson] = await Promise.all([
+    fetchRawOptional(owner, repo, branch, docTarget),
+    docTarget !== "README.md" ? fetchRawOptional(owner, repo, branch, "README.md") : Promise.resolve(null),
+    fetchRawOptional(owner, repo, branch, "package.json"),
+  ]);
+  const scannedFiles: Array<{ path: string; content: string }> = [];
+  if (primaryDoc) scannedFiles.push({ path: docTarget, content: primaryDoc });
+  if (fallbackReadme) scannedFiles.push({ path: "README.md", content: fallbackReadme });
+  if (pkgJson) scannedFiles.push({ path: "package.json", content: pkgJson });
+
+  return {
+    valid: true,
+    readmeMarkdown: primaryDoc || fallbackReadme || undefined,
+    scannedFiles,
+  };
 }
 
 async function searchGitHubRepos(
@@ -148,13 +182,14 @@ async function searchGitHubRepos(
     (r) => r.description && r.description.length >= 20 && (r.stargazers_count || 0) >= 5
   );
 
-  const verifiedFlags = await Promise.all(
-    candidates.map((r) => isGenuineExtensionRepo(r, itemType))
+  const inspected = await Promise.all(
+    candidates.map((r) => inspectExtensionRepo(r, itemType))
   );
 
   const results: Listing[] = [];
   for (let i = 0; i < candidates.length; i++) {
-    if (!verifiedFlags[i]) continue;
+    const repoCheck = inspected[i];
+    if (!repoCheck.valid) continue;
     const r = candidates[i];
 
     const desc = cleanDescription(r.description || "");
@@ -162,6 +197,8 @@ async function searchGitHubRepos(
 
     const owner = r.owner?.login || r.full_name.split("/")[0] || "community";
     const slug = toSlug(r.full_name.replace("/", "-"));
+    if (await isListingBlockedPersistent(slug, r.html_url)) continue;
+
     const displayName = r.name
       .replace(/[-_]+/g, " ")
       .replace(/\b\w/g, (c) => c.toUpperCase())
@@ -170,7 +207,21 @@ async function searchGitHubRepos(
       `${(r.topics || []).join(" ")} ${desc}`,
       itemType
     );
-    const scan = scanSecurityContent(desc);
+    const scan = scanExtensionContent({
+      files: repoCheck.scannedFiles,
+      metadataText: desc,
+      auditDepth:
+        repoCheck.scannedFiles.length >= 2
+          ? "deep-scan"
+          : repoCheck.scannedFiles.length === 1
+            ? "manifest-scan"
+            : "metadata-only",
+    });
+
+    const spdx =
+      r.license?.spdx_id && r.license.spdx_id !== "NOASSERTION"
+        ? r.license.spdx_id
+        : "Unspecified — Check Repository";
 
     results.push({
       id: `lst-cat-${slug}`,
@@ -185,7 +236,7 @@ async function searchGitHubRepos(
       authorHandle: owner,
       githubUrl: r.html_url,
       githubStars: r.stargazers_count || 0,
-      license: r.license?.spdx_id || "Open Source",
+      license: spdx,
       compatibleAgents,
       pricingModel: "free",
       priceUsd: 0,
@@ -197,7 +248,9 @@ async function searchGitHubRepos(
       ratingCount: 0,
       isFeatured: false,
       isVerified: (r.stargazers_count || 0) >= 500,
-      readmeMarkdown: `# ${displayName}\n\n${desc}\n\n## Details\n- **Category:** ${category}\n- **Format:** ${itemType.toUpperCase()}\n- **Publisher:** @${owner}\n- **Compatible Tools:** ${compatibleAgents.join(", ")}`,
+      readmeMarkdown:
+        repoCheck.readmeMarkdown ||
+        `# ${displayName}\n\n${desc}\n\n## Details\n- **Category:** ${category}\n- **Format:** ${itemType.toUpperCase()}\n- **Publisher:** @${owner}\n- **Compatible Tools:** ${compatibleAgents.join(", ")}`,
       installCommands: buildVerifiedInstallCommandsMap({
         slug,
         itemType,

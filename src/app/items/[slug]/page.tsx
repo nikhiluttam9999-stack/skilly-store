@@ -10,6 +10,12 @@ import {
   getPersistentAdSlots,
 } from "@/lib/monetization";
 import { NPM_PACKAGE_URL, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import {
+  getAdminOverridePersistent,
+  getPersistentInstallDelta,
+  getPersistentReviews,
+  isListingBlockedPersistent,
+} from "@/lib/store-redis-ext";
 import type { ItemType, Listing } from "@/lib/types";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
@@ -70,10 +76,18 @@ export async function generateMetadata({
   const title = `${listing.name} — ${typeLabel} | Skilly Store`;
   const description = buildListingDescription(listing, typeLabel);
   const url = `${SITE_URL}/items/${encodeURIComponent(listing.slug)}`;
+  const isRichListing =
+    listing.isFeatured ||
+    listing.githubStars >= 500 ||
+    listing.readmeMarkdown.length >= 600;
 
   return {
     title: { absolute: title },
     description,
+    robots: {
+      index: isRichListing,
+      follow: true,
+    },
     keywords: [
       listing.name,
       typeLabel,
@@ -116,11 +130,37 @@ export default async function ListingDetailPage({
 }) {
   const { slug } = await params;
   const local = getListingBySlug(slug);
-  const listing = local.listing || (await getCustomListingBySlugPersistent(slug));
-  const reviews = local.reviews;
-  if (!listing) {
+  const rawListing = local.listing || (await getCustomListingBySlugPersistent(slug));
+  if (!rawListing) {
     notFound();
   }
+
+  const [blocked, override, installDelta, redisReviews] = await Promise.all([
+    isListingBlockedPersistent(slug, rawListing.githubUrl),
+    getAdminOverridePersistent(slug),
+    getPersistentInstallDelta(slug),
+    getPersistentReviews(slug),
+  ]);
+  if (blocked || override?.deleted) {
+    notFound();
+  }
+
+  const reviews = redisReviews.length > 0 ? redisReviews : local.reviews;
+  const ratingCount =
+    reviews.length > rawListing.ratingCount ? reviews.length : rawListing.ratingCount;
+  const ratingAvg =
+    reviews.length > 0
+      ? Number((reviews.reduce((a, r) => a + r.rating, 0) / reviews.length).toFixed(1))
+      : rawListing.ratingAvg;
+
+  const listing: Listing = {
+    ...rawListing,
+    ...(typeof override?.isFeatured === "boolean" ? { isFeatured: override.isFeatured } : {}),
+    ...(typeof override?.isVerified === "boolean" ? { isVerified: override.isVerified } : {}),
+    installCount: Math.max(rawListing.installCount, rawListing.installCount + installDelta),
+    ratingCount,
+    ratingAvg,
+  };
 
   let hydratedListing = listing;
   if (

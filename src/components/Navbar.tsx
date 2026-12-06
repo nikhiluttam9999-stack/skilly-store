@@ -53,6 +53,17 @@ export function Navbar() {
           </span>
 
           <Link
+            href="/teams"
+            className={`hidden rounded-xl border px-3 py-1.5 font-medium transition md:inline-block ${
+              pathname.startsWith("/teams")
+                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
+                : "border-slate-800 bg-[#111622] text-slate-300 hover:border-slate-700 hover:text-white"
+            }`}
+          >
+            Teams
+          </Link>
+
+          <Link
             href="/guides"
             className={`hidden rounded-xl border px-3 py-1.5 font-medium transition md:inline-block ${
               pathname.startsWith("/guides")

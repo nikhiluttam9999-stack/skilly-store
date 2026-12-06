@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TakedownFormClient } from "@/components/TakedownFormClient";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://skilly-store.vercel.app"
@@ -113,17 +114,18 @@ export default function TermsOfServicePage() {
               authority to publish it.
             </li>
             <li>
-              <strong>Takedowns:</strong> Copyright holders or repository owners
+              <strong>Takedowns &amp; Opt-Out:</strong> Copyright holders or repository owners
               seeking removal or correction of a listing may email{" "}
               <a
                 href="mailto:info.lupixai@gmail.com"
                 className="text-emerald-400 hover:underline"
               >
                 info.lupixai@gmail.com
-              </a>
-              .
+              </a>{" "}
+              or submit an immediate opt-out below (blocked repositories stay permanently excluded from sync).
             </li>
           </ul>
+          <TakedownFormClient />
         </section>
 
         <section className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
