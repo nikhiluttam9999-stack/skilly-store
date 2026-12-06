@@ -3,10 +3,11 @@ import {
   CRED_VAULT_COOKIE_NAME,
   createOtpChallengeToken,
   generateOtpCode,
+  getClientIp,
   OtpPurpose,
 } from "@/lib/auth";
 import { sendVerificationCodeEmail } from "@/lib/mailer";
-import { resolveUserRecord } from "@/lib/user-store";
+import { checkAuthRateLimit, resolveUserRecord } from "@/lib/user-store";
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,16 +27,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const ip = getClientIp(req);
+    const limit = await checkAuthRateLimit(`otp:${ip}:${email}`, 6, 600);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          error: `Too many code requests. Please wait ${limit.retryAfterSec} seconds before requesting another code.`,
+        },
+        { status: 429 }
+      );
+    }
+
     if (purpose === "signup") {
       const vaultToken = req.cookies.get(CRED_VAULT_COOKIE_NAME)?.value;
       const existing = await resolveUserRecord(email, vaultToken);
-      if (existing) {
+      if (existing && existing.hasPassword !== false) {
         return NextResponse.json(
           {
             error:
-              existing.hasPassword === false
-                ? "An account with this email already exists via Email Code. Sign in and use 'Forgot or set password?' to add a password."
-                : "An account with this email already exists. Please sign in instead.",
+              "An account with this email already exists. Please sign in with your password or click 'Forgot or set password?'.",
           },
           { status: 409 }
         );

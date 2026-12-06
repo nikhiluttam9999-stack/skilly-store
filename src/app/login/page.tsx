@@ -34,6 +34,7 @@ function LoginFormInner() {
   const [handle, setHandle] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>("user");
 
@@ -126,7 +127,16 @@ function LoginFormInner() {
       (mode === "signup" || mode === "reset" || loginMethod === "otp") &&
       otpStep === "idle"
     ) {
+      if (mode === "signup" && password !== confirmPassword) {
+        setError("Passwords do not match. Please re-enter the exact same password.");
+        return;
+      }
       await requestCode(mode);
+      return;
+    }
+
+    if (mode === "reset" && password !== confirmPassword) {
+      setError("Passwords do not match. Please re-enter your new password.");
       return;
     }
 
@@ -233,6 +243,7 @@ function LoginFormInner() {
             type="button"
             onClick={() => {
               setMode("login");
+              setConfirmPassword("");
               resetOtpFlow();
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition ${
@@ -247,6 +258,7 @@ function LoginFormInner() {
             type="button"
             onClick={() => {
               setMode("signup");
+              setConfirmPassword("");
               resetOtpFlow();
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition ${
@@ -306,6 +318,7 @@ function LoginFormInner() {
                     </label>
                     <input
                       type="text"
+                      name="name"
                       required
                       autoComplete="name"
                       value={name}
@@ -321,7 +334,8 @@ function LoginFormInner() {
                     </label>
                     <input
                       type="text"
-                      autoComplete="username"
+                      name="handle"
+                      autoComplete="nickname"
                       value={handle}
                       onChange={(e) => setHandle(e.target.value)}
                       placeholder="alexdev"
@@ -337,8 +351,9 @@ function LoginFormInner() {
                 </label>
                 <input
                   type="email"
+                  name="email"
                   required
-                  autoComplete="email"
+                  autoComplete={mode === "login" ? "username" : "email"}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
@@ -348,54 +363,77 @@ function LoginFormInner() {
 
               {(mode === "signup" ||
                 (mode === "login" && loginMethod === "password")) && (
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label className="block text-xs font-medium text-slate-300">
-                      Password *
-                    </label>
-                    {mode === "login" && (
+                <>
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="block text-xs font-medium text-slate-300">
+                        Password *
+                      </label>
+                      {mode === "login" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMode("reset");
+                            setPassword("");
+                            setConfirmPassword("");
+                            resetOtpFlow();
+                          }}
+                          className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300"
+                        >
+                          Forgot or set password?
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        required
+                        minLength={6}
+                        autoComplete={
+                          mode === "signup" ? "new-password" : "current-password"
+                        }
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Minimum 6 characters"
+                        className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 pr-10 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                      />
                       <button
                         type="button"
-                        onClick={() => {
-                          setMode("reset");
-                          setPassword("");
-                          resetOtpFlow();
-                        }}
-                        className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                       >
-                        Forgot or set password?
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </button>
-                    )}
+                    </div>
                   </div>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      minLength={6}
-                      autoComplete={
-                        mode === "signup" ? "new-password" : "current-password"
-                      }
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimum 6 characters"
-                      className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 pr-10 text-sm text-white focus:border-emerald-500 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
+
+                  {mode === "signup" && (
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-300">
+                        Confirm Password *
+                      </label>
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        name="confirmPassword"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Re-enter your password"
+                        className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                      />
+                    </div>
+                  )}
+                </>
               )}
 
               {mode === "signup" && (
@@ -435,6 +473,28 @@ function LoginFormInner() {
             </>
           ) : (
             <div className="space-y-4">
+              {/* Keep credentials attached for password managers during OTP confirmation */}
+              {mode === "signup" && (
+                <div className="sr-only" aria-hidden="true">
+                  <input
+                    type="email"
+                    name="email"
+                    readOnly
+                    tabIndex={-1}
+                    autoComplete="username"
+                    value={email}
+                  />
+                  <input
+                    type="password"
+                    name="password"
+                    readOnly
+                    tabIndex={-1}
+                    autoComplete="new-password"
+                    value={password}
+                  />
+                </div>
+              )}
+
               {deliveryNotice && (
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs leading-relaxed text-emerald-200">
                   {deliveryNotice}
@@ -458,6 +518,8 @@ function LoginFormInner() {
                 </label>
                 <input
                   type="text"
+                  name="otp"
+                  autoComplete="one-time-code"
                   inputMode="numeric"
                   pattern="[0-9]{6}"
                   maxLength={6}
@@ -473,37 +535,66 @@ function LoginFormInner() {
               </div>
 
               {mode === "reset" && (
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
-                    New Password *
-                  </label>
-                  <div className="relative">
+                <>
+                  <input
+                    type="email"
+                    name="email"
+                    readOnly
+                    tabIndex={-1}
+                    autoComplete="username"
+                    value={email}
+                    className="sr-only"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-300">
+                      New Password *
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Minimum 6 characters"
+                        className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 pr-10 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-300">
+                      Confirm New Password *
+                    </label>
                     <input
                       type={showPassword ? "text" : "password"}
+                      name="confirmPassword"
                       required
                       minLength={6}
                       autoComplete="new-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimum 6 characters"
-                      className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 pr-10 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your new password"
+                      className="w-full rounded-xl border border-slate-700 bg-[#090c14] px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
                   </div>
-                </div>
+                </>
               )}
 
               <div className="flex items-center justify-between text-xs">
@@ -571,6 +662,7 @@ function LoginFormInner() {
               onClick={() => {
                 setMode("login");
                 setLoginMethod("password");
+                setConfirmPassword("");
                 resetOtpFlow();
               }}
               className="w-full text-center text-xs text-slate-400 hover:text-white"

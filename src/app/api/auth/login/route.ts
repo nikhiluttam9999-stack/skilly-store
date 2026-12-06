@@ -2,14 +2,21 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   attachAuthCookies,
+  burnDummyPasswordCheck,
   CRED_VAULT_COOKIE_NAME,
+  getClientIp,
   hashPassword,
   verifyOtpChallengeToken,
   verifyPassword,
 } from "@/lib/auth";
 import { toPublicUser } from "@/lib/db";
 import { PublicUser, UserRecord } from "@/lib/types";
-import { resolveUserRecord, saveStoredUser } from "@/lib/user-store";
+import {
+  checkAuthRateLimit,
+  clearAuthRateLimit,
+  resolveUserRecord,
+  saveStoredUser,
+} from "@/lib/user-store";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,6 +24,7 @@ export async function POST(req: NextRequest) {
     const email = String(body.email || "").trim().toLowerCase();
     const method = body.method === "otp" ? "otp" : "password";
     const vaultToken = req.cookies.get(CRED_VAULT_COOKIE_NAME)?.value;
+    const ip = getClientIp(req);
 
     if (!email || !email.includes("@")) {
       return NextResponse.json(
@@ -24,6 +32,10 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const isAdminEmail =
+      Boolean(process.env.ADMIN_EMAIL) &&
+      email === process.env.ADMIN_EMAIL!.toLowerCase();
 
     let signedInUser: PublicUser | null = null;
     let vaultRecord: UserRecord | null = null;
@@ -44,45 +56,33 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (
-        process.env.ADMIN_EMAIL &&
-        email === process.env.ADMIN_EMAIL.toLowerCase()
-      ) {
-        signedInUser = {
-          id: "env-admin",
-          name: "Store Admin",
-          handle: "admin",
-          email,
-          role: "admin",
-          emailVerified: true,
-          createdAt: new Date().toISOString(),
-        };
-      } else {
-        const existing = await resolveUserRecord(email, vaultToken);
-        if (existing) {
-          signedInUser = toPublicUser(existing);
-          if (existing.hasPassword !== false) {
-            vaultRecord = existing;
-          }
-        } else {
-          // Passwordless sign-in auto-creates a verified Member account marked without a user password
-          const handle =
-            email.split("@")[0].replace(/[^a-z0-9_-]/g, "") || "member";
-          const now = new Date().toISOString();
-          const created = await saveStoredUser({
-            id: `usr-${Date.now()}`,
-            name: handle,
-            handle,
-            email,
-            passwordHash: hashPassword(crypto.randomUUID()),
-            hasPassword: false,
-            role: "user",
-            emailVerified: true,
-            createdAt: now,
-            updatedAt: now,
-          });
-          signedInUser = toPublicUser(created);
+      const existing = await resolveUserRecord(email, vaultToken);
+      if (existing) {
+        signedInUser = toPublicUser(existing);
+        if (isAdminEmail) signedInUser.role = "admin";
+        if (existing.hasPassword !== false) {
+          vaultRecord = existing;
         }
+      } else {
+        // Passwordless sign-in auto-creates a verified account marked without a user password
+        const handle =
+          isAdminEmail
+            ? "admin"
+            : email.split("@")[0].replace(/[^a-z0-9_-]/g, "") || "member";
+        const now = new Date().toISOString();
+        const created = await saveStoredUser({
+          id: isAdminEmail ? "env-admin" : `usr-${Date.now()}`,
+          name: isAdminEmail ? "Store Admin" : handle,
+          handle,
+          email,
+          passwordHash: hashPassword(crypto.randomUUID()),
+          hasPassword: false,
+          role: isAdminEmail ? "admin" : "user",
+          emailVerified: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+        signedInUser = toPublicUser(created);
       }
     } else {
       const password = String(body.password || "");
@@ -93,12 +93,23 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      const pwdBucket = `pwd:${ip}:${email}`;
+      const limit = await checkAuthRateLimit(pwdBucket, 10, 900);
+      if (!limit.allowed) {
+        return NextResponse.json(
+          {
+            error: `Too many sign-in attempts. Please wait ${limit.retryAfterSec} seconds or use Email Code / Reset Password.`,
+          },
+          { status: 429 }
+        );
+      }
+
       if (
-        process.env.ADMIN_EMAIL &&
+        isAdminEmail &&
         process.env.ADMIN_PASSWORD &&
-        email === process.env.ADMIN_EMAIL.toLowerCase() &&
         password === process.env.ADMIN_PASSWORD
       ) {
+        await clearAuthRateLimit(pwdBucket);
         signedInUser = {
           id: "env-admin",
           name: "Store Admin",
@@ -111,6 +122,7 @@ export async function POST(req: NextRequest) {
       } else {
         const record = await resolveUserRecord(email, vaultToken);
         if (!record) {
+          burnDummyPasswordCheck(password);
           return NextResponse.json(
             { error: "Invalid email or password." },
             { status: 401 }
@@ -132,12 +144,10 @@ export async function POST(req: NextRequest) {
           );
         }
 
+        await clearAuthRateLimit(pwdBucket);
         vaultRecord = record;
         signedInUser = toPublicUser(record);
-        if (
-          process.env.ADMIN_EMAIL &&
-          email === process.env.ADMIN_EMAIL.toLowerCase()
-        ) {
+        if (isAdminEmail) {
           signedInUser.role = "admin";
         }
       }

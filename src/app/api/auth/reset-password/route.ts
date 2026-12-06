@@ -2,12 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   attachAuthCookies,
   CRED_VAULT_COOKIE_NAME,
+  getClientIp,
   hashPassword,
   verifyOtpChallengeToken,
 } from "@/lib/auth";
 import { toPublicUser } from "@/lib/db";
 import { UserRecord } from "@/lib/types";
-import { resolveUserRecord, saveStoredUser } from "@/lib/user-store";
+import {
+  checkAuthRateLimit,
+  clearAuthRateLimit,
+  resolveUserRecord,
+  saveStoredUser,
+} from "@/lib/user-store";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,6 +23,7 @@ export async function POST(req: NextRequest) {
     const code = String(body.code || "").trim();
     const challengeToken = String(body.challengeToken || "");
     const vaultToken = req.cookies.get(CRED_VAULT_COOKIE_NAME)?.value;
+    const ip = getClientIp(req);
 
     if (!email || !email.includes("@")) {
       return NextResponse.json(
@@ -24,6 +31,15 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const limit = await checkAuthRateLimit(`reset:${ip}:${email}`, 8, 900);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many reset attempts. Please try again shortly." },
+        { status: 429 }
+      );
+    }
+
     if (newPassword.length < 6) {
       return NextResponse.json(
         { error: "New password must be at least 6 characters." },
@@ -45,33 +61,32 @@ export async function POST(req: NextRequest) {
     }
 
     const existing = await resolveUserRecord(email, vaultToken);
+    const isAdminEmail =
+      Boolean(process.env.ADMIN_EMAIL) &&
+      email === process.env.ADMIN_EMAIL!.toLowerCase();
     const now = new Date().toISOString();
     const handle =
       existing?.handle ||
-      email.split("@")[0].replace(/[^a-z0-9_-]/g, "") ||
-      "member";
+      (isAdminEmail
+        ? "admin"
+        : email.split("@")[0].replace(/[^a-z0-9_-]/g, "") || "member");
 
     const updatedRecord: UserRecord = {
-      id: existing?.id || `usr-${Date.now()}`,
-      name: existing?.name || handle,
+      id: existing?.id || (isAdminEmail ? "env-admin" : `usr-${Date.now()}`),
+      name: existing?.name || (isAdminEmail ? "Store Admin" : handle),
       handle,
       email,
       passwordHash: hashPassword(newPassword),
       hasPassword: true,
-      role: existing?.role || "user",
+      role: isAdminEmail || existing?.role === "admin" ? "admin" : existing?.role || "user",
       emailVerified: true,
       createdAt: existing?.createdAt || now,
       updatedAt: now,
     };
 
     const saved = await saveStoredUser(updatedRecord);
+    await clearAuthRateLimit(`pwd:${ip}:${email}`);
     const signedInUser = toPublicUser(saved);
-    if (
-      process.env.ADMIN_EMAIL &&
-      email === process.env.ADMIN_EMAIL.toLowerCase()
-    ) {
-      signedInUser.role = "admin";
-    }
 
     const res = NextResponse.json({ user: signedInUser });
     attachAuthCookies(res, signedInUser, saved, vaultToken);

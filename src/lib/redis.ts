@@ -11,11 +11,11 @@ export function isRedisConfigured(): boolean {
   return getRedisConfig() !== null;
 }
 
-export async function redisCommand<T = unknown>(
+export async function redisCommandStrict<T = unknown>(
   args: Array<string | number>
-): Promise<T | null> {
+): Promise<{ ok: boolean; result: T | null; error?: string }> {
   const cfg = getRedisConfig();
-  if (!cfg) return null;
+  if (!cfg) return { ok: false, result: null, error: "Redis not configured" };
   try {
     const res = await fetch(cfg.url, {
       method: "POST",
@@ -27,11 +27,26 @@ export async function redisCommand<T = unknown>(
       cache: "no-store",
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      return { ok: false, result: null, error: `HTTP ${res.status}` };
+    }
     const data = (await res.json()) as { result?: T; error?: string };
-    if (data && typeof data === "object" && data.error) return null;
-    return data.result ?? null;
-  } catch {
-    return null;
+    if (data && typeof data === "object" && data.error) {
+      return { ok: false, result: null, error: data.error };
+    }
+    return { ok: true, result: data.result ?? null };
+  } catch (err) {
+    return {
+      ok: false,
+      result: null,
+      error: err instanceof Error ? err.message : "Redis request failed",
+    };
   }
+}
+
+export async function redisCommand<T = unknown>(
+  args: Array<string | number>
+): Promise<T | null> {
+  const res = await redisCommandStrict<T>(args);
+  return res.ok ? res.result : null;
 }

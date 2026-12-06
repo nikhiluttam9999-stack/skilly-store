@@ -1,17 +1,77 @@
-import { findVaultUser } from "./auth";
+import {
+  decryptAtRest,
+  encryptAtRest,
+  findVaultUser,
+  hmacEmailIndex,
+} from "./auth";
 import {
   findUserByEmail,
   listLocalUsers,
   toPublicUser,
   upsertUser,
 } from "./db";
-import { isRedisConfigured, redisCommand } from "./redis";
+import {
+  isRedisConfigured,
+  redisCommand,
+  redisCommandStrict,
+} from "./redis";
 import { PublicUser, UserRecord } from "./types";
 
-const REDIS_USERS_KEY = "skilly:users:v1";
+const REDIS_USERS_LEGACY_KEY = "skilly:users:v1";
+const REDIS_USERS_ENC_KEY = "skilly:users:v2";
+
+// In-memory rate-limit fallback when Redis is absent in local dev
+const memRateLimits = new Map<string, { count: number; resetAt: number }>();
 
 export function isExternalUserStoreConfigured(): boolean {
   return isRedisConfigured();
+}
+
+/**
+ * Checks whether an auth action is within rate limits (Redis-backed in prod).
+ */
+export async function checkAuthRateLimit(
+  bucketKey: string,
+  maxAttempts: number,
+  windowSec: number
+): Promise<{ allowed: boolean; retryAfterSec: number }> {
+  const key = `skilly:rl:${bucketKey}`;
+  if (isRedisConfigured()) {
+    const count = await redisCommand<number>(["INCR", key]);
+    if (typeof count === "number") {
+      if (count === 1) {
+        await redisCommand(["EXPIRE", key, windowSec]);
+      }
+      if (count > maxAttempts) {
+        const ttl = (await redisCommand<number>(["TTL", key])) || windowSec;
+        return { allowed: false, retryAfterSec: Math.max(1, ttl) };
+      }
+      return { allowed: true, retryAfterSec: 0 };
+    }
+  }
+
+  const now = Date.now();
+  const entry = memRateLimits.get(key);
+  if (!entry || entry.resetAt <= now) {
+    memRateLimits.set(key, { count: 1, resetAt: now + windowSec * 1000 });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  entry.count += 1;
+  if (entry.count > maxAttempts) {
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
+    };
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export async function clearAuthRateLimit(bucketKey: string): Promise<void> {
+  const key = `skilly:rl:${bucketKey}`;
+  memRateLimits.delete(key);
+  if (isRedisConfigured()) {
+    await redisCommand(["DEL", key]);
+  }
 }
 
 export async function getStoredUserByEmail(
@@ -20,15 +80,36 @@ export async function getStoredUserByEmail(
   const clean = email.trim().toLowerCase();
   if (!clean) return null;
 
-  const rawRemote = await redisCommand<string>(["HGET", REDIS_USERS_KEY, clean]);
-  if (typeof rawRemote === "string" && rawRemote.length > 0) {
+  // 1. Check AES-256-GCM encrypted store (HMAC-indexed, zero plaintext PII in Redis)
+  const fieldKey = hmacEmailIndex(clean);
+  const encRemote = await redisCommand<string>([
+    "HGET",
+    REDIS_USERS_ENC_KEY,
+    fieldKey,
+  ]);
+  if (typeof encRemote === "string" && encRemote.length > 0) {
+    const decrypted = decryptAtRest<UserRecord>(encRemote, "user-at-rest");
+    if (decrypted && decrypted.email) {
+      return upsertUser(decrypted);
+    }
+  }
+
+  // 2. Fallback & auto-migrate any legacy plaintext entry in skilly:users:v1
+  const rawLegacy = await redisCommand<string>([
+    "HGET",
+    REDIS_USERS_LEGACY_KEY,
+    clean,
+  ]);
+  if (typeof rawLegacy === "string" && rawLegacy.length > 0) {
     try {
-      const parsed = JSON.parse(rawRemote) as UserRecord;
+      const parsed = JSON.parse(rawLegacy) as UserRecord;
       if (parsed && parsed.email) {
-        return upsertUser(parsed);
+        const migrated = await saveStoredUser(parsed);
+        await redisCommand(["HDEL", REDIS_USERS_LEGACY_KEY, clean]);
+        return migrated;
       }
     } catch {
-      // ignore malformed remote entry and check local cache
+      // ignore malformed legacy entry
     }
   }
 
@@ -36,14 +117,31 @@ export async function getStoredUserByEmail(
 }
 
 export async function saveStoredUser(record: UserRecord): Promise<UserRecord> {
-  const saved = upsertUser(record);
-  await redisCommand([
-    "HSET",
-    REDIS_USERS_KEY,
-    saved.email.toLowerCase(),
-    JSON.stringify(saved),
-  ]);
-  return saved;
+  const normalized: UserRecord = {
+    ...record,
+    email: record.email.trim().toLowerCase(),
+    updatedAt: record.updatedAt || new Date().toISOString(),
+  };
+
+  if (isRedisConfigured()) {
+    const fieldKey = hmacEmailIndex(normalized.email);
+    const envelope = encryptAtRest(normalized, "user-at-rest");
+    const writeRes = await redisCommandStrict([
+      "HSET",
+      REDIS_USERS_ENC_KEY,
+      fieldKey,
+      envelope,
+    ]);
+    if (!writeRes.ok) {
+      throw new Error(
+        `Unable to persist user securely in Redis: ${writeRes.error || "write failed"}`
+      );
+    }
+    // Remove any leftover plaintext copy from v1
+    await redisCommand(["HDEL", REDIS_USERS_LEGACY_KEY, normalized.email]);
+  }
+
+  return upsertUser(normalized);
 }
 
 function getTimestampMs(record: UserRecord): number {
@@ -53,9 +151,8 @@ function getTimestampMs(record: UserRecord): number {
 }
 
 /**
- * Resolves a user across persistent server storage (Upstash/KV if configured,
+ * Resolves a user across encrypted persistent storage (Upstash/KV if configured,
  * otherwise local/ephemeral JSON) and the encrypted browser credential vault.
- * Guarantees credentials survive Vercel serverless function isolation & redeploys.
  */
 export async function resolveUserRecord(
   email: string,
@@ -97,7 +194,7 @@ export async function resolveUserRecord(
 
 /**
  * Lists all registered users (public fields only — never password hashes)
- * from external Redis/KV when configured, merged with local JSON cache.
+ * from encrypted Redis/KV when configured, merged with local JSON cache.
  */
 export async function listStoredUsers(): Promise<PublicUser[]> {
   const byEmail = new Map<string, UserRecord>();
@@ -105,12 +202,25 @@ export async function listStoredUsers(): Promise<PublicUser[]> {
     if (u.email) byEmail.set(u.email.toLowerCase(), u);
   }
 
-  const rawList = await redisCommand<string[]>(["HVALS", REDIS_USERS_KEY]);
-  if (Array.isArray(rawList)) {
-    for (const raw of rawList) {
+  const encList = await redisCommand<string[]>(["HVALS", REDIS_USERS_ENC_KEY]);
+  if (Array.isArray(encList)) {
+    for (const envelope of encList) {
+      const decrypted = decryptAtRest<UserRecord>(envelope, "user-at-rest");
+      if (decrypted && decrypted.email) {
+        byEmail.set(decrypted.email.toLowerCase(), decrypted);
+      }
+    }
+  }
+
+  const rawLegacyList = await redisCommand<string[]>([
+    "HVALS",
+    REDIS_USERS_LEGACY_KEY,
+  ]);
+  if (Array.isArray(rawLegacyList)) {
+    for (const raw of rawLegacyList) {
       try {
         const parsed = JSON.parse(raw) as UserRecord;
-        if (parsed && parsed.email) {
+        if (parsed && parsed.email && !byEmail.has(parsed.email.toLowerCase())) {
           byEmail.set(parsed.email.toLowerCase(), parsed);
         }
       } catch {

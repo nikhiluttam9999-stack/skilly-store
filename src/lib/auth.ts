@@ -1,34 +1,90 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import type { NextResponse } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
 import { PublicUser, UserRecord, UserRole } from "./types";
+
+export function getClientIp(req: NextRequest): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) {
+    return fwd.split(",")[0].trim() || "unknown";
+  }
+  return req.headers.get("x-real-ip")?.trim() || "unknown";
+}
 
 export const SESSION_COOKIE_NAME = "skilly_session";
 export const CRED_VAULT_COOKIE_NAME = "skilly_cred_vault";
 export const CRED_VAULT_TTL_SEC = 60 * 60 * 24 * 180; // 180 days
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
+const DUMMY_SALT = "00112233445566778899aabbccddeeff";
+
 function getAuthSecret(): string {
   if (process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 16) {
     return process.env.AUTH_SECRET;
   }
-  // Deterministic fallback per project so local & zero-config Vercel runs work smoothly
+  // Fallback ONLY for local zero-config runs; production should always set AUTH_SECRET
   return crypto
     .createHash("sha256")
     .update(`skilly-store-session:${process.env.VERCEL_PROJECT_ID || "local"}`)
     .digest("hex");
 }
 
-function getVaultKey(): Buffer {
+function deriveKey(purpose: string): Buffer {
   return crypto
     .createHash("sha256")
-    .update(`skilly-cred-vault:${getAuthSecret()}`)
+    .update(`${purpose}:${getAuthSecret()}`)
     .digest();
 }
 
+export function hmacEmailIndex(email: string): string {
+  return crypto
+    .createHmac("sha256", deriveKey("email-index"))
+    .update(email.trim().toLowerCase())
+    .digest("hex");
+}
+
+export function encryptAtRest(data: unknown, purpose = "user-at-rest"): string {
+  const key = deriveKey(purpose);
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([
+    cipher.update(JSON.stringify(data), "utf-8"),
+    cipher.final(),
+  ]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString("base64url")}.${tag.toString("base64url")}.${encrypted.toString("base64url")}`;
+}
+
+export function decryptAtRest<T>(
+  envelope: string | undefined,
+  purpose = "user-at-rest"
+): T | null {
+  if (!envelope) return null;
+  const parts = envelope.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const key = deriveKey(purpose);
+    const iv = Buffer.from(parts[0], "base64url");
+    const tag = Buffer.from(parts[1], "base64url");
+    const encrypted = Buffer.from(parts[2], "base64url");
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(tag);
+    const decrypted = Buffer.concat([
+      decipher.update(encrypted),
+      decipher.final(),
+    ]).toString("utf-8");
+    return JSON.parse(decrypted) as T;
+  } catch {
+    return null;
+  }
+}
+
 export function hashPassword(password: string): string {
+  const normalized = password.normalize("NFKC");
   const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  const derived = crypto
+    .scryptSync(normalized, salt, 64, { N: 16384, r: 8, p: 1 })
+    .toString("hex");
   return `${salt}:${derived}`;
 }
 
@@ -38,12 +94,44 @@ export function verifyPassword(password: string, storedHash: string): boolean {
     if (parts.length !== 2) return false;
     const [salt, originalHex] = parts;
     if (!salt || !originalHex) return false;
-    const derived = crypto.scryptSync(password, salt, 64);
     const original = Buffer.from(originalHex, "hex");
-    if (derived.length === 0 || derived.length !== original.length) return false;
-    return crypto.timingSafeEqual(derived, original);
+    if (original.length !== 64) return false;
+
+    const normalized = password.normalize("NFKC");
+    const derived = crypto.scryptSync(normalized, salt, 64, {
+      N: 16384,
+      r: 8,
+      p: 1,
+    });
+    if (crypto.timingSafeEqual(derived, original)) return true;
+
+    if (normalized !== password) {
+      const legacyDerived = crypto.scryptSync(password, salt, 64, {
+        N: 16384,
+        r: 8,
+        p: 1,
+      });
+      return crypto.timingSafeEqual(legacyDerived, original);
+    }
+    return false;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Constant-time dummy work when an account lookup misses so attackers
+ * cannot enumerate registered emails via password verification latency.
+ */
+export function burnDummyPasswordCheck(password: string): void {
+  try {
+    crypto.scryptSync(password.normalize("NFKC"), DUMMY_SALT, 64, {
+      N: 16384,
+      r: 8,
+      p: 1,
+    });
+  } catch {
+    // ignore
   }
 }
 
@@ -60,35 +148,12 @@ export function sealCredentialVault(records: UserRecord[]): string {
     createdAt: r.createdAt,
     updatedAt: r.updatedAt || r.createdAt,
   }));
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", getVaultKey(), iv);
-  const encrypted = Buffer.concat([
-    cipher.update(JSON.stringify(compact), "utf-8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return `${iv.toString("base64url")}.${tag.toString("base64url")}.${encrypted.toString("base64url")}`;
+  return encryptAtRest(compact, "skilly-cred-vault");
 }
 
 export function unsealCredentialVault(token: string | undefined): UserRecord[] {
-  if (!token) return [];
-  const parts = token.split(".");
-  if (parts.length !== 3) return [];
-  try {
-    const iv = Buffer.from(parts[0], "base64url");
-    const tag = Buffer.from(parts[1], "base64url");
-    const encrypted = Buffer.from(parts[2], "base64url");
-    const decipher = crypto.createDecipheriv("aes-256-gcm", getVaultKey(), iv);
-    decipher.setAuthTag(tag);
-    const decrypted = Buffer.concat([
-      decipher.update(encrypted),
-      decipher.final(),
-    ]).toString("utf-8");
-    const parsed = JSON.parse(decrypted);
-    return Array.isArray(parsed) ? (parsed as UserRecord[]) : [];
-  } catch {
-    return [];
-  }
+  const parsed = decryptAtRest<UserRecord[]>(token, "skilly-cred-vault");
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 export function mergeCredentialVault(
