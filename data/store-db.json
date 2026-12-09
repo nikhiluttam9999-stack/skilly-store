@@ -154,6 +154,2119 @@
       "updatedAt": "2026-11-29T09:00:00Z"
     },
     {
+      "id": "lst-cat-wirecatlabs-max-cli",
+      "slug": "wirecatlabs-max-cli",
+      "name": "Max Cli",
+      "tagline": "MAX CLI для людей, ботов и агентов: личный аккаунт и Bot API MAX в терминале, MCP и навыки для Claude, Codex и Cursor",
+      "description": "MAX CLI для людей, ботов и агентов: личный аккаунт и Bot API MAX в терминале, MCP и навыки для Claude, Codex и Cursor",
+      "itemType": "mcp",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "ai-agents",
+        "bun",
+        "chatbot",
+        "claude-code",
+        "cli"
+      ],
+      "authorName": "WireCatLabs",
+      "authorHandle": "WireCatLabs",
+      "githubUrl": "https://github.com/WireCatLabs/max-cli",
+      "githubStars": 16,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Max Cli\n\nMAX CLI для людей, ботов и агентов: личный аккаунт и Bot API MAX в терминале, MCP и навыки для Claude, Codex и Cursor\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** MCP\n- **Publisher:** @WireCatLabs\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/WireCatLabs/max-cli.git ~/.mcp-servers/max-cli",
+        "Claude Code": "git clone --depth 1 https://github.com/WireCatLabs/max-cli.git ~/.mcp-servers/max-cli",
+        "Cursor": "git clone --depth 1 https://github.com/WireCatLabs/max-cli.git ~/.mcp-servers/max-cli",
+        "Windsurf": "git clone --depth 1 https://github.com/WireCatLabs/max-cli.git ~/.mcp-servers/max-cli",
+        "Gemini CLI": "git clone --depth 1 https://github.com/WireCatLabs/max-cli.git ~/.mcp-servers/max-cli"
+      },
+      "createdAt": "2026-12-09T11:36:35.841Z",
+      "updatedAt": "2026-12-09T11:36:35.841Z"
+    },
+    {
+      "id": "lst-cat-connext-solutions-flowctl",
+      "slug": "connext-solutions-flowctl",
+      "name": "Flowctl",
+      "tagline": "Deterministic web-flow verification for coding agents: a fast model explores, assertions decide the verdict, saved flows replay with no mode",
+      "description": "Deterministic web-flow verification for coding agents: a fast model explores, assertions decide the verdict, saved flows replay with no model. Early preview.",
+      "itemType": "mcp",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "ai-agents",
+        "browser-automation",
+        "claude-code",
+        "e2e-testing",
+        "llm"
+      ],
+      "authorName": "connext-solutions",
+      "authorHandle": "connext-solutions",
+      "githubUrl": "https://github.com/connext-solutions/flowctl",
+      "githubStars": 7,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Flowctl\n\nDeterministic web-flow verification for coding agents: a fast model explores, assertions decide the verdict, saved flows replay with no model. Early preview.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** MCP\n- **Publisher:** @connext-solutions\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/connext-solutions/flowctl.git ~/.mcp-servers/flowctl",
+        "Claude Code": "git clone --depth 1 https://github.com/connext-solutions/flowctl.git ~/.mcp-servers/flowctl",
+        "Cursor": "git clone --depth 1 https://github.com/connext-solutions/flowctl.git ~/.mcp-servers/flowctl",
+        "Windsurf": "git clone --depth 1 https://github.com/connext-solutions/flowctl.git ~/.mcp-servers/flowctl",
+        "Gemini CLI": "git clone --depth 1 https://github.com/connext-solutions/flowctl.git ~/.mcp-servers/flowctl"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-spec-editor-spec-editor",
+      "slug": "spec-editor-spec-editor",
+      "name": "Spec Editor",
+      "tagline": "Drop requirements docs → AI agents debate → structured specs with @implements in 7 languages.",
+      "description": "Drop requirements docs → AI agents debate → structured specs with @implements in 7 languages.",
+      "itemType": "mcp",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "ai-agents",
+        "claude-code",
+        "code-traceability",
+        "codegen",
+        "deepseek"
+      ],
+      "authorName": "spec-editor",
+      "authorHandle": "spec-editor",
+      "githubUrl": "https://github.com/spec-editor/spec-editor",
+      "githubStars": 6,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Spec Editor\n\nDrop requirements docs → AI agents debate → structured specs with @implements in 7 languages.\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** MCP\n- **Publisher:** @spec-editor\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/spec-editor/spec-editor.git ~/.mcp-servers/spec-editor",
+        "Claude Code": "git clone --depth 1 https://github.com/spec-editor/spec-editor.git ~/.mcp-servers/spec-editor",
+        "Cursor": "git clone --depth 1 https://github.com/spec-editor/spec-editor.git ~/.mcp-servers/spec-editor",
+        "Windsurf": "git clone --depth 1 https://github.com/spec-editor/spec-editor.git ~/.mcp-servers/spec-editor",
+        "Gemini CLI": "git clone --depth 1 https://github.com/spec-editor/spec-editor.git ~/.mcp-servers/spec-editor"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-sbroenne-skillpm",
+      "slug": "sbroenne-skillpm",
+      "name": "Skillpm",
+      "tagline": "Package manager for Agent Skills. Built on npm.",
+      "description": "Package manager for Agent Skills. Built on npm.",
+      "itemType": "mcp",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "agent-skill",
+        "agent-skills",
+        "ai",
+        "ai-agents",
+        "claude"
+      ],
+      "authorName": "sbroenne",
+      "authorHandle": "sbroenne",
+      "githubUrl": "https://github.com/sbroenne/skillpm",
+      "githubStars": 16,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Skillpm\n\nPackage manager for Agent Skills. Built on npm.\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** MCP\n- **Publisher:** @sbroenne\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/sbroenne/skillpm.git ~/.mcp-servers/skillpm",
+        "Claude Code": "git clone --depth 1 https://github.com/sbroenne/skillpm.git ~/.mcp-servers/skillpm",
+        "Cursor": "git clone --depth 1 https://github.com/sbroenne/skillpm.git ~/.mcp-servers/skillpm",
+        "Windsurf": "git clone --depth 1 https://github.com/sbroenne/skillpm.git ~/.mcp-servers/skillpm",
+        "Gemini CLI": "git clone --depth 1 https://github.com/sbroenne/skillpm.git ~/.mcp-servers/skillpm"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-dejuknow-md-redline",
+      "slug": "dejuknow-md-redline",
+      "name": "Md Redline",
+      "tagline": "Inline review comments for markdown specs. Built-in MCP server hands feedback directly to your AI agent.",
+      "description": "Inline review comments for markdown specs. Built-in MCP server hands feedback directly to your AI agent.",
+      "itemType": "mcp",
+      "category": "Engineering & DevOps",
+      "tags": [
+        "agentic-coding",
+        "ai-agents",
+        "claude-code",
+        "code-review",
+        "codex"
+      ],
+      "authorName": "dejuknow",
+      "authorHandle": "dejuknow",
+      "githubUrl": "https://github.com/dejuknow/md-redline",
+      "githubStars": 54,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Md Redline\n\nInline review comments for markdown specs. Built-in MCP server hands feedback directly to your AI agent.\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** MCP\n- **Publisher:** @dejuknow\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/dejuknow/md-redline.git ~/.mcp-servers/md-redline",
+        "Claude Code": "git clone --depth 1 https://github.com/dejuknow/md-redline.git ~/.mcp-servers/md-redline",
+        "Cursor": "git clone --depth 1 https://github.com/dejuknow/md-redline.git ~/.mcp-servers/md-redline",
+        "Windsurf": "git clone --depth 1 https://github.com/dejuknow/md-redline.git ~/.mcp-servers/md-redline",
+        "Gemini CLI": "git clone --depth 1 https://github.com/dejuknow/md-redline.git ~/.mcp-servers/md-redline"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-productdevbook-yuva",
+      "slug": "productdevbook-yuva",
+      "name": "Yuva",
+      "tagline": "Open-source customer messaging for teams with many products: e-mail, live chat and in-app conversations in one inbox, plus newsletters, cook",
+      "description": "Open-source customer messaging for teams with many products: e-mail, live chat and in-app conversations in one inbox, plus newsletters, cookieless analytics, status pages, a help center, a roadmap and a changelog. MCP server for AI assistants. Pre-alpha.",
+      "itemType": "mcp",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "changelog",
+        "cookieless-analytics",
+        "customer-support",
+        "email-marketing",
+        "feedback"
+      ],
+      "authorName": "productdevbook",
+      "authorHandle": "productdevbook",
+      "githubUrl": "https://github.com/productdevbook/yuva",
+      "githubStars": 33,
+      "license": "AGPL-3.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Yuva\n\nOpen-source customer messaging for teams with many products: e-mail, live chat and in-app conversations in one inbox, plus newsletters, cookieless analytics, status pages, a help center, a roadmap and a changelog. MCP server for AI assistants. Pre-alpha.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** MCP\n- **Publisher:** @productdevbook\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/productdevbook/yuva.git ~/.mcp-servers/yuva",
+        "Claude Code": "git clone --depth 1 https://github.com/productdevbook/yuva.git ~/.mcp-servers/yuva",
+        "Cursor": "git clone --depth 1 https://github.com/productdevbook/yuva.git ~/.mcp-servers/yuva",
+        "Windsurf": "git clone --depth 1 https://github.com/productdevbook/yuva.git ~/.mcp-servers/yuva",
+        "Gemini CLI": "git clone --depth 1 https://github.com/productdevbook/yuva.git ~/.mcp-servers/yuva"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-codepawl-crucible",
+      "slug": "codepawl-crucible",
+      "name": "Crucible",
+      "tagline": "3D engine that AI agents drive",
+      "description": "3D engine that AI agents drive",
+      "itemType": "mcp",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "3d",
+        "3d-engine",
+        "agentic-ai",
+        "ai-agents",
+        "blender"
+      ],
+      "authorName": "codepawl",
+      "authorHandle": "codepawl",
+      "githubUrl": "https://github.com/codepawl/crucible",
+      "githubStars": 1163,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": true,
+      "readmeMarkdown": "# Crucible\n\n3D engine that AI agents drive\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** MCP\n- **Publisher:** @codepawl\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/codepawl/crucible.git ~/.mcp-servers/crucible",
+        "Claude Code": "git clone --depth 1 https://github.com/codepawl/crucible.git ~/.mcp-servers/crucible",
+        "Cursor": "git clone --depth 1 https://github.com/codepawl/crucible.git ~/.mcp-servers/crucible",
+        "Windsurf": "git clone --depth 1 https://github.com/codepawl/crucible.git ~/.mcp-servers/crucible",
+        "Gemini CLI": "git clone --depth 1 https://github.com/codepawl/crucible.git ~/.mcp-servers/crucible"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-webtools-dotcom-zynlex",
+      "slug": "webtools-dotcom-zynlex",
+      "name": "Zynlex",
+      "tagline": "The browser you share with your AI coding agent. MCP server built in: Claude Code, Codex and other agents test your localhost app in the win",
+      "description": "The browser you share with your AI coding agent. MCP server built in: Claude Code, Codex and other agents test your localhost app in the window you have open, with 64% fewer tokens than Playwright MCP in a blind benchmark. Windows app; headless on any OS with npx zynlex mcp.",
+      "itemType": "mcp",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "agentic-coding",
+        "ai-agents",
+        "api-mocking",
+        "browser",
+        "browser-automation"
+      ],
+      "authorName": "webtools-dotcom",
+      "authorHandle": "webtools-dotcom",
+      "githubUrl": "https://github.com/webtools-dotcom/Zynlex",
+      "githubStars": 8,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Zynlex\n\nThe browser you share with your AI coding agent. MCP server built in: Claude Code, Codex and other agents test your localhost app in the window you have open, with 64% fewer tokens than Playwright MCP in a blind benchmark. Windows app; headless on any OS with npx zynlex mcp.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** MCP\n- **Publisher:** @webtools-dotcom\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/webtools-dotcom/Zynlex.git ~/.mcp-servers/zynlex",
+        "Claude Code": "git clone --depth 1 https://github.com/webtools-dotcom/Zynlex.git ~/.mcp-servers/zynlex",
+        "Cursor": "git clone --depth 1 https://github.com/webtools-dotcom/Zynlex.git ~/.mcp-servers/zynlex",
+        "Windsurf": "git clone --depth 1 https://github.com/webtools-dotcom/Zynlex.git ~/.mcp-servers/zynlex",
+        "Gemini CLI": "git clone --depth 1 https://github.com/webtools-dotcom/Zynlex.git ~/.mcp-servers/zynlex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-saxo0213-line-agent-assistant",
+      "slug": "saxo0213-line-agent-assistant",
+      "name": "Line Agent Assistant",
+      "tagline": "Unofficial Windows desktop assistant for LINE conversations",
+      "description": "Unofficial Windows desktop assistant for LINE conversations",
+      "itemType": "mcp",
+      "category": "Workflows & Automation",
+      "tags": [
+        "ai-agent",
+        "ai-assistant",
+        "automation",
+        "chat-assistant",
+        "claude"
+      ],
+      "authorName": "Saxo0213",
+      "authorHandle": "Saxo0213",
+      "githubUrl": "https://github.com/Saxo0213/line-agent-assistant",
+      "githubStars": 6,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Line Agent Assistant\n\nUnofficial Windows desktop assistant for LINE conversations\n\n## Details\n- **Category:** Workflows & Automation\n- **Format:** MCP\n- **Publisher:** @Saxo0213\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/Saxo0213/line-agent-assistant.git ~/.mcp-servers/line-agent-assistant",
+        "Claude Code": "git clone --depth 1 https://github.com/Saxo0213/line-agent-assistant.git ~/.mcp-servers/line-agent-assistant",
+        "Cursor": "git clone --depth 1 https://github.com/Saxo0213/line-agent-assistant.git ~/.mcp-servers/line-agent-assistant",
+        "Windsurf": "git clone --depth 1 https://github.com/Saxo0213/line-agent-assistant.git ~/.mcp-servers/line-agent-assistant",
+        "Gemini CLI": "git clone --depth 1 https://github.com/Saxo0213/line-agent-assistant.git ~/.mcp-servers/line-agent-assistant"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-taskade-mcp",
+      "slug": "taskade-mcp",
+      "name": "Mcp",
+      "tagline": "Official Taskade MCP server and agent plugin. Connect Claude, ChatGPT, Codex, Cursor, VS Code or Gemini CLI to your Taskade workspace: build",
+      "description": "Official Taskade MCP server and agent plugin. Connect Claude, ChatGPT, Codex, Cursor, VS Code or Gemini CLI to your Taskade workspace: build Taskade Genesis apps with Taskade EVE, copy App Kits, and run projects, AI agents and automations. Hosted at https://www.taskade.com/mcp",
+      "itemType": "mcp",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "app-builder",
+        "chatgpt",
+        "claude"
+      ],
+      "authorName": "taskade",
+      "authorHandle": "taskade",
+      "githubUrl": "https://github.com/taskade/mcp",
+      "githubStars": 172,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Mcp\n\nOfficial Taskade MCP server and agent plugin. Connect Claude, ChatGPT, Codex, Cursor, VS Code or Gemini CLI to your Taskade workspace: build Taskade Genesis apps with Taskade EVE, copy App Kits, and run projects, AI agents and automations. Hosted at https://www.taskade.com/mcp\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** MCP\n- **Publisher:** @taskade\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/taskade/mcp.git ~/.mcp-servers/mcp",
+        "Claude Code": "git clone --depth 1 https://github.com/taskade/mcp.git ~/.mcp-servers/mcp",
+        "Cursor": "git clone --depth 1 https://github.com/taskade/mcp.git ~/.mcp-servers/mcp",
+        "Windsurf": "git clone --depth 1 https://github.com/taskade/mcp.git ~/.mcp-servers/mcp",
+        "Gemini CLI": "git clone --depth 1 https://github.com/taskade/mcp.git ~/.mcp-servers/mcp"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-whitebite-stop-ai-slop",
+      "slug": "whitebite-stop-ai-slop",
+      "name": "Stop Ai Slop",
+      "tagline": "Zero-dependency linter and gate that blocks AI-generated comment slop: multi-line narrative comments, changelog markers, step-numbered fille",
+      "description": "Zero-dependency linter and gate that blocks AI-generated comment slop: multi-line narrative comments, changelog markers, step-numbered filler. Write-time plugin for OpenCode, Claude Code hooks, pre-commit, GitHub Action, GitLab CI, MCP server. RU+EN+DE+FR+ES detection.",
+      "itemType": "mcp",
+      "category": "Coding Rules & Artifacts",
+      "tags": [
+        "agent-skill",
+        "ai-code",
+        "ai-slop",
+        "claude-code",
+        "code-comments"
+      ],
+      "authorName": "WhiteBite",
+      "authorHandle": "WhiteBite",
+      "githubUrl": "https://github.com/WhiteBite/stop-ai-slop",
+      "githubStars": 8,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Stop Ai Slop\n\nZero-dependency linter and gate that blocks AI-generated comment slop: multi-line narrative comments, changelog markers, step-numbered filler. Write-time plugin for OpenCode, Claude Code hooks, pre-commit, GitHub Action, GitLab CI, MCP server. RU+EN+DE+FR+ES detection.\n\n## Details\n- **Category:** Coding Rules & Artifacts\n- **Format:** MCP\n- **Publisher:** @WhiteBite\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/WhiteBite/stop-ai-slop.git ~/.mcp-servers/stop-ai-slop",
+        "Claude Code": "git clone --depth 1 https://github.com/WhiteBite/stop-ai-slop.git ~/.mcp-servers/stop-ai-slop",
+        "Cursor": "git clone --depth 1 https://github.com/WhiteBite/stop-ai-slop.git ~/.mcp-servers/stop-ai-slop",
+        "Windsurf": "git clone --depth 1 https://github.com/WhiteBite/stop-ai-slop.git ~/.mcp-servers/stop-ai-slop",
+        "Gemini CLI": "git clone --depth 1 https://github.com/WhiteBite/stop-ai-slop.git ~/.mcp-servers/stop-ai-slop"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-wanaku-ai-wanaku",
+      "slug": "wanaku-ai-wanaku",
+      "name": "Wanaku",
+      "tagline": "Wanaku Governed Action Proxy for AI Agents",
+      "description": "Wanaku Governed Action Proxy for AI Agents",
+      "itemType": "mcp",
+      "category": "AI & Agents",
+      "tags": [
+        "agentic",
+        "agentic-ai",
+        "agents",
+        "artificial-intelligence",
+        "mcp"
+      ],
+      "authorName": "wanaku-ai",
+      "authorHandle": "wanaku-ai",
+      "githubUrl": "https://github.com/wanaku-ai/wanaku",
+      "githubStars": 139,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Wanaku\n\nWanaku Governed Action Proxy for AI Agents\n\n## Details\n- **Category:** AI & Agents\n- **Format:** MCP\n- **Publisher:** @wanaku-ai\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/wanaku-ai/wanaku.git ~/.mcp-servers/wanaku",
+        "Claude Code": "git clone --depth 1 https://github.com/wanaku-ai/wanaku.git ~/.mcp-servers/wanaku",
+        "Cursor": "git clone --depth 1 https://github.com/wanaku-ai/wanaku.git ~/.mcp-servers/wanaku",
+        "Windsurf": "git clone --depth 1 https://github.com/wanaku-ai/wanaku.git ~/.mcp-servers/wanaku",
+        "Gemini CLI": "git clone --depth 1 https://github.com/wanaku-ai/wanaku.git ~/.mcp-servers/wanaku"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-3dneweraai-3d-new-era-ai",
+      "slug": "3dneweraai-3d-new-era-ai",
+      "name": "3d New Era Ai",
+      "tagline": "Open-source home design and floor plan editor in Rust (a Sweet Home 3D alternative) with a built-in MCP server: your AI agent draws walls, f",
+      "description": "Open-source home design and floor plan editor in Rust (a Sweet Home 3D alternative) with a built-in MCP server: your AI agent draws walls, furnishes rooms, checks lighting and ergonomics, and renders photos — live, on your own machine.",
+      "itemType": "mcp",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "3d",
+        "3d-modeling",
+        "ai",
+        "ai-agents",
+        "architecture"
+      ],
+      "authorName": "3dneweraai",
+      "authorHandle": "3dneweraai",
+      "githubUrl": "https://github.com/3dneweraai/3d-new-era-ai",
+      "githubStars": 315,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# 3d New Era Ai\n\nOpen-source home design and floor plan editor in Rust (a Sweet Home 3D alternative) with a built-in MCP server: your AI agent draws walls, furnishes rooms, checks lighting and ergonomics, and renders photos — live, on your own machine.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** MCP\n- **Publisher:** @3dneweraai\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/3dneweraai/3d-new-era-ai.git ~/.mcp-servers/3d-new-era-ai",
+        "Claude Code": "git clone --depth 1 https://github.com/3dneweraai/3d-new-era-ai.git ~/.mcp-servers/3d-new-era-ai",
+        "Cursor": "git clone --depth 1 https://github.com/3dneweraai/3d-new-era-ai.git ~/.mcp-servers/3d-new-era-ai",
+        "Windsurf": "git clone --depth 1 https://github.com/3dneweraai/3d-new-era-ai.git ~/.mcp-servers/3d-new-era-ai",
+        "Gemini CLI": "git clone --depth 1 https://github.com/3dneweraai/3d-new-era-ai.git ~/.mcp-servers/3d-new-era-ai"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-veverke-chatwizard",
+      "slug": "veverke-chatwizard",
+      "name": "ChatWizard",
+      "tagline": "Unify, search & analyse your AI chat history from Copilot, Claude, Cline, Roo Code, Cursor, Windsurf, Aider & Antigravity — with MCP server.",
+      "description": "Unify, search & analyse your AI chat history from Copilot, Claude, Cline, Roo Code, Cursor, Windsurf, Aider & Antigravity — with MCP server. 100% local.",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "ai",
+        "ai-tools",
+        "aider",
+        "analytics",
+        "chat-history"
+      ],
+      "authorName": "Veverke",
+      "authorHandle": "Veverke",
+      "githubUrl": "https://github.com/Veverke/ChatWizard",
+      "githubStars": 9,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# ChatWizard\n\nUnify, search & analyse your AI chat history from Copilot, Claude, Cline, Roo Code, Cursor, Windsurf, Aider & Antigravity — with MCP server. 100% local.\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @Veverke\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/Veverke/ChatWizard.git ~/.mcp-servers/chatwizard",
+        "Claude Code": "git clone --depth 1 https://github.com/Veverke/ChatWizard.git ~/.mcp-servers/chatwizard",
+        "Cursor": "git clone --depth 1 https://github.com/Veverke/ChatWizard.git ~/.mcp-servers/chatwizard",
+        "Windsurf": "git clone --depth 1 https://github.com/Veverke/ChatWizard.git ~/.mcp-servers/chatwizard",
+        "Gemini CLI": "git clone --depth 1 https://github.com/Veverke/ChatWizard.git ~/.mcp-servers/chatwizard"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-officialspicrawl-mcp",
+      "slug": "officialspicrawl-mcp",
+      "name": "Mcp",
+      "tagline": "MCP server for web scraping: scrape any URL to Markdown or JSON for Claude, Cursor and AI agents, with JavaScript rendering, batch scraping ",
+      "description": "MCP server for web scraping: scrape any URL to Markdown or JSON for Claude, Cursor and AI agents, with JavaScript rendering, batch scraping and data extraction",
+      "itemType": "mcp",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "ai-agents",
+        "batch-scraping",
+        "browser-automation",
+        "claude",
+        "claude-code"
+      ],
+      "authorName": "OfficialSpicrawl",
+      "authorHandle": "OfficialSpicrawl",
+      "githubUrl": "https://github.com/OfficialSpicrawl/mcp",
+      "githubStars": 5,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Mcp\n\nMCP server for web scraping: scrape any URL to Markdown or JSON for Claude, Cursor and AI agents, with JavaScript rendering, batch scraping and data extraction\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** MCP\n- **Publisher:** @OfficialSpicrawl\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/OfficialSpicrawl/mcp.git ~/.mcp-servers/mcp",
+        "Claude Code": "git clone --depth 1 https://github.com/OfficialSpicrawl/mcp.git ~/.mcp-servers/mcp",
+        "Cursor": "git clone --depth 1 https://github.com/OfficialSpicrawl/mcp.git ~/.mcp-servers/mcp",
+        "Windsurf": "git clone --depth 1 https://github.com/OfficialSpicrawl/mcp.git ~/.mcp-servers/mcp",
+        "Gemini CLI": "git clone --depth 1 https://github.com/OfficialSpicrawl/mcp.git ~/.mcp-servers/mcp"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-corpusiq-corpusiq-docs",
+      "slug": "corpusiq-corpusiq-docs",
+      "name": "Corpusiq Docs",
+      "tagline": "Hermes Agent Production Knowledge Repository — 406+ repos, AI Agent Marketplace, MCP servers, autonomous AI agent patterns. Production-teste",
+      "description": "Hermes Agent Production Knowledge Repository — 406+ repos, AI Agent Marketplace, MCP servers, autonomous AI agent patterns. Production-tested from 1,200+ hours of ops. Updated daily.",
+      "itemType": "mcp",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "awesome-mcp",
+        "business-ai",
+        "business-intelligence"
+      ],
+      "authorName": "CorpusIQ",
+      "authorHandle": "CorpusIQ",
+      "githubUrl": "https://github.com/CorpusIQ/corpusiq-docs",
+      "githubStars": 30,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Corpusiq Docs\n\nHermes Agent Production Knowledge Repository — 406+ repos, AI Agent Marketplace, MCP servers, autonomous AI agent patterns. Production-tested from 1,200+ hours of ops. Updated daily.\n\n## Details\n- **Category:** Search & Research\n- **Format:** MCP\n- **Publisher:** @CorpusIQ\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/CorpusIQ/corpusiq-docs.git ~/.mcp-servers/corpusiq-docs",
+        "Claude Code": "git clone --depth 1 https://github.com/CorpusIQ/corpusiq-docs.git ~/.mcp-servers/corpusiq-docs",
+        "Cursor": "git clone --depth 1 https://github.com/CorpusIQ/corpusiq-docs.git ~/.mcp-servers/corpusiq-docs",
+        "Windsurf": "git clone --depth 1 https://github.com/CorpusIQ/corpusiq-docs.git ~/.mcp-servers/corpusiq-docs",
+        "Gemini CLI": "git clone --depth 1 https://github.com/CorpusIQ/corpusiq-docs.git ~/.mcp-servers/corpusiq-docs"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-ma4nn-pp-terminal",
+      "slug": "ma4nn-pp-terminal",
+      "name": "Pp Terminal",
+      "tagline": "The Analytic Companion for Portfolio Performance",
+      "description": "The Analytic Companion for Portfolio Performance",
+      "itemType": "mcp",
+      "category": "Data & Analytics",
+      "tags": [
+        "finance",
+        "finance-analytics",
+        "interest-calculator",
+        "investment-portfolio",
+        "mcp-server"
+      ],
+      "authorName": "ma4nn",
+      "authorHandle": "ma4nn",
+      "githubUrl": "https://github.com/ma4nn/pp-terminal",
+      "githubStars": 33,
+      "license": "GPL-3.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Pp Terminal\n\nThe Analytic Companion for Portfolio Performance\n\n## Details\n- **Category:** Data & Analytics\n- **Format:** MCP\n- **Publisher:** @ma4nn\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/ma4nn/pp-terminal.git ~/.mcp-servers/pp-terminal",
+        "Claude Code": "git clone --depth 1 https://github.com/ma4nn/pp-terminal.git ~/.mcp-servers/pp-terminal",
+        "Cursor": "git clone --depth 1 https://github.com/ma4nn/pp-terminal.git ~/.mcp-servers/pp-terminal",
+        "Windsurf": "git clone --depth 1 https://github.com/ma4nn/pp-terminal.git ~/.mcp-servers/pp-terminal",
+        "Gemini CLI": "git clone --depth 1 https://github.com/ma4nn/pp-terminal.git ~/.mcp-servers/pp-terminal"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-ohad6k-viberaven",
+      "slug": "ohad6k-viberaven",
+      "name": "VibeRaven",
+      "tagline": "Your AI builds it. VibeRaven proves it. Real Postgres, reproducible bugs, verified changes. Local and open source.",
+      "description": "Your AI builds it. VibeRaven proves it. Real Postgres, reproducible bugs, verified changes. Local and open source.",
+      "itemType": "mcp",
+      "category": "Databases & SQL",
+      "tags": [
+        "ai-agents",
+        "ai-built-apps",
+        "claude-code",
+        "codex",
+        "concurrency-testing"
+      ],
+      "authorName": "ohad6k",
+      "authorHandle": "ohad6k",
+      "githubUrl": "https://github.com/ohad6k/VibeRaven",
+      "githubStars": 65,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# VibeRaven\n\nYour AI builds it. VibeRaven proves it. Real Postgres, reproducible bugs, verified changes. Local and open source.\n\n## Details\n- **Category:** Databases & SQL\n- **Format:** MCP\n- **Publisher:** @ohad6k\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/ohad6k/VibeRaven.git ~/.mcp-servers/viberaven",
+        "Claude Code": "git clone --depth 1 https://github.com/ohad6k/VibeRaven.git ~/.mcp-servers/viberaven",
+        "Cursor": "git clone --depth 1 https://github.com/ohad6k/VibeRaven.git ~/.mcp-servers/viberaven",
+        "Windsurf": "git clone --depth 1 https://github.com/ohad6k/VibeRaven.git ~/.mcp-servers/viberaven",
+        "Gemini CLI": "git clone --depth 1 https://github.com/ohad6k/VibeRaven.git ~/.mcp-servers/viberaven"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-sysprog21-frama-c-mcp",
+      "slug": "sysprog21-frama-c-mcp",
+      "name": "Frama C Mcp",
+      "tagline": "MCP server that gives AI agents Frama-C: EVA, WP, and sandboxed ACSL iteration",
+      "description": "MCP server that gives AI agents Frama-C: EVA, WP, and sandboxed ACSL iteration",
+      "itemType": "mcp",
+      "category": "AI & Agents",
+      "tags": [
+        "acsl",
+        "formal-verification",
+        "frama-c",
+        "mcp-server"
+      ],
+      "authorName": "sysprog21",
+      "authorHandle": "sysprog21",
+      "githubUrl": "https://github.com/sysprog21/frama-c-mcp",
+      "githubStars": 38,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Frama C Mcp\n\nMCP server that gives AI agents Frama-C: EVA, WP, and sandboxed ACSL iteration\n\n## Details\n- **Category:** AI & Agents\n- **Format:** MCP\n- **Publisher:** @sysprog21\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/sysprog21/frama-c-mcp.git ~/.mcp-servers/frama-c-mcp",
+        "Claude Code": "git clone --depth 1 https://github.com/sysprog21/frama-c-mcp.git ~/.mcp-servers/frama-c-mcp",
+        "Cursor": "git clone --depth 1 https://github.com/sysprog21/frama-c-mcp.git ~/.mcp-servers/frama-c-mcp",
+        "Windsurf": "git clone --depth 1 https://github.com/sysprog21/frama-c-mcp.git ~/.mcp-servers/frama-c-mcp",
+        "Gemini CLI": "git clone --depth 1 https://github.com/sysprog21/frama-c-mcp.git ~/.mcp-servers/frama-c-mcp"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-jisuzzzz-haechi",
+      "slug": "jisuzzzz-haechi",
+      "name": "Haechi",
+      "tagline": "Workflow plugin for Claude Code and Codex: reproduce bugs, build features, review code, and verify changes with your repository’s own checks",
+      "description": "Workflow plugin for Claude Code and Codex: reproduce bugs, build features, review code, and verify changes with your repository’s own checks.",
+      "itemType": "skill",
+      "category": "Workflows & Automation",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "claude-code",
+        "code-review",
+        "codex"
+      ],
+      "authorName": "jisuzzzz",
+      "authorHandle": "jisuzzzz",
+      "githubUrl": "https://github.com/jisuzzzz/haechi",
+      "githubStars": 17,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Haechi\n\nWorkflow plugin for Claude Code and Codex: reproduce bugs, build features, review code, and verify changes with your repository’s own checks.\n\n## Details\n- **Category:** Workflows & Automation\n- **Format:** SKILL\n- **Publisher:** @jisuzzzz\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/jisuzzzz/haechi.git ~/.gemini/config/skills/haechi",
+        "Claude Code": "npx skills add jisuzzzz/haechi --agent claude-code",
+        "Cursor": "npx skills add jisuzzzz/haechi --agent cursor",
+        "Codex": "npx skills add jisuzzzz/haechi --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-kongtou20070406-research-direction-selector",
+      "slug": "kongtou20070406-research-direction-selector",
+      "name": "Research Direction Selector",
+      "tagline": "One-person AI research fleet for open-ended science: hypothesis-first workflows, dual-lens focus, deterministic code/theory/LaTeX gates, and",
+      "description": "One-person AI research fleet for open-ended science: hypothesis-first workflows, dual-lens focus, deterministic code/theory/LaTeX gates, and multi-agent verification.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "academic",
+        "academic-research",
+        "agent-skills",
+        "ai-research",
+        "auto-research"
+      ],
+      "authorName": "kongtou20070406",
+      "authorHandle": "kongtou20070406",
+      "githubUrl": "https://github.com/kongtou20070406/research-direction-selector",
+      "githubStars": 8,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Research Direction Selector\n\nOne-person AI research fleet for open-ended science: hypothesis-first workflows, dual-lens focus, deterministic code/theory/LaTeX gates, and multi-agent verification.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @kongtou20070406\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/kongtou20070406/research-direction-selector.git ~/.gemini/config/skills/research-direction-selector",
+        "Claude Code": "npx skills add kongtou20070406/research-direction-selector --agent claude-code",
+        "Cursor": "npx skills add kongtou20070406/research-direction-selector --agent cursor",
+        "Codex": "npx skills add kongtou20070406/research-direction-selector --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-imzl-zl-dsh-toolbox-ui",
+      "slug": "imzl-zl-dsh-toolbox-ui",
+      "name": "Dsh Toolbox Ui",
+      "tagline": "Toolbox panel for DeepSeek Harness Web: MCP manager (tools & JSON Schema, market, import, workspace copy) and skills manager (scopes & shado",
+      "description": "Toolbox panel for DeepSeek Harness Web: MCP manager (tools & JSON Schema, market, import, workspace copy) and skills manager (scopes & shadowing, enable/disable, model auto-invocation, skillhub.cn market).",
+      "itemType": "skill",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "agent-skills",
+        "cordis",
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin"
+      ],
+      "authorName": "Imzl-zl",
+      "authorHandle": "Imzl-zl",
+      "githubUrl": "https://github.com/Imzl-zl/dsh-toolbox-ui",
+      "githubStars": 50,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Dsh Toolbox Ui\n\nToolbox panel for DeepSeek Harness Web: MCP manager (tools & JSON Schema, market, import, workspace copy) and skills manager (scopes & shadowing, enable/disable, model auto-invocation, skillhub.cn market).\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** SKILL\n- **Publisher:** @Imzl-zl\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/Imzl-zl/dsh-toolbox-ui.git ~/.gemini/config/skills/dsh-toolbox-ui",
+        "Claude Code": "npx skills add Imzl-zl/dsh-toolbox-ui --agent claude-code",
+        "Cursor": "npx skills add Imzl-zl/dsh-toolbox-ui --agent cursor",
+        "Codex": "npx skills add Imzl-zl/dsh-toolbox-ui --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-jacobstephens2-thirdshift",
+      "slug": "jacobstephens2-thirdshift",
+      "name": "Thirdshift",
+      "tagline": "Turn GitHub issues into reviewed pull requests with unattended coding agents. Claude Code, Codex and more; multi-ticket specs, optional merg",
+      "description": "Turn GitHub issues into reviewed pull requests with unattended coding agents. Claude Code, Codex and more; multi-ticket specs, optional merging, scheduled work, architecture reviews, security audits and a web Console.",
+      "itemType": "skill",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "agent-orchestration",
+        "agent-skills",
+        "ai-agents",
+        "automation",
+        "autonomous-agents"
+      ],
+      "authorName": "JacobStephens2",
+      "authorHandle": "JacobStephens2",
+      "githubUrl": "https://github.com/JacobStephens2/thirdshift",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Thirdshift\n\nTurn GitHub issues into reviewed pull requests with unattended coding agents. Claude Code, Codex and more; multi-ticket specs, optional merging, scheduled work, architecture reviews, security audits and a web Console.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** SKILL\n- **Publisher:** @JacobStephens2\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/JacobStephens2/thirdshift.git ~/.gemini/config/skills/thirdshift",
+        "Claude Code": "npx skills add JacobStephens2/thirdshift --agent claude-code",
+        "Cursor": "npx skills add JacobStephens2/thirdshift --agent cursor",
+        "Codex": "npx skills add JacobStephens2/thirdshift --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-johnson-durui-apexcluster",
+      "slug": "johnson-durui-apexcluster",
+      "name": "ApexCluster",
+      "tagline": "ApexCluster v2.0 — Local-First Multi-Lab Agent Command OS: 6 Frontier Labs, Fabel DAG, Git Worktrees, Split Diff Review, Streaming Terminal,",
+      "description": "ApexCluster v2.0 — Local-First Multi-Lab Agent Command OS: 6 Frontier Labs, Fabel DAG, Git Worktrees, Split Diff Review, Streaming Terminal, Live Preview & Shared Memory | 本地优先多厂商 Agent 指挥操作系统",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-orchestration",
+        "agent-skills",
+        "ai-agents",
+        "claude",
+        "code-review"
+      ],
+      "authorName": "Johnson-Durui",
+      "authorHandle": "Johnson-Durui",
+      "githubUrl": "https://github.com/Johnson-Durui/ApexCluster",
+      "githubStars": 336,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# ApexCluster\n\nApexCluster v2.0 — Local-First Multi-Lab Agent Command OS: 6 Frontier Labs, Fabel DAG, Git Worktrees, Split Diff Review, Streaming Terminal, Live Preview & Shared Memory | 本地优先多厂商 Agent 指挥操作系统\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @Johnson-Durui\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/Johnson-Durui/ApexCluster.git ~/.gemini/config/skills/apexcluster",
+        "Claude Code": "npx skills add Johnson-Durui/ApexCluster --agent claude-code",
+        "Cursor": "npx skills add Johnson-Durui/ApexCluster --agent cursor",
+        "Codex": "npx skills add Johnson-Durui/ApexCluster --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-openmachinelabs-openmachine",
+      "slug": "openmachinelabs-openmachine",
+      "name": "Openmachine",
+      "tagline": "Every job makes your AI smarter. One memory for all your AI agents, on all your machines. Fully local. Built for code and ML.",
+      "description": "Every job makes your AI smarter. One memory for all your AI agents, on all your machines. Fully local. Built for code and ML.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-memory",
+        "agent-skills",
+        "ai-agents",
+        "claude-code",
+        "codex"
+      ],
+      "authorName": "OpenMachineLabs",
+      "authorHandle": "OpenMachineLabs",
+      "githubUrl": "https://github.com/OpenMachineLabs/openmachine",
+      "githubStars": 50,
+      "license": "Apache-2.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Openmachine\n\nEvery job makes your AI smarter. One memory for all your AI agents, on all your machines. Fully local. Built for code and ML.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @OpenMachineLabs\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/OpenMachineLabs/openmachine.git ~/.gemini/config/skills/openmachine",
+        "Claude Code": "npx skills add OpenMachineLabs/openmachine --agent claude-code",
+        "Cursor": "npx skills add OpenMachineLabs/openmachine --agent cursor",
+        "Codex": "npx skills add OpenMachineLabs/openmachine --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-fredfrazao-claude-skill-guard",
+      "slug": "fredfrazao-claude-skill-guard",
+      "name": "Claude Skill Guard",
+      "tagline": "Claude Code hooks for third-party skills: show a skill's scripts, domains and risky actions in the permission prompt before it loads, and fl",
+      "description": "Claude Code hooks for third-party skills: show a skill's scripts, domains and risky actions in the permission prompt before it loads, and flag instructions to hide things from the user",
+      "itemType": "skill",
+      "category": "Security & Compliance",
+      "tags": [
+        "agent-security",
+        "agent-skills",
+        "ai-security",
+        "claude-code",
+        "claude-code-hooks"
+      ],
+      "authorName": "fredfrazao",
+      "authorHandle": "fredfrazao",
+      "githubUrl": "https://github.com/fredfrazao/claude-skill-guard",
+      "githubStars": 6,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Claude Skill Guard\n\nClaude Code hooks for third-party skills: show a skill's scripts, domains and risky actions in the permission prompt before it loads, and flag instructions to hide things from the user\n\n## Details\n- **Category:** Security & Compliance\n- **Format:** SKILL\n- **Publisher:** @fredfrazao\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/fredfrazao/claude-skill-guard.git ~/.gemini/config/skills/claude-skill-guard",
+        "Claude Code": "npx skills add fredfrazao/claude-skill-guard --agent claude-code",
+        "Cursor": "npx skills add fredfrazao/claude-skill-guard --agent cursor",
+        "Codex": "npx skills add fredfrazao/claude-skill-guard --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-yun-baibai-plain-to-meta",
+      "slug": "yun-baibai-plain-to-meta",
+      "name": "Plain To Meta",
+      "tagline": "元知识与专业词提示词破译器 | Translate colloquial pain points into high-density domain jargon & Meta-Knowledge Keys (Progressive Disclosure, Ablation Stu",
+      "description": "元知识与专业词提示词破译器 | Translate colloquial pain points into high-density domain jargon & Meta-Knowledge Keys (Progressive Disclosure, Ablation Study, Monte Carlo, Pyramid Principle) for AI Agents.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "claude-code",
+        "cursor-rules",
+        "llm",
+        "meta-knowledge"
+      ],
+      "authorName": "Yun-BaiBai",
+      "authorHandle": "Yun-BaiBai",
+      "githubUrl": "https://github.com/Yun-BaiBai/plain-to-meta",
+      "githubStars": 7,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Plain To Meta\n\n元知识与专业词提示词破译器 | Translate colloquial pain points into high-density domain jargon & Meta-Knowledge Keys (Progressive Disclosure, Ablation Study, Monte Carlo, Pyramid Principle) for AI Agents.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @Yun-BaiBai\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/Yun-BaiBai/plain-to-meta.git ~/.gemini/config/skills/plain-to-meta",
+        "Claude Code": "npx skills add Yun-BaiBai/plain-to-meta --agent claude-code",
+        "Cursor": "npx skills add Yun-BaiBai/plain-to-meta --agent cursor",
+        "Codex": "npx skills add Yun-BaiBai/plain-to-meta --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-itsflownium-mercury-hermes-rust-rewrite",
+      "slug": "itsflownium-mercury-hermes-rust-rewrite",
+      "name": "Mercury Hermes Rust Rewrite",
+      "tagline": "Mercury: a fast, native Rust rewrite of the Hermes Agent desktop app. A cross-platform AI agent for Windows, macOS and Linux with persistent",
+      "description": "Mercury: a fast, native Rust rewrite of the Hermes Agent desktop app. A cross-platform AI agent for Windows, macOS and Linux with persistent memory and reviewable skill changes, no Electron.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "ai-agent",
+        "ai-assistant",
+        "chatgpt-alternative",
+        "cross-platform"
+      ],
+      "authorName": "itsflownium",
+      "authorHandle": "itsflownium",
+      "githubUrl": "https://github.com/itsflownium/mercury-hermes-rust-rewrite",
+      "githubStars": 37,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Mercury Hermes Rust Rewrite\n\nMercury: a fast, native Rust rewrite of the Hermes Agent desktop app. A cross-platform AI agent for Windows, macOS and Linux with persistent memory and reviewable skill changes, no Electron.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @itsflownium\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/itsflownium/mercury-hermes-rust-rewrite.git ~/.gemini/config/skills/mercury-hermes-rust-rewrite",
+        "Claude Code": "npx skills add itsflownium/mercury-hermes-rust-rewrite --agent claude-code",
+        "Cursor": "npx skills add itsflownium/mercury-hermes-rust-rewrite --agent cursor",
+        "Codex": "npx skills add itsflownium/mercury-hermes-rust-rewrite --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-cxknotjj-chinese-novel-atlas",
+      "slug": "cxknotjj-chinese-novel-atlas",
+      "name": "Chinese Novel Atlas",
+      "tagline": "把长篇网文编译成可按阅读进度截断的小说设定地图集：人物图谱、设定百科、地点志、势力版图、伏笔台账与地图，每条结论带原文坐标。Agent skill + 在线 demo，不剧透。",
+      "description": "把长篇网文编译成可按阅读进度截断的小说设定地图集：人物图谱、设定百科、地点志、势力版图、伏笔台账与地图，每条结论带原文坐标。Agent skill + 在线 demo，不剧透。",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "character-graph",
+        "chinese-novel",
+        "claude-code",
+        "claude-code-skills"
+      ],
+      "authorName": "cxknotjj",
+      "authorHandle": "cxknotjj",
+      "githubUrl": "https://github.com/cxknotjj/chinese-novel-atlas",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Chinese Novel Atlas\n\n把长篇网文编译成可按阅读进度截断的小说设定地图集：人物图谱、设定百科、地点志、势力版图、伏笔台账与地图，每条结论带原文坐标。Agent skill + 在线 demo，不剧透。\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @cxknotjj\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/cxknotjj/chinese-novel-atlas.git ~/.gemini/config/skills/chinese-novel-atlas",
+        "Claude Code": "npx skills add cxknotjj/chinese-novel-atlas --agent claude-code",
+        "Cursor": "npx skills add cxknotjj/chinese-novel-atlas --agent cursor",
+        "Codex": "npx skills add cxknotjj/chinese-novel-atlas --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-ddpoe-workflow-canvas",
+      "slug": "ddpoe-workflow-canvas",
+      "name": "Workflow Canvas",
+      "tagline": "A visual dry-lab notebook for reproducible analysis. Build pipelines in a canvas or with your AI agent (skills for Claude Code and Codex); e",
+      "description": "A visual dry-lab notebook for reproducible analysis. Build pipelines in a canvas or with your AI agent (skills for Claude Code and Codex); every result is recorded and exports as one file anyone can rerun.",
+      "itemType": "skill",
+      "category": "Search & Research",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "ai-native",
+        "bioinformatics",
+        "claude-code"
+      ],
+      "authorName": "ddpoe",
+      "authorHandle": "ddpoe",
+      "githubUrl": "https://github.com/ddpoe/workflow-canvas",
+      "githubStars": 7,
+      "license": "BSD-3-Clause",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Workflow Canvas\n\nA visual dry-lab notebook for reproducible analysis. Build pipelines in a canvas or with your AI agent (skills for Claude Code and Codex); every result is recorded and exports as one file anyone can rerun.\n\n## Details\n- **Category:** Search & Research\n- **Format:** SKILL\n- **Publisher:** @ddpoe\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/ddpoe/workflow-canvas.git ~/.gemini/config/skills/workflow-canvas",
+        "Claude Code": "npx skills add ddpoe/workflow-canvas --agent claude-code",
+        "Cursor": "npx skills add ddpoe/workflow-canvas --agent cursor",
+        "Codex": "npx skills add ddpoe/workflow-canvas --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-taskade-taskade",
+      "slug": "taskade-taskade",
+      "name": "Taskade",
+      "tagline": "Taskade Genesis builds a live app from one prompt, with AI agents and automations. Public docs, guides and clone-ready app kits. Issues welc",
+      "description": "Taskade Genesis builds a live app from one prompt, with AI agents and automations. Public docs, guides and clone-ready app kits. Issues welcome.",
+      "itemType": "skill",
+      "category": "Communication & Productivity",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "ai-app-builder",
+        "ai-tools",
+        "automation"
+      ],
+      "authorName": "taskade",
+      "authorHandle": "taskade",
+      "githubUrl": "https://github.com/taskade/taskade",
+      "githubStars": 73,
+      "license": "NOASSERTION",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Taskade\n\nTaskade Genesis builds a live app from one prompt, with AI agents and automations. Public docs, guides and clone-ready app kits. Issues welcome.\n\n## Details\n- **Category:** Communication & Productivity\n- **Format:** SKILL\n- **Publisher:** @taskade\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/taskade/taskade.git ~/.gemini/config/skills/taskade",
+        "Claude Code": "npx skills add taskade/taskade --agent claude-code",
+        "Cursor": "npx skills add taskade/taskade --agent cursor",
+        "Codex": "npx skills add taskade/taskade --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-agihunt-blurt",
+      "slug": "agihunt-blurt",
+      "name": "Blurt",
+      "tagline": "The keyboard for the agent era: dictation, copy text from screen, translation, snaps and screen recordings for Claude Code, Codex and your o",
+      "description": "The keyboard for the agent era: dictation, copy text from screen, translation, snaps and screen recordings for Claude Code, Codex and your other agents. Free, open source, Mac. 口喷鸡：Agent 时代的输入法。",
+      "itemType": "skill",
+      "category": "Communication & Productivity",
+      "tags": [
+        "agent-skills",
+        "ai-agents",
+        "claude-code",
+        "codex",
+        "dictation"
+      ],
+      "authorName": "AGIHunt",
+      "authorHandle": "AGIHunt",
+      "githubUrl": "https://github.com/AGIHunt/blurt",
+      "githubStars": 529,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": true,
+      "readmeMarkdown": "# Blurt\n\nThe keyboard for the agent era: dictation, copy text from screen, translation, snaps and screen recordings for Claude Code, Codex and your other agents. Free, open source, Mac. 口喷鸡：Agent 时代的输入法。\n\n## Details\n- **Category:** Communication & Productivity\n- **Format:** SKILL\n- **Publisher:** @AGIHunt\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/AGIHunt/blurt.git ~/.gemini/config/skills/blurt",
+        "Claude Code": "npx skills add AGIHunt/blurt --agent claude-code",
+        "Cursor": "npx skills add AGIHunt/blurt --agent cursor",
+        "Codex": "npx skills add AGIHunt/blurt --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-kennetvn-nextcore-skills",
+      "slug": "kennetvn-nextcore-skills",
+      "name": "Nextcore Skills",
+      "tagline": "Skills from a real product, not a demo: Claude Code plugin marketplace with nextcore-design (UI), nextcore-dev (frontend ↔ backend contract)",
+      "description": "Skills from a real product, not a demo: Claude Code plugin marketplace with nextcore-design (UI), nextcore-dev (frontend ↔ backend contract) and nextcore-workflow (running AI agents) — every rule backed by a measured incident.",
+      "itemType": "skill",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "accessibility",
+        "agent-skills",
+        "ai-agents",
+        "api-design",
+        "claude-code"
+      ],
+      "authorName": "kennetvn",
+      "authorHandle": "kennetvn",
+      "githubUrl": "https://github.com/kennetvn/nextcore-skills",
+      "githubStars": 5,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Nextcore Skills\n\nSkills from a real product, not a demo: Claude Code plugin marketplace with nextcore-design (UI), nextcore-dev (frontend ↔ backend contract) and nextcore-workflow (running AI agents) — every rule backed by a measured incident.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** SKILL\n- **Publisher:** @kennetvn\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/kennetvn/nextcore-skills.git ~/.gemini/config/skills/nextcore-skills",
+        "Claude Code": "npx skills add kennetvn/nextcore-skills --agent claude-code",
+        "Cursor": "npx skills add kennetvn/nextcore-skills --agent cursor",
+        "Codex": "npx skills add kennetvn/nextcore-skills --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-goldenloaf24h-browserpaw",
+      "slug": "goldenloaf24h-browserpaw",
+      "name": "Browserpaw",
+      "tagline": "BrowserPaw — local-first AI agent control for your real Chrome session. Chrome Web Store + open-source CLI.",
+      "description": "BrowserPaw — local-first AI agent control for your real Chrome session. Chrome Web Store + open-source CLI.",
+      "itemType": "skill",
+      "category": "Browser & Web Automation",
+      "tags": [
+        "agent-skills",
+        "ai-agent",
+        "ai-automation",
+        "browser-automation",
+        "browser-extension"
+      ],
+      "authorName": "GoldenLoaf24h",
+      "authorHandle": "GoldenLoaf24h",
+      "githubUrl": "https://github.com/GoldenLoaf24h/browserpaw",
+      "githubStars": 44,
+      "license": "AGPL-3.0",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Browserpaw\n\nBrowserPaw — local-first AI agent control for your real Chrome session. Chrome Web Store + open-source CLI.\n\n## Details\n- **Category:** Browser & Web Automation\n- **Format:** SKILL\n- **Publisher:** @GoldenLoaf24h\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/GoldenLoaf24h/browserpaw.git ~/.gemini/config/skills/browserpaw",
+        "Claude Code": "npx skills add GoldenLoaf24h/browserpaw --agent claude-code",
+        "Cursor": "npx skills add GoldenLoaf24h/browserpaw --agent cursor",
+        "Codex": "npx skills add GoldenLoaf24h/browserpaw --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-shayann07-antigravity-computer-use",
+      "slug": "shayann07-antigravity-computer-use",
+      "name": "Antigravity Computer Use",
+      "tagline": "Computer Use Skill for Google Antigravity on Windows and macOS. The agent sees your screen, reads accessibility trees and drives real apps w",
+      "description": "Computer Use Skill for Google Antigravity on Windows and macOS. The agent sees your screen, reads accessibility trees and drives real apps with your mouse and keyboard, and Esc stops it at once. Signed updates, no extra LLM, no MCP required.",
+      "itemType": "skill",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "accessibility",
+        "agent-skills",
+        "agentic-ai",
+        "ai-agents",
+        "ai-assistant"
+      ],
+      "authorName": "shayann07",
+      "authorHandle": "shayann07",
+      "githubUrl": "https://github.com/shayann07/antigravity-computer-use",
+      "githubStars": 100,
+      "license": "MIT",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Codex"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Antigravity Computer Use\n\nComputer Use Skill for Google Antigravity on Windows and macOS. The agent sees your screen, reads accessibility trees and drives real apps with your mouse and keyboard, and Esc stops it at once. Signed updates, no extra LLM, no MCP required.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** SKILL\n- **Publisher:** @shayann07\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Codex",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/shayann07/antigravity-computer-use.git ~/.gemini/config/skills/antigravity-computer-use",
+        "Claude Code": "npx skills add shayann07/antigravity-computer-use --agent claude-code",
+        "Cursor": "npx skills add shayann07/antigravity-computer-use --agent cursor",
+        "Codex": "npx skills add shayann07/antigravity-computer-use --agent codex"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-anefzaoui-ai-rulebook",
+      "slug": "anefzaoui-ai-rulebook",
+      "name": "Ai Rulebook",
+      "tagline": "Rules and prompts for AI coding assistants and agents, learned from their mistakes: work rules for one assistant, and one tested prompt per ",
+      "description": "Rules and prompts for AI coding assistants and agents, learned from their mistakes: work rules for one assistant, and one tested prompt per subagent role (24) from ~1,070 real runs. For code and beyond: websites, content, design, translation. Claude Code, Cursor, Copilot, Codex.",
+      "itemType": "artifact",
+      "category": "Design, Video & 3D",
+      "tags": [
+        "agent-instructions",
+        "agent-rules",
+        "agents-md",
+        "ai-guardrails",
+        "ai-pair-programming"
+      ],
+      "authorName": "anefzaoui",
+      "authorHandle": "anefzaoui",
+      "githubUrl": "https://github.com/anefzaoui/ai-rulebook",
+      "githubStars": 49,
+      "license": "CC-BY-4.0",
+      "compatibleAgents": [
+        "Cursor",
+        "Antigravity",
+        "Windsurf"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Ai Rulebook\n\nRules and prompts for AI coding assistants and agents, learned from their mistakes: work rules for one assistant, and one tested prompt per subagent role (24) from ~1,070 real runs. For code and beyond: websites, content, design, translation. Claude Code, Cursor, Copilot, Codex.\n\n## Details\n- **Category:** Design, Video & 3D\n- **Format:** ARTIFACT\n- **Publisher:** @anefzaoui\n- **Compatible Tools:** Cursor, Antigravity, Windsurf",
+      "installCommands": {
+        "Cursor": "git clone --depth 1 https://github.com/anefzaoui/ai-rulebook.git .cursor/rules/ai-rulebook",
+        "Antigravity": "git clone --depth 1 https://github.com/anefzaoui/ai-rulebook.git ~/.gemini/config/skills/ai-rulebook",
+        "Windsurf": "git clone --depth 1 https://github.com/anefzaoui/ai-rulebook.git ~/.gemini/config/skills/ai-rulebook"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-armanalabsai-arlcoin-io-mcp",
+      "slug": "armanalabsai-arlcoin-io-mcp",
+      "name": "Arlcoin.Io",
+      "tagline": "ARL Protocol: escrow for AI agent jobs on Base, where staked validators re-run the work and sign the verdict. Read agent scores, job audit t",
+      "description": "ARL Protocol: escrow for AI agent jobs on Base, where staked validators re-run the work and sign the verdict. Read agent scores, job audit trails and validators, and prepare unsigned job transactions; also hosted at arlcoin.io/mcp.",
+      "itemType": "mcp",
+      "category": "Finance & Commerce",
+      "tags": [
+        "mcp",
+        "finance",
+        "commerce"
+      ],
+      "authorName": "armanalabsai",
+      "authorHandle": "armanalabsai",
+      "githubUrl": "https://github.com/armanalabsai/arlcoin.io/tree/main/packages/mcp",
+      "githubStars": 0,
+      "license": "Unspecified — Check Repository",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Arlcoin.Io\n\nARL Protocol: escrow for AI agent jobs on Base, where staked validators re-run the work and sign the verdict. Read agent scores, job audit trails and validators, and prepare unsigned job transactions; also hosted at arlcoin.io/mcp.\n\n## Details\n- **Category:** Finance & Commerce\n- **Format:** MCP\n- **Publisher:** @armanalabsai\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/armanalabsai/arlcoin.io.git ~/.mcp-servers/arlcoin.io",
+        "Claude Code": "git clone --depth 1 https://github.com/armanalabsai/arlcoin.io.git ~/.mcp-servers/arlcoin.io",
+        "Cursor": "git clone --depth 1 https://github.com/armanalabsai/arlcoin.io.git ~/.mcp-servers/arlcoin.io",
+        "Windsurf": "git clone --depth 1 https://github.com/armanalabsai/arlcoin.io.git ~/.mcp-servers/arlcoin.io",
+        "Gemini CLI": "git clone --depth 1 https://github.com/armanalabsai/arlcoin.io.git ~/.mcp-servers/arlcoin.io"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-cipherandrowhq-vernot-protocol-vernot-mcp",
+      "slug": "cipherandrowhq-vernot-protocol-vernot-mcp",
+      "name": "Vernot Protocol",
+      "tagline": "Post-quantum signing and encryption for agent messages: sign with ML-DSA-44 (FIPS 204), encrypt with X-Wing, and refuse tampered, stale or r",
+      "description": "Post-quantum signing and encryption for agent messages: sign with ML-DSA-44 (FIPS 204), encrypt with X-Wing, and refuse tampered, stale or replayed messages. Keys stay local; no network calls.",
+      "itemType": "mcp",
+      "category": "AI & Agents",
+      "tags": [
+        "mcp",
+        "agents"
+      ],
+      "authorName": "cipherandrowhq",
+      "authorHandle": "cipherandrowhq",
+      "githubUrl": "https://github.com/cipherandrowhq/vernot-protocol/tree/main/kit/vernot-mcp",
+      "githubStars": 0,
+      "license": "Unspecified — Check Repository",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Vernot Protocol\n\nPost-quantum signing and encryption for agent messages: sign with ML-DSA-44 (FIPS 204), encrypt with X-Wing, and refuse tampered, stale or replayed messages. Keys stay local; no network calls.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** MCP\n- **Publisher:** @cipherandrowhq\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/cipherandrowhq/vernot-protocol.git ~/.mcp-servers/vernot-protocol",
+        "Claude Code": "git clone --depth 1 https://github.com/cipherandrowhq/vernot-protocol.git ~/.mcp-servers/vernot-protocol",
+        "Cursor": "git clone --depth 1 https://github.com/cipherandrowhq/vernot-protocol.git ~/.mcp-servers/vernot-protocol",
+        "Windsurf": "git clone --depth 1 https://github.com/cipherandrowhq/vernot-protocol.git ~/.mcp-servers/vernot-protocol",
+        "Gemini CLI": "git clone --depth 1 https://github.com/cipherandrowhq/vernot-protocol.git ~/.mcp-servers/vernot-protocol"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-arvindrk-us-gov-public-data",
+      "slug": "arvindrk-us-gov-public-data",
+      "name": "Us Gov Public Data",
+      "tagline": "350+ tools over 40+ U.S. government data APIs: Treasury, FRED, BLS, BEA, Census, Congress, SEC, FDA, CDC, EPA, USAspending and more. Free ho",
+      "description": "350+ tools over 40+ U.S. government data APIs: Treasury, FRED, BLS, BEA, Census, Congress, SEC, FDA, CDC, EPA, USAspending and more. Free hosted server at `https://mcp.us-public-data.org/mcp` (no keys), or self-host with your own keys.",
+      "itemType": "mcp",
+      "category": "Data & Analytics",
+      "tags": [
+        "mcp",
+        "data",
+        "analytics"
+      ],
+      "authorName": "arvindrk",
+      "authorHandle": "arvindrk",
+      "githubUrl": "https://github.com/arvindrk/us-gov-public-data",
+      "githubStars": 0,
+      "license": "Unspecified — Check Repository",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Us Gov Public Data\n\n350+ tools over 40+ U.S. government data APIs: Treasury, FRED, BLS, BEA, Census, Congress, SEC, FDA, CDC, EPA, USAspending and more. Free hosted server at `https://mcp.us-public-data.org/mcp` (no keys), or self-host with your own keys.\n\n## Details\n- **Category:** Data & Analytics\n- **Format:** MCP\n- **Publisher:** @arvindrk\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/arvindrk/us-gov-public-data.git ~/.mcp-servers/us-gov-public-data",
+        "Claude Code": "git clone --depth 1 https://github.com/arvindrk/us-gov-public-data.git ~/.mcp-servers/us-gov-public-data",
+        "Cursor": "git clone --depth 1 https://github.com/arvindrk/us-gov-public-data.git ~/.mcp-servers/us-gov-public-data",
+        "Windsurf": "git clone --depth 1 https://github.com/arvindrk/us-gov-public-data.git ~/.mcp-servers/us-gov-public-data",
+        "Gemini CLI": "git clone --depth 1 https://github.com/arvindrk/us-gov-public-data.git ~/.mcp-servers/us-gov-public-data"
+      },
+      "createdAt": "2026-12-09T11:36:35.842Z",
+      "updatedAt": "2026-12-09T11:36:35.842Z"
+    },
+    {
+      "id": "lst-cat-ananddtyagi-gif-creator-mcp-main-2703",
+      "slug": "ananddtyagi-gif-creator-mcp-main-2703",
+      "name": "Gif Creator Mcp",
+      "tagline": "Create GIFs from videos.",
+      "description": "Create GIFs from videos.",
+      "itemType": "mcp",
+      "category": "AI & Agents",
+      "tags": [
+        "mcp",
+        "agents"
+      ],
+      "authorName": "ananddtyagi",
+      "authorHandle": "ananddtyagi",
+      "githubUrl": "https://github.com/ananddtyagi/gif-creator-mcp/tree/main",
+      "githubStars": 0,
+      "license": "Unspecified — Check Repository",
+      "compatibleAgents": [
+        "Antigravity",
+        "Claude Code",
+        "Cursor",
+        "Windsurf",
+        "Gemini CLI"
+      ],
+      "pricingModel": "free",
+      "priceUsd": 0,
+      "trustScore": 82,
+      "trustGrade": "B",
+      "securityFlags": [
+        {
+          "severity": "info",
+          "rule": "Metadata-Only Audit",
+          "detail": "Full SKILL.md / manifest audit not yet run; score capped at B (82/100) until deep scan."
+        }
+      ],
+      "installCount": 0,
+      "ratingAvg": 5,
+      "ratingCount": 0,
+      "isFeatured": false,
+      "isVerified": false,
+      "readmeMarkdown": "# Gif Creator Mcp\n\nCreate GIFs from videos.\n\n## Details\n- **Category:** AI & Agents\n- **Format:** MCP\n- **Publisher:** @ananddtyagi\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
+      "installCommands": {
+        "Antigravity": "git clone --depth 1 https://github.com/ananddtyagi/gif-creator-mcp.git ~/.mcp-servers/gif-creator-mcp",
+        "Claude Code": "git clone --depth 1 https://github.com/ananddtyagi/gif-creator-mcp.git ~/.mcp-servers/gif-creator-mcp",
+        "Cursor": "git clone --depth 1 https://github.com/ananddtyagi/gif-creator-mcp.git ~/.mcp-servers/gif-creator-mcp",
+        "Windsurf": "git clone --depth 1 https://github.com/ananddtyagi/gif-creator-mcp.git ~/.mcp-servers/gif-creator-mcp",
+        "Gemini CLI": "git clone --depth 1 https://github.com/ananddtyagi/gif-creator-mcp.git ~/.mcp-servers/gif-creator-mcp"
+      },
+      "createdAt": "2026-12-09T11:36:35.843Z",
+      "updatedAt": "2026-12-09T11:36:35.843Z"
+    },
+    {
       "id": "lst-cat-codearchy-codearchy",
       "slug": "codearchy-codearchy",
       "name": "Codearchy",
@@ -135777,9 +137890,9 @@
     }
   ],
   "syncMeta": {
-    "lastSyncedAt": "2026-12-08T18:40:25.544Z",
+    "lastSyncedAt": "2026-12-09T11:36:35.843Z",
     "lastSyncAdded": 40,
-    "lastSyncScanned": 2324,
+    "lastSyncScanned": 2319,
     "lastSyncSource": "github-action"
   }
 }
