@@ -88,6 +88,7 @@ export function ListingDetailClient({
   );
   const [copied, setCopied] = useState(false);
   const [copiedBadge, setCopiedBadge] = useState(false);
+  const [copiedMcpUrl, setCopiedMcpUrl] = useState(false);
   const [copiedShareUrl, setCopiedShareUrl] = useState(false);
   const [copiedMobilePrompt, setCopiedMobilePrompt] = useState(false);
   const [viewerDevice, setViewerDevice] = useState<ViewerDevice>("laptop");
@@ -596,6 +597,21 @@ export function ListingDetailClient({
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(`${siteOrigin}/api/mcp`);
+                        setCopiedMcpUrl(true);
+                        setTimeout(() => setCopiedMcpUrl(false), 1800);
+                      } catch {}
+                    }}
+                    className="inline-flex items-center gap-1.5 font-medium text-indigo-300 hover:text-indigo-200"
+                    title="Paste into Claude.ai Settings -> Connectors -> Add custom connector"
+                  >
+                    {copiedMcpUrl ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{copiedMcpUrl ? "Skilly MCP URL Copied" : "Copy Skilly MCP URL"}</span>
+                  </button>
                   {compat.mobileCompatible &&
                     (listing.itemType === "skill" ||
                       listing.itemType === "artifact") && (

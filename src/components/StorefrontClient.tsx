@@ -73,6 +73,7 @@ export function StorefrontClient({
   );
   const [auditedOnly, setAuditedOnly] = useState(false);
   const [copiedQuickstart, setCopiedQuickstart] = useState(false);
+  const [copiedRemoteMcp, setCopiedRemoteMcp] = useState(false);
   const [detectedDevice, setDetectedDevice] = useState<ViewerDevice>("laptop");
   const [sortBy, setSortBy] = useState<
     "recommended" | "newest" | "stars" | "downloads" | "alpha"
@@ -232,26 +233,48 @@ export function StorefrontClient({
               {(totalCatalogCount ?? listings.length).toLocaleString()}+ scanned extensions for Antigravity, Claude Code, Cursor, Gemini CLI, Codex &amp; Windsurf.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText("npx skilly-store scan .");
-                setCopiedQuickstart(true);
-                setTimeout(() => setCopiedQuickstart(false), 1800);
-              } catch {}
-            }}
-            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-emerald-500/30 bg-[#0d121d] px-3 py-2 font-mono text-xs text-emerald-300 transition hover:border-emerald-400 hover:bg-emerald-500/10"
-            title="Scan any local skill directory before running"
-          >
-            <Terminal className="h-3.5 w-3.5 shrink-0" />
-            <span>npx skilly-store scan .</span>
-            {copiedQuickstart ? (
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 text-slate-400" />
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText("npx skilly-store scan .");
+                  setCopiedQuickstart(true);
+                  setTimeout(() => setCopiedQuickstart(false), 1800);
+                } catch {}
+              }}
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-emerald-500/30 bg-[#0d121d] px-3 py-2 font-mono text-xs text-emerald-300 transition hover:border-emerald-400 hover:bg-emerald-500/10"
+              title="Scan any local skill directory before running"
+            >
+              <Terminal className="h-3.5 w-3.5 shrink-0" />
+              <span>npx skilly-store scan .</span>
+              {copiedQuickstart ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 text-slate-400" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const url = `${window.location.origin}/api/mcp`;
+                  await navigator.clipboard.writeText(url);
+                  setCopiedRemoteMcp(true);
+                  setTimeout(() => setCopiedRemoteMcp(false), 1800);
+                } catch {}
+              }}
+              className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-xl border border-indigo-500/35 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/20"
+              title="Copy hosted Remote MCP URL for Claude.ai Connectors, Claude Code, Cursor & Antigravity"
+            >
+              {copiedRemoteMcp ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              <span>{copiedRemoteMcp ? "Remote MCP URL Copied" : "Connect Remote MCP"}</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
