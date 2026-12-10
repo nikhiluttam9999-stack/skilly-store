@@ -8,7 +8,7 @@ import {
 } from "@/lib/monetization";
 import { getPackBySlug, PACKS } from "@/lib/packs";
 import { scanExtensionContent } from "@/lib/security-scanner";
-import { SITE_URL } from "@/lib/seo";
+import { GITHUB_REPO_URL, NPM_PACKAGE_URL, SITE_URL } from "@/lib/seo";
 import {
   computeContentSha256,
   listBlockedKeys,
@@ -430,6 +430,19 @@ export async function GET() {
       version: "1.0.0",
       transport: "streamable-http",
       endpoint: `${SITE_URL}/api/mcp`,
+      publisher: {
+        name: "Skilly Store (LUPIX AI)",
+        website: SITE_URL,
+        docsUrl: `${SITE_URL}/mcp`,
+        companyUrl: `${SITE_URL}/company`,
+        githubRepo: GITHUB_REPO_URL,
+        npmPackage: NPM_PACKAGE_URL,
+      },
+      security: {
+        readOnlyPublicTools: true,
+        authRequired: false,
+        collectsUserTokensOrPrivateRepos: false,
+      },
       connect: {
         claudeCode: `claude mcp add --transport http skilly-store ${SITE_URL}/api/mcp`,
         claudeWeb: "Claude Settings -> Connectors -> Add custom connector -> paste endpoint URL",
