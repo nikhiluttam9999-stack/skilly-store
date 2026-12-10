@@ -29,5 +29,8 @@
     "directory": "packages/cli"
   },
   "homepage": "https://skilly-store.vercel.app",
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

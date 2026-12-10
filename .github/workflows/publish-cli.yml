@@ -1,0 +1,34 @@
+name: Publish skilly-store CLI (OIDC)
+
+on:
+  push:
+    tags:
+      - "cli-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-cli:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/cli
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 (OIDC-ready npm)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify CLI entrypoint and pack contents
+        run: |
+          node bin/skilly-store.mjs --version
+          npm pack --dry-run
+
+      - name: Publish via npm Trusted Publishing (OIDC)
+        run: npm publish --provenance --access public
