@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Blocks, LogIn, LogOut, User } from "lucide-react";
+import { Blocks, LogIn, LogOut, Menu, PlusCircle, User, X } from "lucide-react";
 import { PublicUser } from "@/lib/types";
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<PublicUser | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const loadUser = () => {
     fetch("/api/auth/me", { cache: "no-store" })
@@ -20,13 +21,14 @@ export function Navbar() {
 
   useEffect(() => {
     loadUser();
-  }, [pathname]);
-
-  useEffect(() => {
     const handler = () => loadUser();
     window.addEventListener("skilly-auth-changed", handler);
     return () => window.removeEventListener("skilly-auth-changed", handler);
   }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -34,6 +36,13 @@ export function Navbar() {
     window.dispatchEvent(new Event("skilly-auth-changed"));
     router.refresh();
   };
+
+  const navLinkClass = (active: boolean) =>
+    `rounded-xl border px-3 py-1.5 font-medium transition ${
+      active
+        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
+        : "border-slate-800 bg-[#111622] text-slate-300 hover:border-slate-700 hover:text-white"
+    }`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#090b10]/90 backdrop-blur-md">
@@ -47,49 +56,52 @@ export function Navbar() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-2.5 text-xs">
-          <span className="hidden rounded-full bg-emerald-500/15 px-3 py-1 font-semibold text-emerald-300 ring-1 ring-emerald-500/30 sm:inline-block">
-            100% Free Launch Access
-          </span>
-
+        <div className="flex items-center gap-2 text-xs">
           <Link
             href="/teams"
-            className={`hidden rounded-xl border px-3 py-1.5 font-medium transition md:inline-block ${
-              pathname.startsWith("/teams")
-                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-                : "border-slate-800 bg-[#111622] text-slate-300 hover:border-slate-700 hover:text-white"
-            }`}
+            className={`hidden md:inline-block ${navLinkClass(pathname.startsWith("/teams"))}`}
           >
             Teams
           </Link>
 
           <Link
+            href="/directory"
+            className={`hidden md:inline-block ${navLinkClass(pathname.startsWith("/directory"))}`}
+          >
+            Directory
+          </Link>
+
+          <Link
             href="/guides"
-            className={`hidden rounded-xl border px-3 py-1.5 font-medium transition md:inline-block ${
-              pathname.startsWith("/guides")
-                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-                : "border-slate-800 bg-[#111622] text-slate-300 hover:border-slate-700 hover:text-white"
-            }`}
+            className={`hidden lg:inline-block ${navLinkClass(pathname.startsWith("/guides"))}`}
           >
             Guides
           </Link>
 
           <Link
             href="/creator"
-            className={`hidden rounded-xl border px-3 py-1.5 font-medium transition sm:inline-block ${
-              pathname === "/creator"
-                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-                : "border-slate-800 bg-[#111622] text-slate-300 hover:border-slate-700 hover:text-white"
-            }`}
+            className={`hidden sm:inline-block ${navLinkClass(pathname === "/creator")}`}
           >
             Creator Studio
+          </Link>
+
+          <Link
+            href="/submit"
+            className={`hidden items-center gap-1 rounded-xl px-3 py-1.5 font-semibold transition sm:inline-flex ${
+              pathname === "/submit"
+                ? "bg-emerald-500 text-slate-950"
+                : "border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+            }`}
+          >
+            <PlusCircle className="h-3.5 w-3.5" />
+            <span>Publish</span>
           </Link>
 
           {user ? (
             <div className="flex items-center gap-2">
               <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#111622] px-3 py-1.5 text-slate-200">
                 <User className="h-3.5 w-3.5 text-emerald-400" />
-                <span className="max-w-[110px] truncate font-medium">
+                <span className="max-w-[90px] truncate font-medium">
                   {user.name}
                 </span>
                 <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-slate-400">
@@ -125,8 +137,48 @@ export function Navbar() {
               <span>Sign In</span>
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-[#111622] text-slate-300 hover:text-white md:hidden"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="border-t border-slate-800/80 bg-[#0b0e16] px-4 py-3 text-xs md:hidden"
+        >
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/" className={navLinkClass(pathname === "/")}>
+              Store
+            </Link>
+            <Link href="/directory" className={navLinkClass(pathname.startsWith("/directory"))}>
+              Directory
+            </Link>
+            <Link href="/teams" className={navLinkClass(pathname.startsWith("/teams"))}>
+              Skilly Teams
+            </Link>
+            <Link href="/guides" className={navLinkClass(pathname.startsWith("/guides"))}>
+              Guides
+            </Link>
+            <Link href="/submit" className={navLinkClass(pathname === "/submit")}>
+              + Publish Skill
+            </Link>
+            <Link href="/creator" className={navLinkClass(pathname === "/creator")}>
+              Creator Studio
+            </Link>
+            <Link href="/sponsor" className={navLinkClass(pathname === "/sponsor")}>
+              Sponsor
+            </Link>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

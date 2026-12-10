@@ -1,6 +1,6 @@
 {
   "name": "skilly-store",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "CLI to security-scan, verify org allowlists, and install AI agent skills, MCP configs, and coding rules from Skilly Store.",
   "type": "module",
   "bin": {

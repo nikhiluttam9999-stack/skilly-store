@@ -187,6 +187,15 @@ export default function RootLayout({
               >
                 GitHub
               </a>
+              <Link href="/directory" className="hover:text-slate-300">
+                Directory
+              </Link>
+              <Link href="/sponsor" className="hover:text-slate-300">
+                Sponsor
+              </Link>
+              <Link href="/feed.xml" className="hover:text-slate-300">
+                RSS
+              </Link>
               <Link href="/llms.txt" className="hover:text-slate-300">
                 llms.txt
               </Link>

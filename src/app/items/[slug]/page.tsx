@@ -9,7 +9,7 @@ import {
   getMonetizationConfig,
   getPersistentAdSlots,
 } from "@/lib/monetization";
-import { NPM_PACKAGE_URL, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { NPM_PACKAGE_URL, serializeJsonLd, SITE_URL, slugifySegment } from "@/lib/seo";
 import {
   getAdminOverridePersistent,
   getPersistentInstallDelta,
@@ -19,7 +19,7 @@ import {
 import type { ItemType, Listing } from "@/lib/types";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 const ITEM_TYPE_LABELS: Record<ItemType, string> = {
   skill: "AI Skill",
@@ -245,7 +245,7 @@ export default async function ListingDetailPage({
         "@type": "ListItem",
         position: 2,
         name: hydratedListing.category,
-        item: `${SITE_URL}/?category=${encodeURIComponent(hydratedListing.category)}`,
+        item: `${SITE_URL}/category/${slugifySegment(hydratedListing.category)}`,
       },
       { "@type": "ListItem", position: 3, name: hydratedListing.name, item: canonicalUrl },
     ],

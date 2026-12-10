@@ -4,12 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
+  Check,
+  Copy,
   Download,
   Laptop,
   Layers,
   Search,
+  ShieldCheck,
   Smartphone,
   Star,
+  Terminal,
 } from "lucide-react";
 import {
   detectViewerDevice,
@@ -67,6 +71,8 @@ export function StorefrontClient({
   const [selectedDevice, setSelectedDevice] = useState<"all" | "laptop" | "mobile">(
     "all"
   );
+  const [auditedOnly, setAuditedOnly] = useState(false);
+  const [copiedQuickstart, setCopiedQuickstart] = useState(false);
   const [detectedDevice, setDetectedDevice] = useState<ViewerDevice>("laptop");
   const [sortBy, setSortBy] = useState<
     "recommended" | "newest" | "stars" | "downloads" | "alpha"
@@ -75,6 +81,15 @@ export function StorefrontClient({
 
   useEffect(() => {
     setDetectedDevice(detectViewerDevice());
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qCat = sp.get("category")?.trim();
+      const qSearch = sp.get("q")?.trim();
+      if (qCat) setSelectedCategory(qCat);
+      if (qSearch) setQuery(qSearch);
+    } catch {
+      // ignore
+    }
   }, []);
 
   useEffect(() => {
@@ -130,9 +145,7 @@ export function StorefrontClient({
   // Reset pagination whenever filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [query, selectedType, selectedCategory, selectedAgent, selectedDevice, sortBy]);
-
-  const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+  }, [query, selectedType, selectedCategory, selectedAgent, selectedDevice, auditedOnly, sortBy]);
 
   const categories = useMemo(() => {
     if (selectedType === "all" && initialCategories && initialCategories.length > 0 && !fullCatalogLoaded) {
@@ -159,6 +172,8 @@ export function StorefrontClient({
         return false;
       if (selectedAgent !== "all" && !item.compatibleAgents.includes(selectedAgent))
         return false;
+      if (auditedOnly && item.trustGrade !== "A+" && item.trustGrade !== "A")
+        return false;
       if (selectedDevice === "mobile" && !getDeviceCompatibility(item).mobileCompatible)
         return false;
       if (selectedDevice === "laptop" && !getDeviceCompatibility(item).laptopCompatible)
@@ -182,7 +197,6 @@ export function StorefrontClient({
       if (sortBy === "downloads") return b.installCount - a.installCount;
       if (sortBy === "stars") return b.githubStars - a.githubStars;
       if (sortBy === "alpha") return a.name.localeCompare(b.name);
-      // Recommended: featured first, then installs + stars
       const scoreA =
         (a.isFeatured ? 1000000 : 0) + a.installCount * 2 + a.githubStars;
       const scoreB =
@@ -196,6 +210,7 @@ export function StorefrontClient({
     selectedCategory,
     selectedAgent,
     selectedDevice,
+    auditedOnly,
     sortBy,
   ]);
 
@@ -206,25 +221,37 @@ export function StorefrontClient({
     <div className="space-y-7">
       {/* Semantic SEO/AEO Hero Header + Clean Play Store Search & Filter Bar */}
       <section className="space-y-4">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
               {selectedCategory === "all"
-                ? "Skilly Store — Verified AI Skills, MCP Servers, Plugins & Artifacts"
+                ? "Security-Audited AI Skills, MCP Servers & CLI"
                 : `${selectedCategory} — AI Agent Extensions`}
             </h1>
             <p className="mt-1 text-xs text-slate-400">
-              {(totalCatalogCount ?? listings.length).toLocaleString()}+ security-checked extensions for
-              Antigravity, Claude Code, Cursor, Gemini CLI, Codex &amp; Windsurf — tagged
-              for Mobile &amp; Laptop compatibility.
+              {(totalCatalogCount ?? listings.length).toLocaleString()}+ scanned extensions for Antigravity, Claude Code, Cursor, Gemini CLI, Codex &amp; Windsurf.
             </p>
           </div>
-          <Link
-            href="/guides"
-            className="shrink-0 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText("npx skilly-store scan .");
+                setCopiedQuickstart(true);
+                setTimeout(() => setCopiedQuickstart(false), 1800);
+              } catch {}
+            }}
+            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-emerald-500/30 bg-[#0d121d] px-3 py-2 font-mono text-xs text-emerald-300 transition hover:border-emerald-400 hover:bg-emerald-500/10"
+            title="Scan any local skill directory before running"
           >
-            Read AI Agent Guides →
-          </Link>
+            <Terminal className="h-3.5 w-3.5 shrink-0" />
+            <span>npx skilly-store scan .</span>
+            {copiedQuickstart ? (
+              <Check className="h-3.5 w-3.5 text-emerald-400" />
+            ) : (
+              <Copy className="h-3.5 w-3.5 text-slate-400" />
+            )}
+          </button>
         </div>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -244,7 +271,7 @@ export function StorefrontClient({
               aria-label="Filter by category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="rounded-xl border border-slate-800 bg-[#111622] px-3 py-3 text-xs font-medium text-slate-200 focus:border-emerald-500 focus:outline-none"
+              className="rounded-xl border border-slate-800 bg-[#111622] px-3 py-3 text-xs font-medium text-slate-200 focus:border-emerald-500 focus:outline-none sm:hidden"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -357,6 +384,18 @@ export function StorefrontClient({
                 Mobile Ready{detectedDevice === "mobile" ? " (Your device)" : ""}
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => setAuditedOnly((prev) => !prev)}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                auditedOnly
+                  ? "bg-emerald-500 font-semibold text-slate-950"
+                  : "text-emerald-300 hover:bg-emerald-500/10"
+              }`}
+            >
+              <ShieldCheck className="h-3 w-3" />
+              <span>A+ / A Audited</span>
+            </button>
           </div>
         </div>
 
@@ -449,6 +488,9 @@ export function StorefrontClient({
           <h2 className="text-base font-semibold text-white">
             {selectedCategory === "all" ? "Browse Extensions" : selectedCategory}
           </h2>
+          <span className="text-xs text-slate-400">
+            Showing {visibleItems.length.toLocaleString()} of {filtered.length.toLocaleString()}
+          </span>
         </div>
 
         {filtered.length === 0 ? (
@@ -464,6 +506,7 @@ export function StorefrontClient({
                 setSelectedCategory("all");
                 setSelectedAgent("all");
                 setSelectedDevice("all");
+                setAuditedOnly(false);
               }}
               className="mt-3 rounded-xl bg-slate-800 px-4 py-2 text-xs font-medium text-emerald-300 hover:bg-slate-700"
             >
@@ -493,43 +536,23 @@ export function StorefrontClient({
         )}
       </section>
 
-      {/* Policy-Safe Sponsored & AdSense Cards (only shows active/configured units) */}
+      {/* Funded External Sponsors Only (hidden when $0 / unfunded) */}
       {(() => {
         const publicSlots = adSlots
           .filter(
             (s) =>
               (s.placement === "feed" || s.placement === "sidebar") &&
-              s.sponsorUrl !== "/dashboard" &&
-              (s.mode === "sponsor" || Boolean(adsenseClient))
+              s.monthlyPriceUsd > 0 &&
+              s.sponsorUrl.startsWith("http")
           )
-          .slice(0, 2);
+          .slice(0, 1);
         if (publicSlots.length === 0) return null;
         return (
-          <section
-            className={`grid gap-4 ${
-              publicSlots.length > 1 ? "md:grid-cols-2" : ""
-            }`}
-          >
-            {publicSlots.map((slot) => (
-              <AdSlotCard key={slot.id} slot={slot} />
-            ))}
+          <section>
+            <AdSlotCard slot={publicSlots[0]} />
           </section>
         );
       })()}
-
-      {/* Non-intrusive Google AdSense Footer Banner (only renders when configured) */}
-      {adsenseClient && (
-        <section className="rounded-2xl border border-slate-800/80 bg-[#0d111a] p-4">
-          <ins
-            className="adsbygoogle block min-h-[90px]"
-            style={{ display: "block" }}
-            data-ad-client={adsenseClient}
-            data-ad-slot="storefront-bottom"
-            data-ad-format="horizontal"
-            data-full-width-responsive="true"
-          />
-        </section>
-      )}
     </div>
   );
 }

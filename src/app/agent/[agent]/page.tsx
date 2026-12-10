@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ListingCard } from "@/components/ListingCard";
 import { getListingSummaries } from "@/lib/db";
 import { serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { listBlockedKeys } from "@/lib/store-redis-ext";
 import { AgentTarget } from "@/lib/types";
 
 export const revalidate = 3600;
@@ -85,8 +86,19 @@ export default async function AgentHubPage({
   const hub = AGENT_HUBS[agent.toLowerCase()];
   if (!hub) notFound();
 
+  const blocked = await listBlockedKeys();
   const items = getListingSummaries()
-    .filter((l) => l.compatibleAgents.includes(hub.agent))
+    .filter((l) => {
+      if (!l.compatibleAgents.includes(hub.agent)) return false;
+      if (blocked.has(`slug:${l.slug.toLowerCase()}`)) return false;
+      if (
+        l.githubUrl &&
+        blocked.has(`repo:${l.githubUrl.trim().toLowerCase().replace(/\/+$/, "")}`)
+      ) {
+        return false;
+      }
+      return true;
+    })
     .sort((a, b) => (b.isFeatured ? 1000000 : 0) + b.githubStars - ((a.isFeatured ? 1000000 : 0) + a.githubStars));
 
   const perPage = 24;

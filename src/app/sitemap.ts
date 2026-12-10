@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getAllListings } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
+import { PACKS } from "@/lib/packs";
 import { SITE_URL, slugifySegment } from "@/lib/seo";
+import { listBlockedKeys } from "@/lib/store-redis-ext";
 
 export const revalidate = 3600;
 
@@ -21,15 +23,33 @@ function parseDate(value?: string): Date {
   return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const listings = getAllListings();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const blocked = await listBlockedKeys();
+  const listings = getAllListings().filter((item) => {
+    if (blocked.has(`slug:${item.slug.toLowerCase()}`)) return false;
+    if (
+      item.githubUrl &&
+      blocked.has(`repo:${item.githubUrl.trim().toLowerCase().replace(/\/+$/, "")}`)
+    ) {
+      return false;
+    }
+    return true;
+  });
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${BASE_URL}/directory`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE_URL}/teams`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${BASE_URL}/sponsor`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
     { url: `${BASE_URL}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${BASE_URL}/company`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    ...PACKS.map((p) => ({
+      url: `${BASE_URL}/packs/${encodeURIComponent(p.slug)}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     ...GUIDES.map((g) => ({
       url: `${BASE_URL}/guides/${encodeURIComponent(g.slug)}`,
       lastModified: parseDate(g.updatedAt || g.publishedAt),

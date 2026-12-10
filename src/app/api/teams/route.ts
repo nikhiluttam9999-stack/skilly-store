@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { listTeamsForOwner, upsertTeamPolicy } from "@/lib/store-redis-ext";
+import {
+  listTeamsForOwner,
+  RESERVED_ORG_SLUGS,
+  upsertTeamPolicy,
+} from "@/lib/store-redis-ext";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -57,6 +61,12 @@ export async function POST(req: NextRequest) {
   const existingOwned = await listTeamsForOwner(user.email);
   const { getTeamPolicyBySlug } = await import("@/lib/store-redis-ext");
   const current = await getTeamPolicyBySlug(orgSlug);
+  if (!current && RESERVED_ORG_SLUGS.has(orgSlug) && user.role !== "admin") {
+    return NextResponse.json(
+      { error: "This brand organization slug is reserved. Contact hello@lupixai.com to verify ownership." },
+      { status: 403 }
+    );
+  }
   if (current && current.ownerEmail !== user.email && existingOwned.every((t) => t.orgSlug !== orgSlug)) {
     return NextResponse.json(
       { error: "This organization slug is already claimed by another team owner." },

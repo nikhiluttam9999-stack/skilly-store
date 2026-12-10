@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Megaphone } from "lucide-react";
 import { AdSlot } from "@/lib/types";
@@ -13,23 +13,42 @@ function isSafeHref(url: string): boolean {
   );
 }
 
+function hasSponsorConsent(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem("skilly_consent") === "all";
+  } catch {
+    return false;
+  }
+}
+
 export function AdSlotCard({ slot }: { slot: AdSlot }) {
   const trackedRef = useRef(false);
+  const [consentAll, setConsentAll] = useState(false);
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+  const isFundedSponsor =
+    slot.monthlyPriceUsd > 0 && slot.sponsorUrl.startsWith("http") && isSafeHref(slot.sponsorUrl);
   const hiddenForPublic =
-    (slot.mode === "adsense" && !adsenseClient) ||
-    slot.sponsorUrl === "/dashboard" ||
-    !isSafeHref(slot.sponsorUrl);
+    slot.mode === "adsense"
+      ? !adsenseClient || !consentAll
+      : !isFundedSponsor;
 
   useEffect(() => {
-    if (hiddenForPublic || trackedRef.current) return;
+    setConsentAll(hasSponsorConsent());
+    const onChange = () => setConsentAll(hasSponsorConsent());
+    window.addEventListener("skilly-consent-changed", onChange);
+    return () => window.removeEventListener("skilly-consent-changed", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (hiddenForPublic || trackedRef.current || !hasSponsorConsent()) return;
     trackedRef.current = true;
     fetch("/api/ads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: slot.id, event: "impression" }),
     }).catch(() => {});
-  }, [hiddenForPublic, slot.id]);
+  }, [hiddenForPublic, slot.id, consentAll]);
 
   if (hiddenForPublic) {
     return null;

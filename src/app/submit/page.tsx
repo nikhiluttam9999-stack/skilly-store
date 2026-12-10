@@ -24,13 +24,18 @@ const ALL_AGENTS: AgentTarget[] = [
 ];
 
 const CATEGORIES = [
+  "AI & Agents",
   "Engineering & DevOps",
-  "Video & 3D Creative",
+  "Browser & Web Automation",
+  "Databases & SQL",
+  "Search & Research",
   "Data & Analytics",
-  "Marketing & Growth",
-  "Business & SaaS",
+  "Design, Video & 3D",
   "Security & Compliance",
-  "Workflows & Productivity",
+  "Communication & Productivity",
+  "Coding Rules & Artifacts",
+  "Workflows & Automation",
+  "Marketing & Growth",
 ];
 
 export default function SubmitPage() {
@@ -391,7 +396,7 @@ export default function SubmitPage() {
         className="space-y-6 rounded-2xl border border-slate-800 bg-[#111622] p-6"
       >
         <h2 className="text-sm font-semibold text-white">
-          2. Configure Listing &amp; Monetization
+          2. Review &amp; Customize Listing
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">

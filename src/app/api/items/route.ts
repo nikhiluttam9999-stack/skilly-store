@@ -1,7 +1,8 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { createListing, getAllListings } from "@/lib/db";
-import { parseGitHubSlug } from "@/lib/github";
+import { fetchAuthenticDocsFromGitHubUrl, parseGitHubSlug } from "@/lib/github";
 import { buildVerifiedInstallCommandsMap } from "@/lib/install-commands";
 import {
   listCustomListingsPersistent,
@@ -182,13 +183,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const readmeText = String(
-      body.readmeMarkdown || `# ${body.name}\n\n${body.description || ""}`
+    const remoteDocs = await fetchAuthenticDocsFromGitHubUrl(cleanGithubUrl, itemType).catch(
+      () => null
     );
+    const readmeText = String(
+      remoteDocs || body.readmeMarkdown || `# ${body.name}\n\n${body.description || ""}`
+    );
+    // Only grant manifest-scan trust when docs were verified directly from GitHub; never trust caller-supplied markdown for A+
     const scan = scanExtensionContent({
       files: [{ path: itemType === "skill" ? "SKILL.md" : "README.md", content: readmeText }],
       metadataText: String(body.description || ""),
-      auditDepth: readmeText.length >= 200 ? "manifest-scan" : "metadata-only",
+      auditDepth: remoteDocs && remoteDocs.length >= 200 ? "manifest-scan" : "metadata-only",
     });
 
     const pricingModel: PricingModel = "free";
@@ -253,6 +258,10 @@ export async function POST(req: NextRequest) {
       ownerHandle: created.authorHandle || user.handle,
       githubUrl: created.githubUrl,
     });
+
+    revalidatePath("/");
+    revalidatePath("/directory");
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({ item: created }, { status: 201 });
   } catch (err) {

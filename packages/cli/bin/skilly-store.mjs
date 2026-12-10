@@ -6,7 +6,7 @@ import os from "os";
 import path from "path";
 import { execFileSync } from "child_process";
 
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 const STORE_URL = (process.env.SKILLY_STORE_URL || "https://skilly-store.vercel.app").replace(/\/+$/, "");
 const SLUG_RE = /^[a-z0-9][a-z0-9._-]{0,80}$/;
 
@@ -238,7 +238,12 @@ async function runInstall(slug, flags) {
     process.exit(1);
   }
 
-  await verifyOrgPolicyIfRequested(slug, flags);
+  const policy = await verifyOrgPolicyIfRequested(slug, flags);
+  if (policy?.requireShaPin && !policy.contentSha256) {
+    throw new Error(
+      `Organization policy (${flags.org}) requires immutable SHA pinning, but registry did not return contentSha256.`
+    );
+  }
 
   const { listing } = await fetchJson(`${STORE_URL}/api/items/${encodeURIComponent(slug)}`);
   const repoInfo = parseGitHubRepoUrl(listing.githubUrl);
@@ -247,6 +252,9 @@ async function runInstall(slug, flags) {
   console.log(`Extension:  ${listing.name} (${listing.slug})`);
   console.log(`Trust:      Grade ${listing.trustGrade} (${listing.trustScore}/100)`);
   console.log(`GitHub:     ${listing.githubUrl}`);
+  if (policy?.contentSha256) {
+    console.log(`Digest:     sha256:${policy.contentSha256.slice(0, 16)}...`);
+  }
   console.log(`Target:     ${destDir}`);
 
   if (flags.dryRun) {
@@ -255,6 +263,9 @@ async function runInstall(slug, flags) {
   }
 
   if (listing.itemType === "mcp") {
+    if (policy?.requireShaPin) {
+      console.log(`\nPolicy SHA digest verified: sha256:${policy.contentSha256}`);
+    }
     console.log("\nMCP servers run locally via your agent config. Verified setup command:");
     const cmd =
       listing.installCommands?.[Object.keys(listing.installCommands || {}).find((k) => k.toLowerCase().includes(flags.agent)) || "Antigravity"] ||
@@ -308,6 +319,8 @@ async function runInstall(slug, flags) {
       slug: listing.slug,
       githubUrl: listing.githubUrl,
       commitSha,
+      contentSha256: policy?.contentSha256 || null,
+      orgPolicy: flags.org || null,
       scannedFileCount: scannedFiles.length,
       installedAt: new Date().toISOString(),
     };

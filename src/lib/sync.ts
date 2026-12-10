@@ -247,7 +247,7 @@ async function searchGitHubRepos(
       ratingAvg: 5.0,
       ratingCount: 0,
       isFeatured: false,
-      isVerified: (r.stargazers_count || 0) >= 500,
+      isVerified: false,
       readmeMarkdown:
         repoCheck.readmeMarkdown ||
         `# ${displayName}\n\n${desc}\n\n## Details\n- **Category:** ${category}\n- **Format:** ${itemType.toUpperCase()}\n- **Publisher:** @${owner}\n- **Compatible Tools:** ${compatibleAgents.join(", ")}`,

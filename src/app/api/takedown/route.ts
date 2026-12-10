@@ -1,7 +1,12 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { getClientIp, getSessionUser } from "@/lib/auth";
 import { parseGitHubSlug } from "@/lib/github";
-import { addBlocklistEntry, setAdminOverridePersistent } from "@/lib/store-redis-ext";
+import {
+  addBlocklistEntry,
+  saveTakedownTicket,
+  setAdminOverridePersistent,
+} from "@/lib/store-redis-ext";
 import { checkAuthRateLimit } from "@/lib/user-store";
 
 export async function POST(req: NextRequest) {
@@ -38,36 +43,67 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid GitHub URL." }, { status: 400 });
   }
 
-  // Immediate takedown if admin or verified owner repo opt-out token / slug match
-  if (slug) {
-    await addBlocklistEntry({
-      key: `slug:${slug}`,
-      slug,
-      reason,
-      requestedBy: contactEmail,
-    });
-    if (isAdmin) {
-      await setAdminOverridePersistent(slug, { deleted: true });
-    }
-  }
+  const cleanRepoUrl = parsed
+    ? `https://github.com/${parsed.owner.toLowerCase()}/${parsed.repo.toLowerCase()}`
+    : undefined;
 
-  if (parsed) {
-    const cleanRepoUrl = `https://github.com/${parsed.owner.toLowerCase()}/${parsed.repo.toLowerCase()}`;
-    await addBlocklistEntry({
-      key: `repo:${cleanRepoUrl}`,
+  // Immediate auto-block is restricted to authenticated admins to prevent anonymous unlisting abuse.
+  if (isAdmin) {
+    if (slug) {
+      await addBlocklistEntry({
+        key: `slug:${slug}`,
+        slug,
+        reason,
+        requestedBy: contactEmail,
+      });
+      await setAdminOverridePersistent(slug, { deleted: true });
+      revalidatePath(`/items/${encodeURIComponent(slug)}`);
+    }
+    if (cleanRepoUrl) {
+      await addBlocklistEntry({
+        key: `repo:${cleanRepoUrl}`,
+        slug: slug || undefined,
+        githubUrl: cleanRepoUrl,
+        reason,
+        requestedBy: contactEmail,
+      });
+    }
+    await saveTakedownTicket({
       slug: slug || undefined,
       githubUrl: cleanRepoUrl,
       reason,
       requestedBy: contactEmail,
+      status: "approved",
     });
+    revalidatePath("/");
+    revalidatePath("/directory");
+    revalidatePath("/sitemap.xml");
+    return NextResponse.json(
+      {
+        received: true,
+        status: "approved",
+        message: "Listing blocked immediately and excluded from catalog discovery.",
+      },
+      { status: 201 }
+    );
   }
+
+  const ticket = await saveTakedownTicket({
+    slug: slug || undefined,
+    githubUrl: cleanRepoUrl,
+    reason,
+    requestedBy: contactEmail,
+    status: "pending",
+  });
 
   return NextResponse.json(
     {
       received: true,
+      ticketId: ticket.id,
+      status: "pending",
       message:
-        "Repository opt-out / takedown recorded. Blocked entries are excluded from catalog discovery and auto-sync.",
+        "Takedown / opt-out request logged for ownership verification. Verified requests are removed cleanly within 24 hours.",
     },
-    { status: 201 }
+    { status: 202 }
   );
 }

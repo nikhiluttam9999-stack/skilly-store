@@ -464,7 +464,7 @@ async function main() {
       ratingAvg: 5.0,
       ratingCount: 0,
       isFeatured: false,
-      isVerified: Boolean(cand.isVerified || stars >= 500),
+      isVerified: Boolean(cand.isVerified),
       readmeMarkdown:
         cand.readmeMarkdown ||
         `# ${cand.name}\n\n${cand.description}\n\n## Details\n- **Category:** ${cand.category}\n- **Format:** ${cand.itemType.toUpperCase()}\n- **Publisher:** @${cand.authorHandle}\n- **Compatible Tools:** ${cand.compatibleAgents.join(", ")}`,
@@ -534,7 +534,7 @@ async function enrichRecordWithDeepScan(record) {
     }
   }
   score = Math.max(25, Math.min(98, score));
-  const grade = score >= 90 ? "A+" : score >= 85 ? "A" : score >= 70 ? "B" : "C";
+  const grade = score >= 93 ? "A+" : score >= 85 ? "A" : score >= 70 ? "B" : "C";
   if (flags.length === 0) {
     flags.push({
       severity: "info",

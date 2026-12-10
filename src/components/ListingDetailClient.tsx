@@ -180,7 +180,10 @@ export function ListingDetailClient({
     }
   };
 
-  const badgeMarkdown = `[![Skilly Store](https://skilly-store.vercel.app/api/badge/${listing.slug})](https://skilly-store.vercel.app/items/${listing.slug})`;
+  const siteOrigin = (
+    typeof window !== "undefined" ? window.location.origin : process.env.NEXT_PUBLIC_SITE_URL || "https://skilly-store.vercel.app"
+  ).replace(/\/+$/, "");
+  const badgeMarkdown = `[![Skilly Store](${siteOrigin}/api/badge/${listing.slug})](${siteOrigin}/items/${listing.slug})`;
   const handleCopyBadge = async () => {
     try {
       await navigator.clipboard.writeText(badgeMarkdown);
@@ -298,15 +301,14 @@ export function ListingDetailClient({
                 {verifiedCreatorHandle ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-medium text-emerald-300">
                     <BadgeCheck className="h-3 w-3" />
-                    Verified Creator (@{verifiedCreatorHandle}) · {creatorSharePct}% Rev
-                    Share
+                    Verified Maintainer (@{verifiedCreatorHandle})
                   </span>
                 ) : (
                   <Link
                     href={`/creator?claim=${encodeURIComponent(listing.slug)}`}
                     className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900/70 px-2.5 py-0.5 text-slate-300 transition hover:border-emerald-500/40 hover:text-emerald-300"
                   >
-                    Are you the creator? Claim {creatorSharePct}% share →
+                    Maintain this repo? Verify &amp; run deep scan →
                   </Link>
                 )}
               </div>
@@ -338,11 +340,25 @@ export function ListingDetailClient({
           </div>
 
           <div>
-            <div className="flex items-center gap-1 text-sm font-bold text-emerald-300">
+            <div
+              className={`flex items-center gap-1 text-sm font-bold ${
+                listing.trustGrade === "A+" || listing.trustGrade === "A"
+                  ? "text-emerald-300"
+                  : listing.trustGrade === "B"
+                    ? "text-sky-300"
+                    : "text-amber-300"
+              }`}
+            >
               <ShieldCheck className="h-4 w-4" />
               <span>Grade {listing.trustGrade}</span>
             </div>
-            <p className="text-[11px] text-slate-400">Safety verified</p>
+            <p className="text-[11px] text-slate-400">
+              {listing.trustGrade === "A+" || listing.trustGrade === "A"
+                ? "Deep Audited"
+                : listing.trustGrade === "B"
+                  ? "Metadata Checked"
+                  : "Review Flags"}
+            </p>
           </div>
 
           <div>
@@ -613,7 +629,7 @@ export function ListingDetailClient({
               Suggested in {listing.category}
             </h2>
             <Link
-              href={`/?category=${encodeURIComponent(listing.category)}`}
+              href={`/category/${listing.category.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
               className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
             >
               See all

@@ -18,6 +18,7 @@ export function ConsentBanner() {
   const choose = (choice: "essential" | "all") => {
     try {
       window.localStorage.setItem("skilly_consent", choice);
+      window.dispatchEvent(new CustomEvent("skilly-consent-changed", { detail: choice }));
     } catch {
       // Ignore
     }

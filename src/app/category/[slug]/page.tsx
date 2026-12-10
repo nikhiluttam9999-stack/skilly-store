@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ListingCard } from "@/components/ListingCard";
 import { getListingSummaries } from "@/lib/db";
 import { serializeJsonLd, SITE_URL, slugifySegment } from "@/lib/seo";
+import { listBlockedKeys } from "@/lib/store-redis-ext";
 
 export const revalidate = 3600;
 
@@ -53,8 +54,19 @@ export default async function CategoryHubPage({
   const category = findCategoryName(slug);
   if (!category) notFound();
 
+  const blocked = await listBlockedKeys();
   const items = getListingSummaries()
-    .filter((l) => l.category === category)
+    .filter((l) => {
+      if (l.category !== category) return false;
+      if (blocked.has(`slug:${l.slug.toLowerCase()}`)) return false;
+      if (
+        l.githubUrl &&
+        blocked.has(`repo:${l.githubUrl.trim().toLowerCase().replace(/\/+$/, "")}`)
+      ) {
+        return false;
+      }
+      return true;
+    })
     .sort((a, b) => (b.isFeatured ? 1000000 : 0) + b.githubStars - ((a.isFeatured ? 1000000 : 0) + a.githubStars));
 
   const perPage = 24;

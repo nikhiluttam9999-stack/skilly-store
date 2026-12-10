@@ -54,6 +54,10 @@ function normalizeDb(parsed: Partial<StoreDatabase>): StoreDatabase {
   };
 }
 
+let cachedDbPath: string | null = null;
+let cachedDbMtimeMs = -1;
+let cachedDbData: StoreDatabase | null = null;
+
 function ensureDb(): StoreDatabase {
   const dbPath = getWritableDbPath();
   if (!fs.existsSync(dbPath)) {
@@ -63,6 +67,9 @@ function ensureDb(): StoreDatabase {
         const bundled = JSON.parse(fs.readFileSync(LOCAL_DB_PATH, "utf-8"));
         const normalized = normalizeDb(bundled);
         fs.writeFileSync(dbPath, JSON.stringify(normalized, null, 2), "utf-8");
+        cachedDbPath = dbPath;
+        cachedDbMtimeMs = fs.statSync(dbPath).mtimeMs;
+        cachedDbData = normalized;
         return normalized;
       } catch {
         // fall through to seed
@@ -70,14 +77,28 @@ function ensureDb(): StoreDatabase {
     }
     const seeded = structuredClone(SEED_DATABASE);
     fs.writeFileSync(dbPath, JSON.stringify(seeded, null, 2), "utf-8");
+    cachedDbPath = dbPath;
+    cachedDbMtimeMs = fs.statSync(dbPath).mtimeMs;
+    cachedDbData = seeded;
     return seeded;
   }
   try {
+    const stat = fs.statSync(dbPath);
+    if (cachedDbData && cachedDbPath === dbPath && cachedDbMtimeMs === stat.mtimeMs) {
+      return cachedDbData;
+    }
     const raw = fs.readFileSync(dbPath, "utf-8");
-    return normalizeDb(JSON.parse(raw) as Partial<StoreDatabase>);
+    const parsed = normalizeDb(JSON.parse(raw) as Partial<StoreDatabase>);
+    cachedDbPath = dbPath;
+    cachedDbMtimeMs = stat.mtimeMs;
+    cachedDbData = parsed;
+    return parsed;
   } catch {
     const seeded = structuredClone(SEED_DATABASE);
     fs.writeFileSync(dbPath, JSON.stringify(seeded, null, 2), "utf-8");
+    cachedDbPath = dbPath;
+    cachedDbMtimeMs = fs.statSync(dbPath).mtimeMs;
+    cachedDbData = seeded;
     return seeded;
   }
 }
@@ -91,6 +112,9 @@ function saveDb(db: StoreDatabase): void {
   const tmpPath = `${dbPath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), "utf-8");
   fs.renameSync(tmpPath, dbPath);
+  cachedDbPath = dbPath;
+  cachedDbMtimeMs = fs.statSync(dbPath).mtimeMs;
+  cachedDbData = db;
 }
 
 export function getAllListings(): Listing[] {

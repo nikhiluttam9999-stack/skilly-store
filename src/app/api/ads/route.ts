@@ -19,9 +19,19 @@ export async function POST(req: NextRequest) {
   }
 
   const origin = req.headers.get("origin");
+  const referer = req.headers.get("referer");
   const host = req.headers.get("host");
-  if (origin && host && !origin.includes(host)) {
-    return NextResponse.json({ error: "Cross-origin ad event rejected" }, { status: 403 });
+  const sourceHeader = origin || referer;
+  if (!host || !sourceHeader) {
+    return NextResponse.json({ error: "Same-origin header required" }, { status: 403 });
+  }
+  try {
+    const parsedHost = new URL(sourceHeader).host;
+    if (parsedHost !== host) {
+      return NextResponse.json({ error: "Cross-origin ad event rejected" }, { status: 403 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Invalid origin header" }, { status: 403 });
   }
 
   const ip = getClientIp(req);

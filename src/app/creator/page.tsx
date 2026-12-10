@@ -292,9 +292,8 @@ function CreatorStudioInner() {
             Creator Studio &amp; Revenue Share
           </h1>
           <p className="text-sm text-slate-400">
-            Signed in as <span className="text-slate-200">{user.email}</span> · Earn{" "}
-            <strong className="text-emerald-300">{config.creatorSharePct}%</strong> of
-            verified 5s Sponsor Install &amp; Ad Pool revenue on your extensions.
+            Signed in as <span className="text-slate-200">{user.email}</span> · Verify repository ownership to earn{" "}
+            <strong className="text-emerald-300">{config.creatorSharePct}%</strong> of funded Sponsor Pool revenue and unlock free Trust Badges.
           </p>
         </div>
 

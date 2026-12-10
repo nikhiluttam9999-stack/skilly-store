@@ -24,13 +24,22 @@ function getOrCreateSessionId(): string {
   }
 }
 
+export function hasAnalyticsConsent(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem("skilly_consent") === "all";
+  } catch {
+    return false;
+  }
+}
+
 export function trackClientEvent(payload: {
   eventType: TrafficEventType;
   path: string;
   slug?: string;
   query?: string;
 }) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !hasAnalyticsConsent()) return;
   const sessionId = getOrCreateSessionId();
   const body = JSON.stringify({
     ...payload,

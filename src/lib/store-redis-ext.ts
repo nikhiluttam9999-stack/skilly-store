@@ -272,3 +272,73 @@ export async function verifyOrgTokenForSlug(
   }
   return policy;
 }
+
+const KEY_TAKEDOWN_TICKETS = "skilly:takedown_tickets:v1";
+const KEY_TEAM_USAGE = "skilly:team_usage:v1";
+
+export const RESERVED_ORG_SLUGS = new Set([
+  "anthropic",
+  "openai",
+  "vercel",
+  "google",
+  "github",
+  "cursor",
+  "windsurf",
+  "cloudflare",
+  "stripe",
+  "polar",
+  "skilly",
+  "skilly-store",
+  "lupix",
+  "admin",
+  "official",
+]);
+
+export interface TakedownTicket {
+  id: string;
+  slug?: string;
+  githubUrl?: string;
+  reason: string;
+  requestedBy: string;
+  status: "pending" | "approved";
+  createdAt: string;
+}
+
+export async function saveTakedownTicket(
+  input: Omit<TakedownTicket, "id" | "createdAt">
+): Promise<TakedownTicket> {
+  const ticket: TakedownTicket = {
+    ...input,
+    id: `td-${Date.now().toString(36)}-${crypto.randomBytes(3).toString("hex")}`,
+    createdAt: new Date().toISOString(),
+  };
+  if (isRedisConfigured()) {
+    await redisCommand(["HSET", KEY_TAKEDOWN_TICKETS, ticket.id, JSON.stringify(ticket)]);
+  }
+  return ticket;
+}
+
+export async function incrementTeamVerifyUsage(orgSlug: string): Promise<number> {
+  const monthKey = `${orgSlug}:${new Date().toISOString().slice(0, 7)}`;
+  const prev = (memExt.installs.get(`team:${monthKey}`) || 0) + 1;
+  memExt.installs.set(`team:${monthKey}`, prev);
+  if (isRedisConfigured()) {
+    const res = await redisCommand<number>(["HINCRBY", KEY_TEAM_USAGE, monthKey, 1]);
+    if (typeof res === "number") return res;
+  }
+  return prev;
+}
+
+export function computeContentSha256(parts: {
+  slug: string;
+  githubUrl: string;
+  readmeMarkdown: string;
+  trustScore: number;
+}): string {
+  return crypto
+    .createHash("sha256")
+    .update(
+      `${parts.slug}|${parts.githubUrl}|${parts.trustScore}|${parts.readmeMarkdown || ""}`
+    )
+    .digest("hex");
+}
