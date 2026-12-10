@@ -70,9 +70,9 @@ A composable \`SKILL.md\` workflow library that turns any coding agent into a me
       itemType: "mcp",
       category: "Engineering & DevOps",
       tags: ["mcp", "github", "pull-requests", "ci-cd"],
-      authorName: "Model Context Protocol",
-      authorHandle: "modelcontextprotocol",
-      githubUrl: "https://github.com/modelcontextprotocol/servers",
+      authorName: "GitHub Official MCP",
+      authorHandle: "github",
+      githubUrl: "https://github.com/github/github-mcp-server",
       githubStars: 38400,
       license: "MIT",
       compatibleAgents: ["Antigravity", "Claude Code", "Cursor", "Windsurf", "Gemini CLI"],
@@ -83,8 +83,8 @@ A composable \`SKILL.md\` workflow library that turns any coding agent into a me
       securityFlags: [
         {
           severity: "info",
-          rule: "Scoped OAuth / PAT Token",
-          detail: "Reads GITHUB_PERSONAL_ACCESS_TOKEN from environment; no external telemetry.",
+          rule: "Official Remote & Container MCP",
+          detail: "Maintained at github/github-mcp-server using scoped Bearer PATs; replaces deprecated @modelcontextprotocol/server-github.",
         },
       ],
       installCount: 68920,
@@ -92,9 +92,16 @@ A composable \`SKILL.md\` workflow library that turns any coding agent into a me
       ratingCount: 215,
       isFeatured: true,
       isVerified: true,
-      readmeMarkdown: `# GitHub & PR Reviewer MCP
+      readmeMarkdown: `# GitHub & PR Reviewer MCP (Official GitHub MCP Server)
 
-Give your AI agent structured access to GitHub repositories without scraping HTML.
+Give your AI agent structured, maintained access to GitHub repositories, pull requests, issues, and CI workflow logs via GitHub's official MCP server (\`github/github-mcp-server\`), replacing the deprecated \`@modelcontextprotocol/server-github\` npm package.
+
+## Prerequisites
+- Create a scoped GitHub Personal Access Token (\`repo\`, \`read:org\` minimal scopes) at \`https://github.com/settings/personal-access-tokens/new\`.
+- Run CLI commands in your **local terminal** (not inside \`claude.ai\` web chat).
+
+## Remote MCP Endpoint (Claude Code v2.1.1+ & Claude Web Connectors)
+- **URL:** \`https://api.githubcopilot.com/mcp\`
 
 ## Exposed MCP Tools
 - \`get_pull_request_diff\`: Fetch clean unified diffs per file.
@@ -106,17 +113,21 @@ Give your AI agent structured access to GitHub repositories without scraping HTM
 {
   "mcpServers": {
     "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"]
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_GITHUB_PAT"
+      }
     }
   }
 }
 \`\`\``,
       installCommands: {
-        Antigravity: "npx -y @modelcontextprotocol/server-github",
-        "Claude Code": "claude mcp add github -- npx -y @modelcontextprotocol/server-github",
-        Cursor: "npx -y @modelcontextprotocol/server-github",
-        "Gemini CLI": "gemini mcp add github npx -y @modelcontextprotocol/server-github",
+        Antigravity: 'npx -y mcp-remote https://api.githubcopilot.com/mcp --header "Authorization: Bearer YOUR_GITHUB_PAT"',
+        "Claude Code": 'claude mcp add-json github \'{"type":"http","url":"https://api.githubcopilot.com/mcp","headers":{"Authorization":"Bearer YOUR_GITHUB_PAT"}}\'',
+        Cursor: 'npx -y mcp-remote https://api.githubcopilot.com/mcp --header "Authorization: Bearer YOUR_GITHUB_PAT"',
+        Windsurf: 'npx -y mcp-remote https://api.githubcopilot.com/mcp --header "Authorization: Bearer YOUR_GITHUB_PAT"',
+        "Gemini CLI": 'gemini mcp add --transport http github https://api.githubcopilot.com/mcp -H "Authorization: Bearer YOUR_GITHUB_PAT"',
       },
       createdAt: "2026-09-20T12:00:00Z",
       updatedAt: "2026-11-25T10:15:00Z",

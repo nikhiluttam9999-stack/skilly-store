@@ -579,12 +579,20 @@ export function ListingDetailClient({
               </div>
             )}
 
+            {/\bYOUR_[A-Z0-9_]+\b|PERSONAL_ACCESS_TOKEN|API_KEY/i.test(installCommand) && (
+              <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+                Requires your own scoped API key / Personal Access Token (replace placeholder tokens before running in your terminal).
+              </div>
+            )}
+
             <div className="rounded-xl border border-slate-800/80 bg-[#0d131d] px-3.5 py-2.5 text-xs text-slate-300">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="font-semibold text-white">Using Claude.ai or ChatGPT web chat?</span>{" "}
+                  <span className="font-semibold text-white">Using Claude.ai Web / Mobile Chat?</span>{" "}
                   <span className="text-slate-400">
-                    Web chats cannot install packages onto your computer—download the skill file to upload, or copy the prompt.
+                    {listing.itemType === "mcp"
+                      ? "Chat cannot execute terminal commands (`claude mcp add...` / `npx...`). Add remote HTTP URLs in Settings → Connectors, or run terminal commands on your laptop."
+                      : "Web chats cannot install packages onto your computer—download the skill file to upload, or copy the prompt."}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

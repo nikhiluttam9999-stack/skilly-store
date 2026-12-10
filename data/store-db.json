@@ -65,9 +65,9 @@
         "pull-requests",
         "ci-cd"
       ],
-      "authorName": "Model Context Protocol",
-      "authorHandle": "modelcontextprotocol",
-      "githubUrl": "https://github.com/modelcontextprotocol/servers",
+      "authorName": "GitHub Official MCP",
+      "authorHandle": "github",
+      "githubUrl": "https://github.com/github/github-mcp-server",
       "githubStars": 38400,
       "license": "MIT",
       "compatibleAgents": [
@@ -84,8 +84,8 @@
       "securityFlags": [
         {
           "severity": "info",
-          "rule": "Manifest Static Scan Clean",
-          "detail": "Scanned documentation and manifests: no prompt-injection overrides, remote shell pipes, or credential sinks detected."
+          "rule": "Official Remote & Container MCP",
+          "detail": "Maintained at github/github-mcp-server using scoped Bearer PATs; replaces deprecated @modelcontextprotocol/server-github."
         }
       ],
       "installCount": 68920,
@@ -93,16 +93,16 @@
       "ratingCount": 215,
       "isFeatured": true,
       "isVerified": true,
-      "readmeMarkdown": "# GitHub & PR Reviewer MCP\n\nGive your AI agent structured access to GitHub repositories without scraping HTML.\n\n## Exposed MCP Tools\n- `get_pull_request_diff`: Fetch clean unified diffs per file.\n- `list_workflow_runs`: Inspect failed CI jobs and logs.\n- `create_review_comment`: Post line-anchored feedback.\n\n## Configuration (`mcp.json`)\n```json\n{\n  \"mcpServers\": {\n    \"github\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-github\"]\n    }\n  }\n}\n```",
+      "readmeMarkdown": "# GitHub & PR Reviewer MCP (Official GitHub MCP Server)\n\nGive your AI agent structured, maintained access to GitHub repositories, pull requests, issues, and CI workflow logs via GitHub's official MCP server (`github/github-mcp-server`), replacing the deprecated `@modelcontextprotocol/server-github` npm package.\n\n## Prerequisites\n- Create a scoped GitHub Personal Access Token (`repo`, `read:org` minimal scopes) at https://github.com/settings/personal-access-tokens/new.\n- Run CLI commands in your **local terminal** (not inside `claude.ai` web chat).\n\n## Remote MCP Endpoint (Claude Code v2.1.1+ & Claude Web Connectors)\n- **URL:** `https://api.githubcopilot.com/mcp`\n\n## Exposed MCP Tools\n- `get_pull_request_diff`: Fetch clean unified diffs per file.\n- `list_workflow_runs`: Inspect failed CI jobs and logs.\n- `create_review_comment`: Post line-anchored feedback.\n\n## Configuration (`mcp.json`)\n```json\n{\n  \"mcpServers\": {\n    \"github\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.githubcopilot.com/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer YOUR_GITHUB_PAT\"\n      }\n    }\n  }\n}\n```",
       "installCommands": {
-        "Antigravity": "npx -y @modelcontextprotocol/server-github",
-        "Claude Code": "claude mcp add github -- npx -y @modelcontextprotocol/server-github",
-        "Cursor": "npx -y @modelcontextprotocol/server-github",
-        "Windsurf": "git clone --depth 1 https://github.com/modelcontextprotocol/servers.git ~/.mcp-servers/servers",
-        "Gemini CLI": "gemini mcp add github npx -y @modelcontextprotocol/server-github"
+        "Antigravity": "npx -y mcp-remote https://api.githubcopilot.com/mcp --header \"Authorization: Bearer YOUR_GITHUB_PAT\"",
+        "Claude Code": "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer YOUR_GITHUB_PAT\"}}'",
+        "Cursor": "npx -y mcp-remote https://api.githubcopilot.com/mcp --header \"Authorization: Bearer YOUR_GITHUB_PAT\"",
+        "Windsurf": "npx -y mcp-remote https://api.githubcopilot.com/mcp --header \"Authorization: Bearer YOUR_GITHUB_PAT\"",
+        "Gemini CLI": "gemini mcp add --transport http github https://api.githubcopilot.com/mcp -H \"Authorization: Bearer YOUR_GITHUB_PAT\""
       },
       "createdAt": "2026-09-20T12:00:00Z",
-      "updatedAt": "2026-11-25T10:15:00Z"
+      "updatedAt": "2026-12-10T08:49:29.736Z"
     },
     {
       "id": "lst-remotion-pro",
@@ -69319,14 +69319,14 @@
       "isVerified": true,
       "readmeMarkdown": "# Github Mcp Server\n\nGitHub's official MCP Server\n\n## Details\n- **Category:** Engineering & DevOps\n- **Format:** MCP\n- **Publisher:** @github\n- **Compatible Tools:** Antigravity, Claude Code, Cursor, Windsurf, Gemini CLI",
       "installCommands": {
-        "Antigravity": "git clone --depth 1 https://github.com/github/github-mcp-server.git ~/.mcp-servers/github-mcp-server",
-        "Claude Code": "git clone --depth 1 https://github.com/github/github-mcp-server.git ~/.mcp-servers/github-mcp-server",
-        "Cursor": "git clone --depth 1 https://github.com/github/github-mcp-server.git ~/.mcp-servers/github-mcp-server",
-        "Windsurf": "git clone --depth 1 https://github.com/github/github-mcp-server.git ~/.mcp-servers/github-mcp-server",
-        "Gemini CLI": "git clone --depth 1 https://github.com/github/github-mcp-server.git ~/.mcp-servers/github-mcp-server"
+        "Antigravity": "npx -y mcp-remote https://api.githubcopilot.com/mcp --header \"Authorization: Bearer YOUR_GITHUB_PAT\"",
+        "Claude Code": "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer YOUR_GITHUB_PAT\"}}'",
+        "Cursor": "npx -y mcp-remote https://api.githubcopilot.com/mcp --header \"Authorization: Bearer YOUR_GITHUB_PAT\"",
+        "Windsurf": "npx -y mcp-remote https://api.githubcopilot.com/mcp --header \"Authorization: Bearer YOUR_GITHUB_PAT\"",
+        "Gemini CLI": "gemini mcp add --transport http github https://api.githubcopilot.com/mcp -H \"Authorization: Bearer YOUR_GITHUB_PAT\""
       },
       "createdAt": "2026-12-01T15:40:43.216Z",
-      "updatedAt": "2026-12-01T15:40:43.216Z"
+      "updatedAt": "2026-12-10T08:49:29.753Z"
     },
     {
       "id": "lst-cat-33",
