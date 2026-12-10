@@ -20,6 +20,20 @@ export async function GET(req: NextRequest) {
   const pricing = searchParams.get("pricing") || "all";
   const sort = searchParams.get("sort") || "popular";
   const summaryOnly = searchParams.get("summary") === "1";
+  const fullDocs = searchParams.get("full") === "1" && !summaryOnly;
+  const rawLimit = searchParams.get("limit");
+  const parsedLimit = rawLimit !== null ? Number(rawLimit) : NaN;
+  const parsedOffset = Number(searchParams.get("offset") || "0");
+  const offset = Number.isFinite(parsedOffset) && parsedOffset > 0 ? Math.floor(parsedOffset) : 0;
+  // Storefront hydration calls ?summary=1 with no limit to hydrate client search; other API calls default to 100 max 500
+  const limit =
+    Number.isFinite(parsedLimit) && parsedLimit > 0
+      ? Math.min(500, Math.floor(parsedLimit))
+      : summaryOnly && rawLimit === null
+        ? null
+        : fullDocs
+          ? 50
+          : 100;
 
   const base = getAllListings();
   const [custom, blocked] = await Promise.all([
@@ -68,26 +82,41 @@ export async function GET(req: NextRequest) {
     items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
-  if (summaryOnly) {
-    const summaries = items.map(
-      ({ readmeMarkdown: _r, securityFlags: _s, installCommands: _i, ...summary }) => {
-        void _r;
-        void _s;
-        void _i;
-        return summary;
-      }
-    );
-    return NextResponse.json(
-      { items: summaries, total: summaries.length },
-      {
-        headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
-        },
-      }
-    );
+  const total = items.length;
+  const sliced = limit !== null ? items.slice(offset, offset + limit) : items;
+
+  if (fullDocs) {
+    return NextResponse.json({
+      items: sliced,
+      total,
+      limit,
+      offset,
+      hasMore: offset + sliced.length < total,
+    });
   }
 
-  return NextResponse.json({ items, total: items.length });
+  const summaries = sliced.map(
+    ({ readmeMarkdown: _r, securityFlags: _s, installCommands: _i, ...summary }) => {
+      void _r;
+      void _s;
+      void _i;
+      return summary;
+    }
+  );
+  return NextResponse.json(
+    {
+      items: summaries,
+      total,
+      limit: limit ?? total,
+      offset,
+      hasMore: offset + summaries.length < total,
+    },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+      },
+    }
+  );
 }
 
 const VALID_ITEM_TYPES = new Set<ItemType>(["skill", "plugin", "mcp", "artifact"]);

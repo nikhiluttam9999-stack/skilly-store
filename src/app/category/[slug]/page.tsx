@@ -43,10 +43,13 @@ export async function generateMetadata({
 
 export default async function CategoryHubPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { slug } = await params;
+  const sp = await searchParams;
   const category = findCategoryName(slug);
   if (!category) notFound();
 
@@ -54,7 +57,11 @@ export default async function CategoryHubPage({
     .filter((l) => l.category === category)
     .sort((a, b) => (b.isFeatured ? 1000000 : 0) + b.githubStars - ((a.isFeatured ? 1000000 : 0) + a.githubStars));
 
-  const top = items.slice(0, 48);
+  const perPage = 24;
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  const currentPage = Math.min(totalPages, Math.max(1, Math.floor(Number(sp.page) || 1)));
+  const start = (currentPage - 1) * perPage;
+  const top = items.slice(start, start + perPage);
   const collectionJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -102,6 +109,36 @@ export default async function CategoryHubPage({
           <ListingCard key={item.id} item={item} />
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <nav
+          aria-label="Category pagination"
+          className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#111622] px-4 py-3 text-sm text-slate-300"
+        >
+          <span>
+            Page {currentPage} of {totalPages} · Showing {start + 1}–{start + top.length} of{" "}
+            {items.length.toLocaleString()}
+          </span>
+          <div className="flex items-center gap-2">
+            {currentPage > 1 && (
+              <Link
+                href={currentPage === 2 ? `/category/${slug}` : `/category/${slug}?page=${currentPage - 1}`}
+                className="rounded-lg border border-slate-700 px-3 py-1.5 hover:border-emerald-500/50 hover:text-white"
+              >
+                Previous
+              </Link>
+            )}
+            {currentPage < totalPages && (
+              <Link
+                href={`/category/${slug}?page=${currentPage + 1}`}
+                className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25"
+              >
+                Next
+              </Link>
+            )}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

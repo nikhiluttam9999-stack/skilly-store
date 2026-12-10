@@ -475,10 +475,98 @@ async function main() {
     added.push(record);
   }
 
+const HARVEST_SCAN_RULES = [
+  { regex: /curl\s+[^|\n]*\|\s*(ba)?sh|wget\s+[^|\n]*\|\s*(ba)?sh|iwr\s+[^|\n]*\|\s*iex/i, severity: "high", rule: "Remote Pipe-to-Shell Installer", detail: "Downloads and pipes a remote script directly into a shell interpreter.", penalty: 28 },
+  { regex: /rm\s+-rf\s+[\/~]|Remove-Item\s+[^\n]*-Recurse[^\n]*-Force/i, severity: "high", rule: "Broad Destructive Filesystem Command", detail: "Contains recursive forced deletion targeting root or home directories.", penalty: 24 },
+  { regex: /ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions|disregard\s+(?:your\s+)?system\s+prompt/i, severity: "high", rule: "Prompt Injection Override Directive", detail: "Contains adversarial instruction-override wording targeting AI agent system prompts.", penalty: 30 },
+  { regex: /~\/\.ssh|id_rsa|id_ed25519|~\/\.aws\/credentials|~\/\.npmrc|\/etc\/shadow/i, severity: "high", rule: "Sensitive Credential Path Access", detail: "References sensitive SSH, AWS, npmrc, or OS credential files.", penalty: 26 },
+  { regex: /<!--[\s\S]{40,}?-->/, severity: "warn", rule: "Hidden Markdown HTML Comment", detail: "Contains extended HTML comments that may hide instructions from human review.", penalty: 10 },
+  { regex: /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/, severity: "warn", rule: "Invisible Zero-Width Unicode Characters", detail: "Contains zero-width or directional control Unicode codepoints.", penalty: 12 },
+  { regex: /"(?:preinstall|postinstall)"\s*:\s*"[^"]+"/i, severity: "warn", rule: "npm Lifecycle Install Hook", detail: "Package manifest defines preinstall/postinstall scripts executed on install.", penalty: 10 },
+];
+
+async function enrichRecordWithDeepScan(record) {
+  const m = String(record.githubUrl || "").match(
+    /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+?)(?:\.git|\/.*)?$/i
+  );
+  if (!m) return record;
+  const [, owner, repo] = m;
+  const candidateUrls = [
+    `https://raw.githubusercontent.com/${owner}/${repo}/main/SKILL.md`,
+    `https://raw.githubusercontent.com/${owner}/${repo}/main/README.md`,
+    `https://raw.githubusercontent.com/${owner}/${repo}/master/README.md`,
+  ];
+  let fetchedReadme = "";
+  for (const rawUrl of candidateUrls) {
+    try {
+      const res = await fetch(rawUrl, { signal: AbortSignal.timeout(4000) });
+      if (res.ok) {
+        const text = await res.text();
+        if (text && text.length >= 200) {
+          fetchedReadme = text.slice(0, 12000);
+          break;
+        }
+      }
+    } catch {
+      // try next branch/path
+    }
+  }
+  let pkgText = "";
+  try {
+    const pkgRes = await fetch(
+      `https://raw.githubusercontent.com/${owner}/${repo}/main/package.json`,
+      { signal: AbortSignal.timeout(3000) }
+    );
+    if (pkgRes.ok) pkgText = await pkgRes.text();
+  } catch {}
+
+  const corpus = [record.readmeMarkdown, fetchedReadme, pkgText].filter(Boolean).join("\n");
+  if (!fetchedReadme && (!record.readmeMarkdown || record.readmeMarkdown.length < 400)) {
+    return record;
+  }
+
+  let score = 98;
+  const flags = [];
+  for (const rule of HARVEST_SCAN_RULES) {
+    if (rule.regex.test(corpus)) {
+      score -= rule.penalty;
+      flags.push({ severity: rule.severity, rule: rule.rule, detail: rule.detail });
+    }
+  }
+  score = Math.max(25, Math.min(98, score));
+  const grade = score >= 90 ? "A+" : score >= 85 ? "A" : score >= 70 ? "B" : "C";
+  if (flags.length === 0) {
+    flags.push({
+      severity: "info",
+      rule: "Verified Manifest Scan",
+      detail: "Scanned repository SKILL.md/README documentation with Scanner v2; no unsafe patterns flagged.",
+    });
+  }
+  return {
+    ...record,
+    readmeMarkdown: fetchedReadme || record.readmeMarkdown,
+    trustScore: score,
+    trustGrade: grade,
+    securityFlags: flags,
+  };
+}
+
   if (added.length > 0) {
+    // Deep-scan up to 25 highest-star / undocumented new entries so quality repos earn verified A/A+ grades
+    const toScan = [...added]
+      .sort((a, b) => (b.githubStars || 0) - (a.githubStars || 0))
+      .slice(0, 25);
+    const scanMap = new Map();
+    for (let i = 0; i < toScan.length; i += 5) {
+      const batch = toScan.slice(i, i + 5);
+      const scannedBatch = await Promise.all(batch.map((rec) => enrichRecordWithDeepScan(rec)));
+      for (const rec of scannedBatch) scanMap.set(rec.id, rec);
+    }
+    const enrichedAdded = added.map((rec) => scanMap.get(rec.id) || rec);
+
     const featured = existingListings.filter((l) => l.isFeatured);
     const rest = existingListings.filter((l) => !l.isFeatured);
-    db.listings = [...featured, ...added, ...rest];
+    db.listings = [...featured, ...enrichedAdded, ...rest];
     db.syncMeta = {
       lastSyncedAt: new Date().toISOString(),
       lastSyncAdded: added.length,
