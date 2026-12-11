@@ -261,6 +261,29 @@ export default function PrivacyPolicyPage() {
           </p>
           <AccountControlsClient />
         </section>
+
+        <section className="rounded-2xl border border-slate-800 bg-[#111622] p-6">
+          <h2 className="text-lg font-semibold text-white">
+            8. Data Retention &amp; Deletion Schedule
+          </h2>
+          <p className="mt-2 text-slate-300">
+            We determine data retention periods based on the minimum duration required to operate authentication, enforce security rate limits, and meet legal or accounting obligations:
+          </p>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
+            <li>
+              <strong>Remote MCP Queries (`/api/mcp`):</strong> Search queries, manifest texts submitted to <code>audit_skill_content</code>, and public GitHub lookups are processed statelessly in memory and are <strong>not retained</strong> after returning the response.
+            </li>
+            <li>
+              <strong>OAuth 2.1 PKCE Codes &amp; Tokens:</strong> Authorization codes expire within 10 minutes; MCP access tokens expire after 1 hour; refresh tokens expire after 30 days.
+            </li>
+            <li>
+              <strong>Account &amp; Session Records:</strong> One-time 6-digit email verification codes expire after 10 minutes; active <code>skilly_session</code> cookies expire after 30 days. Registered account records (email, handle, reviews, and creator payouts) are retained while your account remains active and are permanently deleted immediately upon self-serve account deletion above or within 72 hours of a deletion request to <code>info.lupixai@gmail.com</code>.
+            </li>
+            <li>
+              <strong>Telemetry &amp; Security Logs:</strong> Anonymous aggregate page-view and install counts are retained for 12 months for creator attribution and abuse prevention, after which session identifiers are purged.
+            </li>
+          </ul>
+        </section>
       </div>
     </div>
   );
