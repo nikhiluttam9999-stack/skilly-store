@@ -33,7 +33,11 @@ jobs:
           base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
           curl -fsSL -o "$archive" "$base_url/$archive"
           curl -fsSL -o "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
-          cosign verify-blob --bundle "$archive.sigstore.json" "$archive"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity-regexp '^https://github\.com/modelcontextprotocol/registry/' \
+            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+            "$archive"
           tar -xzf "$archive"
 
       - name: Validate server.json
