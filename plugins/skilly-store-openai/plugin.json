@@ -1,0 +1,39 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skilly-store",
+  "version": "1.0.0",
+  "description": "Search 2,732+ security-scanned AI Skills, MCP servers, and plugins, audit SKILL.md files with Scanner v2, and pull curated A+ Starter Packs.",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "author": {
+    "name": "LUPIX AI",
+    "email": "hello@lupixai.com",
+    "url": "https://skilly-store.vercel.app/company"
+  },
+  "homepage": "https://skilly-store.vercel.app/mcp",
+  "repository": "https://github.com/nikhiluttam9999-stack/skilly-store",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "skills",
+    "security",
+    "audit",
+    "starter-packs"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Skilly Store",
+        "shortDescription": "Search audited AI Skills & MCPs and audit SKILL.md manifests.",
+        "longDescription": "Skilly Store by LUPIX AI connects ChatGPT and Codex to 2,732+ security-scanned AI Skills (SKILL.md), MCP servers, plugins, and IDE rules with deterministic Scanner v2 prompt-injection & shell-risk auditing.",
+        "developerName": "LUPIX AI",
+        "category": "Developer Tools",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": "Search Skilly Store for top-rated GitHub and browser automation MCP servers with Trust Grade A+.",
+        "websiteUrl": "https://skilly-store.vercel.app/mcp",
+        "privacyPolicyUrl": "https://skilly-store.vercel.app/privacy",
+        "termsOfServiceUrl": "https://skilly-store.vercel.app/terms"
+      }
+    }
+  }
+}
