@@ -1,17 +1,17 @@
 ---
 name: skilly-security-audit
-description: Search security-scanned AI Skills and MCP servers from Skilly Store, inspect trust grades and SHA-256 digests, and audit SKILL.md or public GitHub repos with Scanner v2 before installing.
+description: Search vetted AI Skills and MCP integrations on Skilly Store, inspect trust grades and SHA-256 digests, and audit skill markdown manifests or public repositories.
 ---
 
-# Skilly Store Security Audit & Discovery
+# Skilly Store Security Audit and Discovery
 
-Use the connected `skilly-store` MCP tools whenever the user asks to discover AI extensions, verify an unfamiliar `SKILL.md` or MCP repo, or pull curated starter packs.
+Use the connected `skilly-store` MCP tools whenever the user asks to discover AI extensions, inspect an unfamiliar skill manifest or public repository, or browse curated starter packs.
 
 ## Workflow
 
-1. **Discover audited extensions**: Call `search_extensions` with `minGrade: "A"` (or `"A+"`) and optional `agent` / `itemType` filters to locate vetted packages.
-2. **Verify before installing**: Call `inspect_extension` with the extension `slug` to check `trustGrade`, `trustScore`, `securityFlags`, `contentSha256`, and license details.
-3. **Audit raw manifests or public repos**:
-   - Paste untrusted markdown or JSON into `audit_skill_content` to check for pipe-to-shell commands, credential-path access, prompt-injection overrides, zero-width Unicode steganography, and npm install hooks.
-   - Pass a public `owner/repo` or GitHub URL to `fetch_public_github_repo` to retrieve and audit `SKILL.md`/`README.md` directly without needing a user PAT.
-4. **Recommend packs**: Call `get_starter_pack` to show curated A+ team bundles and 1-command CLI installs (`npx skilly-store add <slug>`).
+1. **Discover vetted extensions**: Call `search_extensions` with `minGrade: "A"` or `"A+"` and optional `agent` or `itemType` filters to locate catalog entries.
+2. **Verify extension metadata**: Call `inspect_extension` with the extension `slug` to review `trustGrade`, `trustScore`, `securityFlags`, `contentSha256`, and license details.
+3. **Audit text or public repositories**:
+   - Pass pasted markdown or manifest text to `audit_skill_content` to screen for instruction-override patterns, invisible zero-width characters, risky lifecycle hooks, or unsafe command patterns.
+   - Pass a public `owner/repo` identifier to `fetch_public_github_repo` to retrieve and audit its documentation without requiring a user token.
+4. **Browse curated bundles**: Call `get_starter_pack` to list audited A+ starter packs and inspect included catalog items.

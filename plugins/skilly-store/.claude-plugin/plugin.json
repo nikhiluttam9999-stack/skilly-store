@@ -1,11 +1,10 @@
 {
   "name": "skilly-store",
-  "version": "1.0.0",
-  "description": "Search 2,732+ security-scanned AI Skills, MCP servers, and plugins, audit SKILL.md files with Scanner v2, and pull curated A+ Starter Packs.",
+  "version": "1.0.1",
+  "description": "Search 2,732+ security-scanned AI Skills, MCP integrations, and plugins, audit skill manifests, and explore curated starter packs.",
   "icon": "./.claude-plugin/icon.png",
   "author": {
     "name": "LUPIX AI",
-    "email": "hello@lupixai.com",
     "url": "https://skilly-store.vercel.app/company"
   },
   "homepage": "https://skilly-store.vercel.app/mcp",
@@ -17,9 +16,6 @@
     "skills",
     "security",
     "audit",
-    "claude-code",
     "starter-packs"
-  ],
-  "mcpServers": "./.mcp.json",
-  "skills": "./skills/"
+  ]
 }

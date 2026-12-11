@@ -14,7 +14,7 @@
       "name": "skilly-store",
       "source": "./plugins/skilly-store",
       "description": "Connect Skilly Store Remote MCP server (5 read-only tools) and Skilly Security Audit skill to search audited extensions, scan SKILL.md manifests for prompt injections, and inspect public GitHub repos.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "LUPIX AI",
         "email": "hello@lupixai.com"
