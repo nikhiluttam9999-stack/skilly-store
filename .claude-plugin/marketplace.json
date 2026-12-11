@@ -12,7 +12,7 @@
   "plugins": [
     {
       "name": "skilly-store",
-      "source": "./",
+      "source": "./plugins/skilly-store",
       "description": "Connect Skilly Store Remote MCP server (5 read-only tools) and Skilly Security Audit skill to search audited extensions, scan SKILL.md manifests for prompt injections, and inspect public GitHub repos.",
       "version": "1.0.0",
       "author": {
