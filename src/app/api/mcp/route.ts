@@ -7,6 +7,7 @@ import {
   listCustomListingsPersistent,
 } from "@/lib/monetization";
 import { getPackBySlug, PACKS } from "@/lib/packs";
+import { verifyMcpAccessToken } from "@/lib/mcp-oauth";
 import { scanExtensionContent } from "@/lib/security-scanner";
 import { GITHUB_REPO_URL, NPM_PACKAGE_URL, SITE_URL } from "@/lib/seo";
 import {
@@ -441,11 +442,15 @@ export async function GET() {
       security: {
         readOnlyPublicTools: true,
         authRequired: false,
+        oauth21Supported: true,
+        oauthEnforcedEndpoint: `${SITE_URL}/api/mcp?oauth=required`,
+        oauthAuthorizationServer: `${SITE_URL}/.well-known/oauth-authorization-server`,
+        oauthProtectedResource: `${SITE_URL}/.well-known/oauth-protected-resource`,
         collectsUserTokensOrPrivateRepos: false,
       },
       connect: {
         claudeCode: `claude mcp add --transport http skilly-store ${SITE_URL}/api/mcp`,
-        claudeWeb: "Claude Settings -> Connectors -> Add custom connector -> paste endpoint URL",
+        claudeWeb: "Claude Settings -> Connectors -> Add custom connector -> paste endpoint URL (or ?oauth=required for OAuth PKCE)",
       },
       tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
     },
@@ -454,6 +459,30 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const oauthMode = req.nextUrl.searchParams.get("oauth") === "required";
+  const authHeader = req.headers.get("authorization") || "";
+  if (oauthMode || authHeader.startsWith("Bearer ")) {
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    const verified = token ? verifyMcpAccessToken(token) : null;
+    if (!verified) {
+      const origin = req.nextUrl?.origin || SITE_URL;
+      return NextResponse.json(
+        {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32001, message: "Unauthorized: valid OAuth 2.1 Bearer token required" },
+        },
+        {
+          status: 401,
+          headers: {
+            ...CORS_HEADERS,
+            "WWW-Authenticate": `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource", scope="catalog:read audit:run"`,
+          },
+        }
+      );
+    }
+  }
+
   const ip = getClientIp(req);
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") {

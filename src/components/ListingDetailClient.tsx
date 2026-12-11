@@ -33,6 +33,12 @@ import {
 } from "@/lib/compatibility";
 import { buildVerifiedInstallCommand } from "@/lib/install-commands";
 import {
+  buildCursorDeeplink,
+  buildVsCodeDeeplink,
+  CLAUDE_CONNECTORS_SETTINGS_URL,
+  extractMcpServerConfig,
+} from "@/lib/mcp-deeplinks";
+import {
   AdSlot,
   ItemType,
   Listing,
@@ -579,6 +585,44 @@ export function ListingDetailClient({
                 <span>Run terminal commands on your local machine, not inside web chat UIs.</span>
               </div>
             )}
+
+            {listing.itemType === "mcp" && (() => {
+              const extracted = extractMcpServerConfig({
+                slug: listing.slug,
+                siteOrigin,
+                installCommands: listing.installCommands,
+                readmeMarkdown: listing.readmeMarkdown,
+              });
+              const cursorHref = buildCursorDeeplink(extracted.name, extracted.config);
+              const vscodeHref = buildVsCodeDeeplink(extracted.name, extracted.config);
+              return (
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                  <a
+                    href={cursorHref}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-300 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
+                  >
+                    <span>Install in Cursor</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <a
+                    href={vscodeHref}
+                    className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-3 py-1.5 font-semibold text-sky-300 ring-1 ring-sky-500/30 transition hover:bg-sky-500/25"
+                  >
+                    <span>Install in VS Code</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <a
+                    href={CLAUDE_CONNECTORS_SETTINGS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-300 ring-1 ring-indigo-500/30 transition hover:bg-indigo-500/25"
+                  >
+                    <span>Open Claude Connectors</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              );
+            })()}
 
             {/\bYOUR_[A-Z0-9_]+\b|PERSONAL_ACCESS_TOKEN|API_KEY/i.test(installCommand) && (
               <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">

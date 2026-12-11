@@ -26,6 +26,9 @@ const PUBLIC_ALLOW = [
   "/api/badge/*",
   "/.well-known/skills/*",
   "/.well-known/agent-skills/*",
+  "/.well-known/oauth-authorization-server",
+  "/.well-known/oauth-protected-resource",
+  "/.well-known/oauth-protected-resource/*",
 ];
 
 const PRIVATE_DISALLOW = ["/dashboard", "/api/"];
