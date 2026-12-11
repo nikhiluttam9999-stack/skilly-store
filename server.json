@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nikhiluttam9999-stack/skilly-store",
+  "title": "Skilly Store",
+  "description": "Search 2,732+ security-scanned AI Skills & MCPs and audit SKILL.md files with Scanner v2.",
+  "version": "1.0.0",
+  "websiteUrl": "https://skilly-store.vercel.app/mcp",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/nikhiluttam9999-stack/skilly-store/main/.claude-plugin/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["256x256"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/nikhiluttam9999-stack/skilly-store",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://skilly-store.vercel.app/api/mcp"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "skilly-store": {
+      "serverUrl": "https://skilly-store.vercel.app/api/mcp"
+    }
+  }
+}

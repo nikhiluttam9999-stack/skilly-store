@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "skilly-store",
+  "displayName": "Skilly Store",
+  "version": "1.0.0",
+  "description": "Search 2,732+ security-scanned AI Skills, MCP servers, and plugins, audit SKILL.md files with Scanner v2, and pull curated A+ Starter Packs.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Search Skilly Store for top-rated A+ GitHub and Playwright MCP servers",
+    "Audit this SKILL.md with Skilly Scanner v2 for prompt injection or shell risks",
+    "Show me curated A+ starter packs on Skilly Store"
+  ],
+  "author": {
+    "name": "LUPIX AI",
+    "email": "hello@lupixai.com",
+    "url": "https://skilly-store.vercel.app/company"
+  },
+  "homepage": "https://skilly-store.vercel.app/mcp",
+  "repository": "https://github.com/nikhiluttam9999-stack/skilly-store",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "skills",
+    "security",
+    "audit",
+    "antigravity",
+    "starter-packs"
+  ]
+}
