@@ -99,7 +99,8 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "This plugin provides free read-only catalog search and static security auditing and does not sell products or process payments."
+        "commerce_description": "This plugin provides free read-only catalog search and static security auditing and does not sell products or process payments.",
+        "demo_recording_url": "https://skilly-store.vercel.app/demo/skilly-store-mcp-walkthrough.mp4"
       },
       "publication": {
         "release_notes": "Initial release of Skilly Store remote MCP integration and Scanner v2 security audit skill."
