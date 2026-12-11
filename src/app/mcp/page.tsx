@@ -90,13 +90,16 @@ export default function McpConnectorPage() {
       <section className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-800 bg-[#111622] p-5 space-y-3">
           <h2 className="text-base font-semibold text-white">
-            Claude Code CLI (Local Terminal)
+            Claude Code CLI &amp; Plugin Marketplace
           </h2>
           <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-[#070a0f] p-3 text-xs text-emerald-300">
             <code>{`claude mcp add --transport http skilly-store ${endpoint}`}</code>
           </pre>
+          <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-[#070a0f] p-3 text-xs text-indigo-300">
+            <code>{`/plugin marketplace add nikhiluttam9999-stack/skilly-store\n/plugin install skilly-store@skilly-store`}</code>
+          </pre>
           <p className="text-xs text-slate-400">
-            Verify connection anytime with <code>claude mcp list</code>.
+            Verify anytime with <code>claude mcp list</code> or install the full plugin bundle (connector + audit skill).
           </p>
         </div>
 
@@ -149,6 +152,38 @@ export default function McpConnectorPage() {
           <li><code>fetch_public_github_repo</code> — Fetch &amp; scan public GitHub <code>SKILL.md</code>/<code>README.md</code> files (no PAT needed; private repos require your own GitHub Connector/PAT).</li>
           <li><code>get_starter_pack</code> — Pull curated A+ starter bundles (<Link href="/packs/claude-code-essentials" className="text-emerald-300 hover:underline">view packs</Link>).</li>
         </ul>
+        <div className="mt-4 rounded-xl border border-slate-800 bg-[#090c14] p-4 text-xs text-slate-300 space-y-2">
+          <p className="font-semibold text-white">
+            Open-Source Scanner v2 Methodology &amp; Publisher Verification
+          </p>
+          <p>
+            Every exposed tool sets MCP <code>readOnlyHint: true</code> and <code>destructiveHint: false</code>. Trust Grades (<strong>A+</strong> ≥ 95, <strong>A</strong> ≥ 80, <strong>B</strong> ≥ 60, <strong>C</strong> &lt; 60) are computed deterministically across 12 static rules—covering pipe-to-shell scripts, destructive filesystem deletes, base64 payload execution, prompt-injection override directives, zero-width Unicode steganography, sensitive credential paths, webhook/IP exfiltration endpoints, dynamic eval, subprocess spawns, and npm install hooks.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <a
+              href={`${GITHUB_REPO_URL}/blob/main/src/lib/security-scanner.ts`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-300 hover:underline"
+            >
+              Inspect security-scanner.ts on GitHub ↗
+            </a>
+            <Link href="/privacy" className="text-slate-300 hover:underline">
+              Privacy Policy
+            </Link>
+            <Link href="/company" className="text-slate-300 hover:underline">
+              Publisher: LUPIX AI (hello@lupixai.com)
+            </Link>
+            <a
+              href={NPM_PACKAGE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-300 hover:underline"
+            >
+              npm CLI Provenance ↗
+            </a>
+          </div>
+        </div>
       </section>
     </div>
   );

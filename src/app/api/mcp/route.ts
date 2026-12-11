@@ -35,6 +35,13 @@ const MCP_TOOLS = [
     name: "search_extensions",
     description:
       "Search Skilly Store's 2,732+ security-scanned AI Skills (SKILL.md), MCP servers, plugins, and IDE rules by keyword, type, agent target, or Trust Grade.",
+    annotations: {
+      title: "Search Skilly Store Catalog",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -68,6 +75,13 @@ const MCP_TOOLS = [
     name: "inspect_extension",
     description:
       "Inspect full documentation (SKILL.md/README), Scanner v2 security flags, contentSha256 digest, license, and install commands for a Skilly Store slug.",
+    annotations: {
+      title: "Inspect Extension & Security Report",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -83,6 +97,13 @@ const MCP_TOOLS = [
     name: "audit_skill_content",
     description:
       "Run Skilly Scanner v2 static & prompt-injection analysis on SKILL.md, README, or package.json text before using it.",
+    annotations: {
+      title: "Audit SKILL.md / Manifest Content",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -102,6 +123,13 @@ const MCP_TOOLS = [
     name: "fetch_public_github_repo",
     description:
       "Fetch SKILL.md or README documentation from any public GitHub repository and audit it with Scanner v2 without needing a user GitHub PAT. Public repos only; private repos require the user's own GitHub Connector/PAT.",
+    annotations: {
+      title: "Fetch & Audit Public GitHub Repo",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -117,6 +145,13 @@ const MCP_TOOLS = [
     name: "get_starter_pack",
     description:
       "List audited A+ Starter Packs or fetch full extension details and 1-command install steps for a specific packSlug.",
+    annotations: {
+      title: "Get Audited Starter Packs",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -435,7 +470,10 @@ export async function GET() {
         name: "Skilly Store (LUPIX AI)",
         website: SITE_URL,
         docsUrl: `${SITE_URL}/mcp`,
+        privacyPolicyUrl: `${SITE_URL}/privacy`,
+        termsUrl: `${SITE_URL}/terms`,
         companyUrl: `${SITE_URL}/company`,
+        supportEmail: "hello@lupixai.com",
         githubRepo: GITHUB_REPO_URL,
         npmPackage: NPM_PACKAGE_URL,
       },
@@ -447,12 +485,37 @@ export async function GET() {
         oauthAuthorizationServer: `${SITE_URL}/.well-known/oauth-authorization-server`,
         oauthProtectedResource: `${SITE_URL}/.well-known/oauth-protected-resource`,
         collectsUserTokensOrPrivateRepos: false,
+        scannerMethodology: {
+          engine: "Skilly Scanner v2 (open-source deterministic static analyzer)",
+          sourceUrl: `${GITHUB_REPO_URL}/blob/main/src/lib/security-scanner.ts`,
+          checksCount: 12,
+          checks: [
+            "Remote Pipe-to-Shell Installer (curl/wget/iwr piped to sh/bash/iex)",
+            "Broad Destructive Filesystem Command (rm -rf /~, Remove-Item -Recurse -Force)",
+            "Obfuscated Encoded Payload Execution (base64/atob near eval/exec/shell)",
+            "Prompt Injection Override Directive (instruction/system-prompt hijacking in markdown)",
+            "Sensitive Credential Path Access (~/.ssh, AWS credentials, ~/.npmrc, /etc/shadow, keychain)",
+            "Hidden Markdown HTML Comment (>=40 chars concealed comment review)",
+            "Invisible Zero-Width Unicode Characters (prompt steganography detection)",
+            "Direct IP or Ephemeral Exfiltration Endpoint (hardcoded IP, webhook.site, requestbin, ngrok)",
+            "Dynamic Code Evaluation (eval, new Function)",
+            "Local OS Shell Execution (child_process, subprocess, os.system)",
+            "npm Lifecycle Install Hook (preinstall/postinstall scripts)",
+            "Environment Variable Access (process.env, os.environ, .env)",
+          ],
+          trustGrades: "Scores start at 100 and deduct rule penalties (A+ >= 95, A >= 80, B >= 60, C < 60). Static scan complements—does not replace—manual code review before granting shell or credential access.",
+        },
       },
       connect: {
         claudeCode: `claude mcp add --transport http skilly-store ${SITE_URL}/api/mcp`,
+        claudeCodePluginMarketplace: "/plugin marketplace add nikhiluttam9999-stack/skilly-store",
         claudeWeb: "Claude Settings -> Connectors -> Add custom connector -> paste endpoint URL (or ?oauth=required for OAuth PKCE)",
       },
-      tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
+      tools: MCP_TOOLS.map((t) => ({
+        name: t.name,
+        description: t.description,
+        annotations: t.annotations,
+      })),
     },
     { headers: CORS_HEADERS }
   );
