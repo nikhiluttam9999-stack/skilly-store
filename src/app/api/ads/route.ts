@@ -9,7 +9,14 @@ import { checkAuthRateLimit } from "@/lib/user-store";
 
 export async function GET() {
   const slots = await getPersistentAdSlots();
-  return NextResponse.json({ slots });
+  return NextResponse.json(
+    { slots },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      },
+    }
+  );
 }
 
 export async function POST(req: NextRequest) {

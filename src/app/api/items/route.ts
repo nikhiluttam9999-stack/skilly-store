@@ -87,13 +87,20 @@ export async function GET(req: NextRequest) {
   const sliced = limit !== null ? items.slice(offset, offset + limit) : items;
 
   if (fullDocs) {
-    return NextResponse.json({
-      items: sliced,
-      total,
-      limit,
-      offset,
-      hasMore: offset + sliced.length < total,
-    });
+    return NextResponse.json(
+      {
+        items: sliced,
+        total,
+        limit,
+        offset,
+        hasMore: offset + sliced.length < total,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+        },
+      }
+    );
   }
 
   const summaries = sliced.map(
