@@ -88,6 +88,7 @@ export function ListingCard({ item }: { item: ListingSummary }) {
   return (
     <Link
       href={`/items/${item.slug}`}
+      prefetch={false}
       className="group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#111622] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-[#141a29] hover:shadow-xl hover:shadow-emerald-950/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
     >
       <div className="min-w-0">

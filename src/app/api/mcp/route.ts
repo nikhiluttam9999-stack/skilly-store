@@ -459,7 +459,31 @@ export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function GET() {
+export async function DELETE() {
+  return NextResponse.json(
+    { error: "Session termination is not used by this stateless MCP endpoint." },
+    { status: 405, headers: { ...CORS_HEADERS, Allow: "POST, OPTIONS" } }
+  );
+}
+
+export async function GET(req: NextRequest) {
+  // Per MCP Streamable HTTP spec, stateless servers without server-initiated SSE
+  // MUST return 405 Method Not Allowed when clients probe with Accept: text/event-stream.
+  // Returning 200 application/json here causes StreamableHTTPClientTransport to throw on
+  // content-type mismatch and spin in a tight reconnect loop across thousands of clients.
+  const accept = (req.headers.get("accept") || "").toLowerCase();
+  if (accept.includes("text/event-stream") && !accept.includes("text/html")) {
+    return new NextResponse(null, {
+      status: 405,
+      headers: {
+        ...CORS_HEADERS,
+        Allow: "POST, OPTIONS",
+        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+        Vary: "Accept",
+      },
+    });
+  }
+
   return NextResponse.json(
     {
       name: "skilly-store-mcp",
@@ -517,7 +541,13 @@ export async function GET() {
         annotations: t.annotations,
       })),
     },
-    { headers: CORS_HEADERS }
+    {
+      headers: {
+        ...CORS_HEADERS,
+        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+        Vary: "Accept",
+      },
+    }
   );
 }
 
