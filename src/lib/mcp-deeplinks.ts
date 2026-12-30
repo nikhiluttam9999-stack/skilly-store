@@ -90,3 +90,9 @@ export function buildVsCodeDeeplink(name: string, config: McpClientConfig): stri
 }
 
 export const CLAUDE_CONNECTORS_SETTINGS_URL = "https://claude.ai/settings/connectors";
+export const CHATGPT_PLUGIN_URL =
+  "https://chatgpt.com/plugins/plugin_asdk_app_6b1c461af2b48191ae9d978d0b54587d";
+export const GLAMA_CONNECTOR_URL =
+  "https://glama.ai/mcp/connectors/io.github.nikhiluttam9999-stack/skilly-store";
+export const MCP_REGISTRY_URL =
+  "https://registry.modelcontextprotocol.io/v0/servers?search=skilly-store";

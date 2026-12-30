@@ -167,6 +167,20 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
+            <a
+              href="https://chatgpt.com/plugins/plugin_asdk_app_6b1c461af2b48191ae9d978d0b54587d"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl bg-emerald-500 px-3 py-2 font-bold text-slate-950 hover:bg-emerald-400"
+            >
+              Install in ChatGPT →
+            </a>
+            <Link
+              href="/mcp"
+              className="rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 font-medium text-indigo-200 hover:bg-indigo-500/25"
+            >
+              Claude / Cursor MCP →
+            </Link>
             <Link
               href="/directory"
               className="rounded-xl border border-slate-700 bg-[#111622] px-3 py-2 font-medium text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300"

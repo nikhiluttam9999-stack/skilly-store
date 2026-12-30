@@ -4,7 +4,10 @@ import { ArrowUpRight, Lock, ShieldCheck, Terminal } from "lucide-react";
 import {
   buildCursorDeeplink,
   buildVsCodeDeeplink,
+  CHATGPT_PLUGIN_URL,
   CLAUDE_CONNECTORS_SETTINGS_URL,
+  GLAMA_CONNECTOR_URL,
+  MCP_REGISTRY_URL,
 } from "@/lib/mcp-deeplinks";
 import { GITHUB_REPO_URL, NPM_PACKAGE_URL, SITE_URL } from "@/lib/seo";
 
@@ -57,8 +60,17 @@ export default function McpConnectorPage() {
 
         <div className="mt-5 flex flex-wrap gap-2.5 text-xs">
           <a
-            href={cursorHref}
+            href={CHATGPT_PLUGIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 font-bold text-slate-950 transition hover:bg-emerald-400"
+          >
+            <span>Install in ChatGPT</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+          <a
+            href={cursorHref}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
           >
             <span>1-Click Install in Cursor</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -78,6 +90,26 @@ export default function McpConnectorPage() {
           >
             <span>Open Claude.ai Connectors</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+          <span className="font-semibold text-slate-300">Verified Listings:</span>
+          <a
+            href={GLAMA_CONNECTOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg border border-slate-700 bg-[#090c14] px-2.5 py-1 text-emerald-300 hover:border-emerald-500/40"
+          >
+            Glama Directory (TDQS A) ↗
+          </a>
+          <a
+            href={MCP_REGISTRY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg border border-slate-700 bg-[#090c14] px-2.5 py-1 text-sky-300 hover:border-sky-500/40"
+          >
+            Official MCP Registry ↗
           </a>
         </div>
 
